@@ -167,6 +167,8 @@ h2{font-size:clamp(28px,8vw,40px);line-height:1.12;letter-spacing:-.025em;font-w
 .ord .bb,.adm .bb{padding:9px 12px;border-radius:14px;font-size:14px;max-width:85%;white-space:pre-wrap;word-break:break-word}
 .ord .bb.c,.adm .bb.c{align-self:flex-start;background:rgba(255,255,255,.1)}.ord .bb.a,.adm .bb.a{align-self:flex-end;background:rgba(47,123,255,.35)}
 .ord .snd{display:flex;gap:8px;margin-top:8px}.ord .snd textarea,.adm textarea,.adm input,.adm select{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(5,10,24,.7);color:#fff;font:inherit}
+.qk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.qk button{padding:8px 13px;border-radius:999px;border:1px solid rgba(212,175,55,.55);background:rgba(212,175,55,.08);color:#f3d98b;font:inherit;font-size:13.5px;cursor:pointer}.qk button:active{background:rgba(212,175,55,.25)}
+.nw{margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12)}.nw h3{font-size:18px;margin:0 0 6px}.nw input,.nw textarea,.nm input{width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(5,10,24,.7);color:#fff;font:inherit}.nw .btn{margin-top:10px}.bb .who{display:block;font-size:11.5px;opacity:.65;margin-bottom:2px}.nm{margin-top:8px}
 .ord .hint{font-size:13px;opacity:.7;margin-top:8px}
 .adm{position:fixed;inset:0;z-index:100;background:#050a18;color:#fff;overflow:auto;padding:16px 14px 90px;font-family:inherit}
 .adm .in{max-width:560px;margin:0 auto}.adm h3{margin:6px 0 12px;font-size:20px}.adm .tp{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -254,8 +256,11 @@ h2{font-size:clamp(28px,8vw,40px);line-height:1.12;letter-spacing:-.025em;font-w
   <form id="trForm"><input id="trCode" autocomplete="off" inputmode="text" maxlength="20" placeholder="HL-1042-AB7K"><button class="btn gold" type="submit" data-i="trBtn">Check</button></form>
   <div class="res" id="trRes"><div class="stp"><i></i><i></i><i></i></div><div class="st" id="trSt"></div><div class="nt" id="trNt"></div>
     <div class="thr" id="trThr"></div>
+    <div class="nm" id="trNmW"><input id="trNm" maxlength="60" autocomplete="name"></div>
+    <div class="qk" id="trQ"></div>
     <form class="snd" id="trSnd"><textarea id="trMsg" rows="2" maxlength="1000" data-ph="trPh"></textarea><button class="btn gold" type="submit" data-i="trSendB">Send</button></form>
     <p class="hint" data-i="trHint">Your message reaches us here. Open this page again later to see our reply.</p></div>
+  <div class="nw" id="nw"><h3 id="nwT"></h3><p class="sub" id="nwS"></p><form id="nwForm"><input id="nwNm" maxlength="60" autocomplete="name"><div class="qk" id="nwQ"></div><textarea id="nwMsg" rows="3" maxlength="1000"></textarea><button class="btn gold" type="submit" id="nwB"></button></form><p class="hint" id="nwH"></p></div>
   <div class="row" style="margin-top:14px"><a class="btn blue" data-ext="" id="trFb" href="#" data-i="trMsgB">Message us on Facebook</a><a class="btn ghost hidden" data-ext="" id="trWa" href="#" data-i="trWaB">WhatsApp</a></div>
 </section>
 
@@ -387,19 +392,28 @@ function sbApi(p,o){o=o||{};var h={apikey:SKEY,'Content-Type':'application/json'
   return fetch(SB+p,{method:o.m||'GET',headers:h,body:o.b?JSON.stringify(o.b):undefined}).then(function(r){return r.text().then(function(t){if(!r.ok){var e=new Error(r.status);e.status=r.status;throw e}return t?JSON.parse(t):null})})}
 var STN={received:1,progress:2,delivered:3},STK=['received','progress','delivered'];
 function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-function bubbles(box,msgs,mine){box.innerHTML='';msgs.forEach(function(m){var d=mk('div','bb '+(m.sender==='admin'?'a':'c'),m.body);box.appendChild(d)});box.scrollTop=box.scrollHeight}
+function bubbles(box,msgs,nm){box.innerHTML='';msgs.forEach(function(m){var d=mk('div','bb '+(m.sender==='admin'?'a':'c'));var w=m.sender==='admin'?'Hassan Labib Digital':(nm||'');if(w)d.appendChild(mk('span','who',w));d.appendChild(document.createTextNode(m.body));box.appendChild(d)});box.scrollTop=box.scrollHeight}
 // client side
-var curCode='';
+var curCode='',curNm='';function trName(){try{return localStorage.getItem('hl-name')||''}catch(e){return ''}}function setName(n){try{localStorage.setItem('hl-name',n)}catch(e){}}
 function trShow(d){var r=document.getElementById('trRes');r.classList.add('on');
   var n=d?STN[d.status]||1:0;document.querySelectorAll('#trRes .stp i').forEach(function(e,i){e.classList.toggle('on',n&&i<n)});
   document.getElementById('trSt').textContent=n?D[lang]['trS'+n]:D[lang].trNo;document.getElementById('trNt').textContent=d&&d.note?d.note:'';
-  var on=!!d;['trThr','trSnd'].forEach(function(id){document.getElementById(id).style.display=on?'':'none'});document.querySelector('#trRes .hint').style.display=on?'':'none';
-  if(d)bubbles(document.getElementById('trThr'),d.messages||[])}
+  var on=!!d;['trThr','trQ','trSnd'].forEach(function(id){document.getElementById(id).style.display=on?'':'none'});document.querySelector('#trRes .hint').style.display=on?'':'none';
+  if(d){bubbles(document.getElementById('trThr'),d.messages||[],d.name||trName());curNm=d.name||'';document.getElementById('trNmW').style.display=curNm?'none':''}else document.getElementById('trNmW').style.display='none'}
+setInterval(function(){if(document.hidden||!curCode||!document.getElementById('trRes').classList.contains('on'))return;sbApi('/rest/v1/rpc/track_order',{m:'POST',b:{p_code:curCode}}).then(function(d){if(d&&d.messages&&d.messages.length!==document.getElementById('trThr').childNodes.length)trShow(d)}).catch(function(){})},10000);
 function trLoad(){return sbApi('/rest/v1/rpc/track_order',{m:'POST',b:{p_code:curCode}}).then(trShow).catch(function(){var r=document.getElementById('trRes');r.classList.add('on');trShow(null);document.getElementById('trSt').textContent=D[lang].trLoad})}
 document.getElementById('trForm').addEventListener('submit',function(e){e.preventDefault();var c=document.getElementById('trCode').value.trim().toUpperCase();if(!c)return;curCode=c;trLoad()});
 document.getElementById('trSnd').addEventListener('submit',function(e){e.preventDefault();var t=document.getElementById('trMsg'),b=t.value.trim();if(!b||!curCode)return;
-  sbApi('/rest/v1/rpc/send_client_message',{m:'POST',b:{p_code:curCode,p_body:b}}).then(function(ok){if(ok){t.value='';trLoad()}else{document.getElementById('trNt').textContent=D[lang].trErr}}).catch(function(){document.getElementById('trNt').textContent=D[lang].trErr})});
-function trUI(){var f=document.getElementById('trFb');f.setAttribute('data-ext',FB_URL);f.href=FB_URL;
+  var nmv=curNm||document.getElementById('trNm').value.trim();if(!nmv){document.getElementById('trNm').focus();document.getElementById('trNt').textContent=TQT[lang].needName;return}
+  (curNm?Promise.resolve(true):sbApi('/rest/v1/rpc/set_client_name',{m:'POST',b:{p_code:curCode,p_name:nmv}}).then(function(){setName(nmv);return true})).then(function(){return sbApi('/rest/v1/rpc/send_client_message',{m:'POST',b:{p_code:curCode,p_body:b}})}).then(function(ok){if(ok){t.value='';trLoad()}else{document.getElementById('trNt').textContent=D[lang].trErr}}).catch(function(){document.getElementById('trNt').textContent=D[lang].trErr})});
+var TRQ={en:['How long will my order take?','What is the price?','I want to change my order','How can I pay?','How will I receive the work?','I have another question'],ar:['الطلب هياخد وقت قد إيه؟','السعر كام؟','عايز أعدّل على الطلب','أدفع إزاي؟','هستلم الشغل إزاي؟','عندي سؤال تاني']};
+var TQT={en:{needName:'Please write your name first.',nwT:'New customer? Start a chat',nwS:'No order code yet? Tell us your name and your question. We will reply here.',nm:'Your name',msg:'Write your message',go:'Start chat',hint:'After you send, you get a chat code. Keep it to come back and see our reply.',started:'Chat started. Your code: ',err:'Could not send. Try again.',nmh:'Your name (so we know who is writing)'},ar:{needName:'اكتب اسمك الأول.',nwT:'عميل جديد؟ ابدأ محادثة',nwS:'لسه معاكش كود طلب؟ اكتب اسمك وسؤالك وهنرد عليك هنا.',nm:'اسمك',msg:'اكتب رسالتك',go:'ابدأ المحادثة',hint:'بعد ما تبعت هتاخد كود محادثة. احتفظ بيه عشان ترجع تشوف ردنا.',started:'بدأت المحادثة. كودك: ',err:'مقدرناش نبعت. جرب تاني.',nmh:'اسمك (عشان نعرف مين بيكلمنا)'}};
+function fillQ(id,tid){var q=document.getElementById(id);q.innerHTML='';TRQ[lang].forEach(function(x){var b=mk('button',null,x);b.type='button';b.onclick=function(){var t=document.getElementById(tid);t.value=x;t.focus()};q.appendChild(b)})}
+function trQUI(){fillQ('trQ','trMsg');fillQ('nwQ','nwMsg');var T=TQT[lang];document.getElementById('nwT').textContent=T.nwT;document.getElementById('nwS').textContent=T.nwS;var n=document.getElementById('nwNm');n.placeholder=T.nm;if(!n.value)n.value=trName();document.getElementById('nwMsg').placeholder=T.msg;document.getElementById('nwB').textContent=T.go;document.getElementById('nwH').textContent=T.hint;var t2=document.getElementById('trNm');t2.placeholder=T.nmh;if(!t2.value)t2.value=trName()}
+document.getElementById('nwForm').addEventListener('submit',function(e){e.preventDefault();var n=document.getElementById('nwNm').value.trim(),m=document.getElementById('nwMsg').value.trim(),T=TQT[lang],h=document.getElementById('nwH');if(!n){document.getElementById('nwNm').focus();h.textContent=T.needName;return}if(!m)return;
+  sbApi('/rest/v1/rpc/start_chat',{m:'POST',b:{p_name:n,p_body:m}}).then(function(c){if(!c){h.textContent=T.err;return}setName(n);try{localStorage.setItem('hl-chat',c)}catch(x){}curCode=c;document.getElementById('trCode').value=c;document.getElementById('nwMsg').value='';h.textContent=T.started+c;trLoad().then(function(){document.getElementById('trRes').scrollIntoView({behavior:'smooth'})})}).catch(function(){h.textContent=T.err})});
+try{var _sc=localStorage.getItem('hl-chat');if(_sc){curCode=_sc;setTimeout(function(){document.getElementById('trCode').value=_sc;trLoad()},0)}}catch(e){}
+function trUI(){trQUI();var f=document.getElementById('trFb');f.setAttribute('data-ext',FB_URL);f.href=FB_URL;
   var w=document.getElementById('trWa');if(WHATSAPP_NUMBER){w.classList.remove('hidden');w.setAttribute('data-ext','https://wa.me/'+WHATSAPP_NUMBER);w.href=w.getAttribute('data-ext')}
   document.querySelectorAll('[data-ph]').forEach(function(e){e.placeholder=D[lang][e.getAttribute('data-ph')]||''});
   if(curCode&&document.getElementById('trRes').classList.contains('on'))trLoad();else document.getElementById('trRes').classList.remove('on')}
@@ -431,23 +445,23 @@ function admList(){var a=admEl();a.innerHTML='';var w=mk('div','in');w.appendChi
   lo.onclick=function(){ses=null;try{localStorage.removeItem('hl-adm')}catch(e){}admDraw()};rb.onclick=admList;
   nb.onclick=function(){var al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',u=new Uint8Array(8);crypto.getRandomValues(u);var c='HL-';for(var i=0;i<4;i++)c+=u[i]%10;c+='-';for(var j=4;j<8;j++)c+=al[u[j]%al.length];
     ad('/rest/v1/orders',{m:'POST',b:{code:c},pf:'return=minimal'}).then(function(){admCode=c;admView='one';admDraw()}).catch(function(){admLogin(A('net'))})};
-  Promise.all([ad('/rest/v1/orders?select=code,status,note,updated_at&order=updated_at.desc'),ad('/rest/v1/messages?select=code&sender=eq.client&seen=eq.false')]).then(function(res){
+  Promise.all([ad('/rest/v1/orders?select=code,name,status,note,updated_at&order=updated_at.desc'),ad('/rest/v1/messages?select=code&sender=eq.client&seen=eq.false')]).then(function(res){
     var un={};res[1].forEach(function(m){un[m.code]=(un[m.code]||0)+1});list.innerHTML='';
     if(!res[0].length)list.appendChild(mk('p',null,A('no')));
-    res[0].forEach(function(o){var it=mk('div','it');var l=mk('div');var b=mk('b',null,o.code);b.dir='ltr';l.appendChild(b);l.appendChild(mk('small',null,A('st')[STN[o.status]-1]+(o.note?' - '+o.note:'')));it.appendChild(l);
+    res[0].forEach(function(o){var it=mk('div','it');var l=mk('div');var b=mk('b',null,o.code+(o.name?' - '+o.name:''));b.dir='ltr';l.appendChild(b);l.appendChild(mk('small',null,A('st')[STN[o.status]-1]+(o.note?' - '+o.note:'')));it.appendChild(l);
       if(un[o.code])it.appendChild(mk('span','dot',un[o.code]+' '+A('nm')));it.onclick=function(){admCode=o.code;admView='one';admDraw()};list.appendChild(it)})
   }).catch(function(x){if(x.status===401||x.message==='no'){ses=null;admLogin()}else list.appendChild(mk('div','er',A('net')))})}
 function admOne(){var a=admEl();a.innerHTML='';var w=mk('div','in');w.appendChild(admTop(admCode,true));
   var cb=mk('button','btn ghost',A('cp'));cb.onclick=function(){try{navigator.clipboard.writeText(admCode);cb.textContent=A('cd')}catch(e){}};w.appendChild(cb);
   var body=mk('div');w.appendChild(body);a.appendChild(w);
-  Promise.all([ad('/rest/v1/orders?select=code,status,note&code=eq.'+encodeURIComponent(admCode)),ad('/rest/v1/messages?select=id,sender,body,seen&code=eq.'+encodeURIComponent(admCode)+'&order=id.asc')]).then(function(res){
+  Promise.all([ad('/rest/v1/orders?select=code,name,status,note&code=eq.'+encodeURIComponent(admCode)),ad('/rest/v1/messages?select=id,sender,body,seen&code=eq.'+encodeURIComponent(admCode)+'&order=id.asc')]).then(function(res){
     var o=res[0][0];if(!o){admView='list';return admDraw()}
     var s=mk('select');A('st').forEach(function(t,i){var op=mk('option',null,t);op.value=STK[i];s.appendChild(op)});s.value=o.status;
-    var n=mk('input');n.value=o.note;n.maxLength=200;var sv=mk('button','btn gold',A('sv'));var ok=mk('span',null,'');
-    body.appendChild(mk('label',null,A('code')+': '+admCode));body.appendChild(s);body.appendChild(mk('label',null,A('nt')));body.appendChild(n);body.appendChild(mk('div','hint',A('nn')));
+    var nmI=mk('input');nmI.value=o.name||'';nmI.maxLength=60;nmI.placeholder=TQT[lang].nm;var n=mk('input');n.value=o.note;n.maxLength=200;var sv=mk('button','btn gold',A('sv'));var ok=mk('span',null,'');
+    body.appendChild(mk('label',null,A('code')+': '+admCode));body.appendChild(nmI);body.appendChild(s);body.appendChild(mk('label',null,A('nt')));body.appendChild(n);body.appendChild(mk('div','hint',A('nn')));
     var rw=mk('div','row2');rw.appendChild(sv);rw.appendChild(ok);body.appendChild(rw);
-    sv.onclick=function(){ad('/rest/v1/orders?code=eq.'+encodeURIComponent(admCode),{m:'PATCH',b:{status:s.value,note:n.value.trim(),updated_at:new Date().toISOString()},pf:'return=minimal'}).then(function(){ok.textContent=A('saved')}).catch(function(){ok.textContent=A('net')})};
-    var th=mk('div','thr');th.style.cssText='display:flex;flex-direction:column;gap:6px;margin:16px 0';bubbles(th,res[1]);body.appendChild(th);
+    sv.onclick=function(){ad('/rest/v1/orders?code=eq.'+encodeURIComponent(admCode),{m:'PATCH',b:{name:nmI.value.trim(),status:s.value,note:n.value.trim(),updated_at:new Date().toISOString()},pf:'return=minimal'}).then(function(){ok.textContent=A('saved')}).catch(function(){ok.textContent=A('net')})};
+    var th=mk('div','thr');th.style.cssText='display:flex;flex-direction:column;gap:6px;margin:16px 0';bubbles(th,res[1],o.name||'');body.appendChild(th);var pt=setInterval(function(){if(!adm||admView!=='one'||!document.body.contains(th)||document.hidden){if(!document.body.contains(th))clearInterval(pt);return}ad('/rest/v1/messages?select=id,sender,body,seen&code=eq.'+encodeURIComponent(admCode)+'&order=id.asc').then(function(m){if(document.body.contains(th)&&(m.length!==th.childNodes.length))bubbles(th,m,nmI.value.trim())}).catch(function(){})},10000);
     var f=mk('form','snd');f.style.cssText='display:flex;gap:8px';var t=mk('textarea');t.rows=2;t.maxLength=1000;t.placeholder=A('rp');var sb=mk('button','btn gold',A('sd'));sb.type='submit';f.appendChild(t);f.appendChild(sb);body.appendChild(f);
     f.onsubmit=function(ev){ev.preventDefault();var v=t.value.trim();if(!v)return;ad('/rest/v1/messages',{m:'POST',b:{code:admCode,sender:'admin',body:v,seen:true},pf:'return=minimal'}).then(admOne).catch(function(){ok.textContent=A('net')})};
     var un=res[1].filter(function(m){return m.sender==='client'&&!m.seen}).length;if(un)ad('/rest/v1/messages?code=eq.'+encodeURIComponent(admCode)+'&sender=eq.client&seen=eq.false',{m:'PATCH',b:{seen:true},pf:'return=minimal'}).catch(function(){});
