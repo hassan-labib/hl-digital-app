@@ -137,6 +137,12 @@ h2{font-size:clamp(28px,8vw,40px);line-height:1.12;letter-spacing:-.025em;font-w
 .js .rv.in{opacity:1;transform:none}
 @media (min-width:760px){body{max-width:520px;margin:0 auto;box-shadow:0 0 80px rgba(0,0,0,.6)}.tabs{max-width:520px;margin:0 auto}.top{max-width:520px;margin:0 auto}}
 @media (prefers-reduced-motion:reduce){.hero-bg,.track,.orb{animation:none}.js .rv{opacity:1;transform:none;transition:none}}
+.gal{columns:2;column-gap:10px;margin-top:14px}
+.gal figure{break-inside:avoid;margin:0 0 10px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:var(--card);cursor:zoom-in}
+.gal img{display:block;width:100%;height:auto}
+.gl{position:fixed;inset:0;z-index:99;background:rgba(3,6,16,.94);display:none;align-items:center;justify-content:center;padding:16px}
+.gl.on{display:flex}.gl img{max-width:100%;max-height:92vh;border-radius:12px}
+@media(min-width:760px){.gal{columns:4}}
 </style>
 </head>
 <body>
@@ -184,13 +190,16 @@ h2{font-size:clamp(28px,8vw,40px);line-height:1.12;letter-spacing:-.025em;font-w
 
   <p class="label rv" style="margin-top:56px" data-i="dLabel">Design</p>
   <h2 class="rv" data-i="dTitle">Brand and cover design</h2>
-  <p class="sub rv" data-i="dText">Logos and series covers in English and Arabic. The covers shown are samples.</p>
+  <p class="sub rv" data-i="dText">Logos, covers, posters, social posts and thumbnails in English and Arabic. All shown are samples.</p>
   <figure class="cover rv"><img src="cover.svg" alt="" loading="lazy"></figure>
   <div class="dz rv">
     <figure><img src="logo.svg" alt="" loading="lazy"><figcaption data-i="c1">Logo</figcaption></figure>
     <figure><img src="design-en.svg" alt="" loading="lazy"><figcaption data-i="c2">Series cover, English</figcaption></figure>
     <figure><img src="design-ar.svg" alt="" loading="lazy"><figcaption data-i="c3">Series cover, Arabic</figcaption></figure>
   </div>
+  <p class="sub rv" style="margin-top:34px" data-i="dMore">More design samples. All are samples made to show our style, not client work.</p>
+  <div class="gal rv" id="gal"></div>
+  <div class="gl" id="gl"><img alt=""></div>
 </section>
 
 <section class="sec">
@@ -249,7 +258,7 @@ var STILLS=['still1','still2','still3','still4','still5'];
 var D={en:{dir:'ltr',other:'العربية',brand:'Hassan Labib',brandSub:'Digital Services',eyebrow:'Digital services studio',h1a:'Your Vision,',h1b:'Brought to Life',lead:'Video editing, design, cartoon videos, web and apps, and marketing. Built to look great and get noticed.',seeWork:'See the work',hire:'Work with me',sLabel:'What I do',sTitle:'Everything your brand needs on screen',
  svc:[['Video Editing','Clean cuts, sound and pacing for social, ads and long videos.'],['Design','Covers, posts, logos and branded visuals that look the part.'],['Cartoon Videos','Animated stories, made end to end.'],['Web & Apps','Fast, simple websites and mobile apps.'],['Marketing & Ads','Content and ad creatives that get attention.']],
  ticker:['Video Editing','Design','Cartoon Videos','Web & Apps','Marketing & Ads'],
- wLabel:'Showcase',wTitle:'Fruit Stories: our cartoon series',wText:'An animated Egyptian-Arabic series with fruit characters. New episodes on YouTube and TikTok.',watch:'Watch on YouTube',dLabel:'Design',dTitle:'Brand and cover design',dText:'Logos and series covers in English and Arabic. The covers shown are samples.',c1:'Logo',c2:'Series cover, English',c3:'Series cover, Arabic',
+ wLabel:'Showcase',wTitle:'Fruit Stories: our cartoon series',wText:'An animated Egyptian-Arabic series with fruit characters. New episodes on YouTube and TikTok.',watch:'Watch on YouTube',dLabel:'Design',dTitle:'Brand and cover design',dText:'Logos, covers, posters, social posts and thumbnails in English and Arabic. All shown are samples.',c1:'Logo',c2:'Series cover, English',c3:'Series cover, Arabic',dMore:'More design samples. All are samples made to show our style, not client work.',
  hLabel:'How it works',hTitle:'Simple from first message to delivery',steps:[['Tell me','Send what you need and any reference you like.'],['Plan and price','You get a clear plan and a price before I start.'],['Delivery','I deliver, you review, and we polish until it is right.']],
  cLabel:'Work with me',cTitle:'Let us make something people remember',cText:'Message my Facebook Page with what you need. I will reply with a plan and a price.',btnM:'Message on Facebook',btnW:'Message on WhatsApp',
  iTitle:'Install this app',iText:'Add it to your home screen. It opens full screen like an app and works offline.',iBtn:'Install app',
@@ -266,7 +275,7 @@ var D={en:{dir:'ltr',other:'العربية',brand:'Hassan Labib',brandSub:'Digit
  ar:{dir:'rtl',other:'English',brand:'حسن لبيب',brandSub:'خدمات رقمية',eyebrow:'استوديو خدمات رقمية',h1a:'رؤيتك،',h1b:'بتتحول لحقيقة',lead:'مونتاج فيديو وتصميم وفيديوهات كرتون ومواقع وتطبيقات وتسويق. شغل شكله جامد ويلفت الأنظار.',seeWork:'شوف الشغل',hire:'اشتغل معايا',sLabel:'بعمل إيه',sTitle:'كل اللي براندك محتاجه على الشاشة',
  svc:[['مونتاج فيديو','قطع نضيف وصوت وإيقاع مظبوط للسوشيال والإعلانات والفيديوهات الطويلة.'],['تصميم','أغلفة وبوستات ولوجوهات وهوية بصرية بشكل محترم.'],['فيديوهات كرتون','حكايات متحركة من الفكرة للتسليم.'],['مواقع وتطبيقات','مواقع بسيطة وسريعة وتطبيقات موبايل.'],['تسويق وإعلانات','محتوى وتصاميم إعلانات تلفت الانتباه.']],
  ticker:['مونتاج فيديو','تصميم','فيديوهات كرتون','مواقع وتطبيقات','تسويق وإعلانات'],
- wLabel:'معرض الأعمال',wTitle:'حكايات الفواكه: مسلسل الكرتون بتاعنا',wText:'مسلسل كرتون بالعامية المصرية شخصياته فواكه. حلقات جديدة على يوتيوب وتيك توك.',watch:'شاهد على يوتيوب',dLabel:'التصميم',dTitle:'تصميم هوية وأغلفة',dText:'لوجوهات وأغلفة مسلسلات بالعربي والإنجليزي. الأغلفة المعروضة عينات.',c1:'لوجو',c2:'غلاف مسلسل بالإنجليزي',c3:'غلاف مسلسل بالعربي',
+ wLabel:'معرض الأعمال',wTitle:'حكايات الفواكه: مسلسل الكرتون بتاعنا',wText:'مسلسل كرتون بالعامية المصرية شخصياته فواكه. حلقات جديدة على يوتيوب وتيك توك.',watch:'شاهد على يوتيوب',dLabel:'التصميم',dTitle:'تصميم هوية وأغلفة',dText:'لوجوهات وأغلفة مسلسلات بالعربي والإنجليزي. الأغلفة المعروضة عينات.',c1:'لوجو',c2:'غلاف مسلسل بالإنجليزي',c3:'غلاف مسلسل بالعربي',dMore:'عينات تصميم أكتر. كلها عينات متعملة عشان تشوف أسلوبنا، مش شغل لعملاء.',
  hLabel:'إزاي بنشتغل',hTitle:'بسيط من أول رسالة لحد التسليم',steps:[['قولي','ابعت محتاج إيه وأي مرجع عاجبك.'],['خطة وسعر','هتاخد خطة واضحة وسعر قبل ما أبدأ.'],['التسليم','بسلّم، تراجع، وبنظبط لحد ما يطلع زي ما تحب.']],
  cLabel:'اشتغل معايا',cTitle:'تعالى نعمل حاجة الناس تفتكرها',cText:'ابعتلي على صفحة فيسبوك محتاج إيه، وهرد عليك بخطة وسعر.',btnM:'كلمني على فيسبوك',btnW:'كلمني على واتساب',
  iTitle:'ثبّت التطبيق',iText:'ضيفه على الشاشة الرئيسية. بيفتح بملء الشاشة زي أي تطبيق وبيشتغل من غير نت.',iBtn:'تثبيت التطبيق',
@@ -289,7 +298,9 @@ function render(){
   document.querySelectorAll('[data-i]').forEach(function(e){var k=e.getAttribute('data-i');if(t[k]!=null)e.textContent=t[k]});
   document.getElementById('svc').innerHTML=t.svc.map(function(s,i){return '<article class="card rv"><div class="ico">'+ICONS[i]+'</div><span class="num">0'+(i+1)+'</span><h3>'+s[0]+'</h3><p>'+s[1]+'</p></article>'}).join('');
   document.getElementById('track').innerHTML=[0,1,2,3].map(function(){return t.ticker.map(function(x){return '<span>'+x+'<b>✦</b></span>'}).join('')}).join('');
-  document.getElementById('stills').innerHTML=STILLS.map(function(s){return '<figure class="still"><img src="'+s+'.svg" alt="" loading="lazy"></figure>'}).join('');
+  var GN=24;document.getElementById('gal').innerHTML=Array.from({length:GN},function(_,i){var n=('0'+(i+1)).slice(-2);return '<figure><img src="gal/g'+n+'.jpg" alt="Design sample" loading="lazy"></figure>'}).join('');
+(function(){var gl=document.getElementById('gl'),gi=gl.querySelector('img');document.getElementById('gal').addEventListener('click',function(e){var t=e.target;if(t.tagName==='IMG'){gi.src=t.src;gl.classList.add('on')}});gl.addEventListener('click',function(){gl.classList.remove('on')})})();
+document.getElementById('stills').innerHTML=STILLS.map(function(s){return '<figure class="still"><img src="'+s+'.svg" alt="" loading="lazy"></figure>'}).join('');
   document.getElementById('steps').innerHTML=t.steps.map(function(s,i){return '<li class="rv"><span>'+(i+1)+'</span><div><h3>'+s[0]+'</h3><p>'+s[1]+'</p></div></li>'}).join('');
   document.getElementById('iSteps').innerHTML=(isIOS?t.iosSteps:t.andSteps).map(function(s){return '<li>'+s+'</li>'}).join('');
   var fb=document.getElementById('bFb');fb.setAttribute('data-ext',MESSENGER_PAGE?'https://m.me/'+MESSENGER_PAGE:FB_URL);fb.href=fb.getAttribute('data-ext');
