@@ -155,6 +155,13 @@ h2{font-size:clamp(28px,8vw,40px);line-height:1.12;letter-spacing:-.025em;font-w
 .pay{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-weight:600;font-size:15px}
 .pay i{flex:0 0 42px;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center}
 .pay svg{width:26px;height:26px}.pay i.w{flex-basis:92px;width:92px}.pay i img{display:block;max-width:80%;max-height:70%;height:auto}.pay i:not(.w) img{width:30px;max-width:none}
+
+.track{margin:50px 14px 0;padding:28px 18px;border-radius:24px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(160deg,rgba(47,123,255,.12),rgba(255,184,28,.06))}
+.track h2{margin:6px 0 8px}.track form{display:flex;gap:8px;margin:16px 0 4px}
+.track input{flex:1;min-width:0;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(5,10,24,.7);color:#fff;font:inherit;text-transform:uppercase}
+.track .res{margin-top:14px;display:none}.track .res.on{display:block}
+.track .stp{display:flex;gap:6px;margin:12px 0}.track .stp i{flex:1;height:8px;border-radius:6px;background:rgba(255,255,255,.12)}.track .stp i.on{background:#ffb81c}
+.track .st{font-weight:700;color:#ffb81c;font-size:18px}.track .nt{opacity:.8;font-size:14px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -179,6 +186,7 @@ h2{font-size:clamp(28px,8vw,40px);line-height:1.12;letter-spacing:-.025em;font-w
     <p class="lead rv" data-i="lead">Video editing, design, cartoon videos, web and apps, and marketing. Built to look great and get noticed.</p>
     <div class="row rv">
       <a class="btn gold" data-go="work" href="#work" data-i="seeWork">See the work</a>
+      <a class="btn ghost" data-go="track" href="#track" data-i="trLabel">Track your order</a>
       <a class="btn ghost" data-go="contact" href="#contact" data-i="hire">Work with me</a>
     </div>
   </div>
@@ -225,6 +233,15 @@ h2{font-size:clamp(28px,8vw,40px);line-height:1.12;letter-spacing:-.025em;font-w
   <h2 class="rv" data-i="spTitle">Questions and answers</h2>
   <p class="sub rv" data-i="spText">Starting prices. The final price is confirmed with you before we start.</p>
   <div class="faq rv" id="faq"></div>
+</section>
+
+<section class="track rv" id="track">
+  <p class="label" data-i="trLabel">Track your order</p>
+  <h2 data-i="trTitle">Where is my order?</h2>
+  <p class="sub" data-i="trText">Enter the order code we gave you to see its status.</p>
+  <form id="trForm"><input id="trCode" autocomplete="off" inputmode="text" maxlength="20" placeholder="HL-1042"><button class="btn gold" type="submit" data-i="trBtn">Check</button></form>
+  <div class="res" id="trRes"><div class="stp"><i></i><i></i><i></i></div><div class="st" id="trSt"></div><div class="nt" id="trNt"></div></div>
+  <div class="row" style="margin-top:14px"><a class="btn blue" data-ext="" id="trFb" href="#" data-i="trMsg">Message us</a><a class="btn ghost hidden" data-ext="" id="trWa" href="#" data-i="trWaB">WhatsApp</a></div>
 </section>
 
 <section class="contact rv" id="contact">
@@ -275,7 +292,7 @@ var D={en:{dir:'ltr',other:'العربية',brand:'Hassan Labib',brandSub:'Digit
  cLabel:'Work with me',cTitle:'Let us make something people remember',cText:'Message my Facebook Page with what you need. I will reply with a plan and a price.',btnM:'Message on Facebook',btnW:'Message on WhatsApp',
  iTitle:'Install this app',iText:'Add it to your home screen. It opens full screen like an app and works offline.',iBtn:'Install app',
  iosSteps:['Open this page in Safari.','Tap the Share button.','Choose "Add to Home Screen", then tap Add.'],andSteps:['Open the browser menu (three dots).','Tap "Install app" or "Add to Home screen".','Tap Install.'],
- spLabel:'Support',spTitle:'Questions and answers',spText:'Starting prices. The final price is confirmed with you before we start.',hours:'Support hours: 10 AM to 7 PM (Cairo time). Page messages are open 24/7 on Facebook.',t5:'Support',
+ trLabel:'Track your order',trTitle:'Where is my order?',trText:'Enter the order code we gave you to see its status.',trBtn:'Check',trMsg:'Message us',trWaB:'WhatsApp',trS1:'Received',trS2:'In progress',trS3:'Delivered',trNo:'Code not found. Check it or message us.',trLoad:'Could not load. Try again or message us.',spLabel:'Support',spTitle:'Questions and answers',spText:'Starting prices. The final price is confirmed with you before we start.',hours:'Support hours: 10 AM to 7 PM (Cairo time). Page messages are open 24/7 on Facebook.',t5:'Support',
  faqT:[['How much does it cost?',['Video Editing|From $15 / 800 EGP|Up to 1 minute. Delivery 1-3 days','Design|From $15 / 800 EGP|Delivery 1-3 days','Cartoon Videos|From $30 / 1,650 EGP|About 2 minutes. Delivery 3-5 days','Ad and Promo Films|From $40 / 2,200 EGP|About 1 minute. Longer ones are agreed with you first. Delivery 3-5 days','Web & Apps|From $150 / 8,250 EGP|Paid business hosting and a custom domain included for the first year only. Renewal is paid by the client. Delivery 3-7 days','Marketing & Ads|From $60 / 3,300 EGP per month|Setup 2-3 days. Ad budget is paid by the client directly to the platform']],
  ['Can I ask for changes?','Video, Design and Cartoon: 2 free revisions. Web & Apps: 3 free revisions. Extra revisions are agreed with you first.'],
  ['What apps can you build?','An installable web app (Android, iPhone and Huawei) and an Android app (APK, and AAB for publishing).'],
@@ -292,7 +309,7 @@ var D={en:{dir:'ltr',other:'العربية',brand:'Hassan Labib',brandSub:'Digit
  cLabel:'اشتغل معايا',cTitle:'تعالى نعمل حاجة الناس تفتكرها',cText:'ابعتلي على صفحة فيسبوك محتاج إيه، وهرد عليك بخطة وسعر.',btnM:'كلمني على فيسبوك',btnW:'كلمني على واتساب',
  iTitle:'ثبّت التطبيق',iText:'ضيفه على الشاشة الرئيسية. بيفتح بملء الشاشة زي أي تطبيق وبيشتغل من غير نت.',iBtn:'تثبيت التطبيق',
  iosSteps:['افتح الصفحة في Safari.','اضغط زر المشاركة.','اختار «إضافة إلى الشاشة الرئيسية» ثم اضغط إضافة.'],andSteps:['افتح قائمة المتصفح (ثلاث نقاط).','اضغط «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».','اضغط تثبيت.'],
- spLabel:'الدعم',spTitle:'أسئلة وإجابات',spText:'دي أسعار البداية. السعر النهائي بنتفق عليه معاك قبل ما نبدأ.',hours:'مواعيد الدعم: من 10 صباحًا لـ 7 مساءً بتوقيت القاهرة. رسائل الصفحة على فيسبوك مفتوحة 24/7.',t5:'الدعم',
+ trLabel:'تابع طلبك',trTitle:'طلبي وصل لفين؟',trText:'اكتب كود الطلب اللي اديناهولك وشوف حالته.',trBtn:'تحقق',trMsg:'ابعتلنا رسالة',trWaB:'واتساب',trS1:'تم الاستلام',trS2:'جاري التنفيذ',trS3:'تم التسليم',trNo:'الكود مش موجود. راجعه أو ابعتلنا رسالة.',trLoad:'مقدرناش نحمّل. جرب تاني أو ابعتلنا رسالة.',spLabel:'الدعم',spTitle:'أسئلة وإجابات',spText:'دي أسعار البداية. السعر النهائي بنتفق عليه معاك قبل ما نبدأ.',hours:'مواعيد الدعم: من 10 صباحًا لـ 7 مساءً بتوقيت القاهرة. رسائل الصفحة على فيسبوك مفتوحة 24/7.',t5:'الدعم',
  faqT:[['بكام الخدمة؟',['مونتاج فيديو|من $15 / 800 EGP|لحد دقيقة. التسليم من 1 إلى 3 أيام','تصميم|من $15 / 800 EGP|التسليم من 1 إلى 3 أيام','فيديوهات كرتون|من $30 / 1,650 EGP|حوالي دقيقتين. التسليم من 3 إلى 5 أيام','إعلانات وأفلام|من $40 / 2,200 EGP|حوالي دقيقة. الأطول بنتفق عليه الأول. التسليم من 3 إلى 5 أيام','مواقع وتطبيقات|من $150 / 8,250 EGP|استضافة أعمال مدفوعة ودومين خاص مشمولين للسنة الأولى بس. التجديد على العميل. التسليم من 3 إلى 7 أيام','تسويق وإعلانات|من $60 / 3,300 EGP شهريًا|التجهيز من 2 إلى 3 أيام. ميزانية الإعلان بيدفعها العميل مباشرة للمنصة']],
  ['ينفع أطلب تعديلات؟','فيديو وتصميم وكرتون: تعديلين مجانًا. مواقع وتطبيقات: 3 تعديلات مجانًا. أي تعديلات زيادة بنتفق عليها الأول.'],
  ['بتعمل تطبيقات إيه؟','تطبيق ويب يتثبت (أندرويد وآيفون وهواوي) وتطبيق أندرويد (APK، و AAB للنشر).'],
@@ -343,6 +360,25 @@ document.addEventListener('click',function(e){
   var g=a.getAttribute&&a.getAttribute('data-go');if(g){e.preventDefault();document.getElementById(g).scrollIntoView({behavior:'smooth'})}
 });
 document.getElementById('lang').addEventListener('click',function(){lang=lang==='en'?'ar':'en';try{localStorage.setItem('hl-lang',lang)}catch(e){}render()});
+
+// Track your order
+var ORDERS_URL='';
+var DEMO={'HL-DEMO':['progress','Demo order'],'HL-1000':['received',''],'HL-1001':['delivered','']};
+function trSt(v){v=String(v||'').toLowerCase();return /deliver|تسليم/.test(v)?3:/progress|جاري|work/.test(v)?2:1}
+function trShow(n,note){var r=document.getElementById('trRes');r.classList.add('on');
+  document.querySelectorAll('#trRes .stp i').forEach(function(e,i){e.classList.toggle('on',n&&i<n)});
+  document.getElementById('trSt').textContent=n?D[lang]['trS'+n]:D[lang].trNo;document.getElementById('trNt').textContent=n&&note?note:''}
+function trCsv(t){return t.trim().split(/\r?\n/).map(function(l){return l.split(',').map(function(c){return c.replace(/^"|"$/g,'').trim()})})}
+document.getElementById('trForm').addEventListener('submit',function(e){e.preventDefault();
+  var c=document.getElementById('trCode').value.trim().toUpperCase();if(!c)return;
+  if(!ORDERS_URL){var d=DEMO[c];trShow(d?trSt(d[0]):0,d?d[1]:'');return}
+  fetch(ORDERS_URL+(ORDERS_URL.indexOf('?')<0?'?':'&')+'t='+Date.now()).then(function(r){return r.text()}).then(function(t){
+    var row=trCsv(t).filter(function(r){return r[0]&&r[0].toUpperCase()===c})[0];trShow(row?trSt(row[1]):0,row?row[2]:'')
+  }).catch(function(){var r=document.getElementById('trRes');r.classList.add('on');document.getElementById('trSt').textContent=D[lang].trLoad;document.getElementById('trNt').textContent=''})});
+function trUI(){var f=document.getElementById('trFb');f.setAttribute('data-ext',FB_URL);f.href=FB_URL;
+  var w=document.getElementById('trWa');if(WHATSAPP_NUMBER){w.classList.remove('hidden');w.setAttribute('data-ext','https://wa.me/'+WHATSAPP_NUMBER);w.href=w.getAttribute('data-ext')}
+  document.getElementById('trRes').classList.remove('on')}
+var _r0=render;render=function(){_r0();trUI()};trUI();
 // active tab + solid header
 var secs=['home','services','work','support','contact'].map(function(id){return document.getElementById(id)});
 function onScroll(){
