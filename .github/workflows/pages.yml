@@ -21,10 +21,12 @@ jobs:
       - name: Decode icons
         run: |
           for f in *.png.b64; do base64 -d "$f" > "${f%.b64}"; done
-          rm -f README.md pages.yml
+          mkdir _site
+          cp *.html *.svg *.js *.webmanifest *.png _site/
+          ls -la _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - id: d
         uses: actions/deploy-pages@v4
