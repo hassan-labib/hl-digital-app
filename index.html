@@ -362,7 +362,7 @@ document.addEventListener('click',function(e){
 document.getElementById('lang').addEventListener('click',function(){lang=lang==='en'?'ar':'en';try{localStorage.setItem('hl-lang',lang)}catch(e){}render()});
 
 // Track your order
-var ORDERS_URL='';
+var ORDERS_URL='https://docs.google.com/spreadsheets/d/1HAqyoG0IZxa_XQR_nZRY388JOBoaB4PW2treP_m-PQA/gviz/tq?tqx=out:csv&sheet=Orders';
 var DEMO={'HL-DEMO':['progress','Demo order'],'HL-1000':['received',''],'HL-1001':['delivered','']};
 function trSt(v){v=String(v||'').toLowerCase();return /deliver|تسليم/.test(v)?3:/progress|جاري|work/.test(v)?2:1}
 function trShow(n,note){var r=document.getElementById('trRes');r.classList.add('on');
