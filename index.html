@@ -70,6 +70,25 @@ h1 em{display:block;font-style:normal;background:linear-gradient(100deg,var(--go
 .blue{background:linear-gradient(120deg,#5a9bff,var(--blue));color:#fff;box-shadow:0 8px 30px rgba(47,123,255,.4)}
 .ghost{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.28)}
 .hidden{display:none!important}
+.soc{display:flex;gap:14px;margin-top:22px;align-items:center}
+.contact .soc{justify-content:center}
+.soc a{width:54px;height:54px;border-radius:50%;background:#000;border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;box-shadow:0 0 22px rgba(47,123,255,.3),0 0 14px rgba(245,185,50,.2);transition:transform .2s}
+.soc a:active{transform:scale(.93)}
+.soc a.big{width:64px;height:64px;box-shadow:0 0 30px rgba(245,185,50,.45)}
+.soc svg{width:26px;height:26px;fill:#fff}
+.soc a.big svg{width:32px;height:32px}
+.faq{margin-top:22px;display:grid;gap:10px}
+.faq details{border-radius:18px;background:rgba(11,21,48,.8);border:1px solid rgba(255,255,255,.09);padding:0 18px}
+.faq summary{cursor:pointer;list-style:none;min-height:54px;display:flex;align-items:center;font-weight:600;font-size:15.5px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";margin-inline-start:auto;color:var(--gold);font-size:22px}
+.faq details[open] summary::after{content:"\2212"}
+.faq details p,.faq details li{color:var(--mut);font-size:14.5px;line-height:1.7}
+.faq details>p,.faq details>ul{padding-bottom:16px;margin:0}
+.faq ul{padding-inline-start:20px}
+.price{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14.5px}
+.price:last-child{border:0}.price b{color:var(--ink);font-weight:600;display:block}.price small{color:var(--mut);display:block;margin-top:3px;font-size:12.5px;line-height:1.5}.price em{font-style:normal;color:var(--gold);white-space:nowrap;text-align:end;font-weight:600}
+
 .ticker{border-block:1px solid rgba(255,255,255,.1);background:rgba(11,21,48,.8);overflow:hidden;direction:ltr}
 .track{display:flex;width:max-content;animation:sc 30s linear infinite}
 .track span{white-space:nowrap;padding:16px 0;font-size:14px;letter-spacing:.12em;text-transform:uppercase}
@@ -139,7 +158,7 @@ h2{font-size:clamp(28px,8vw,40px);line-height:1.12;letter-spacing:-.025em;font-w
   <div class="hero-in">
     <p class="eyebrow rv" data-i="eyebrow">Digital services studio</p>
     <h1 class="rv"><span data-i="h1a">Your Vision,</span><em data-i="h1b">Brought to Life</em></h1>
-    <p class="lead rv" data-i="lead">Video editing, design, cartoon videos, web and apps, and marketing. Built to look sharp and made to be remembered.</p>
+    <p class="lead rv" data-i="lead">Video editing, design, cartoon videos, web and apps, and marketing. Built to look great and get noticed.</p>
     <div class="row rv">
       <a class="btn gold" data-go="work" href="#work" data-i="seeWork">See the work</a>
       <a class="btn ghost" data-go="contact" href="#contact" data-i="hire">Work with me</a>
@@ -161,6 +180,7 @@ h2{font-size:clamp(28px,8vw,40px);line-height:1.12;letter-spacing:-.025em;font-w
   <p class="sub rv" data-i="wText">An animated Egyptian-Arabic series with fruit characters. New episodes on YouTube and TikTok.</p>
   <div class="strip rv" id="stills"></div>
   <div class="row rv"><a class="btn gold" data-ext="https://www.youtube.com/@HekayatElFawakih" href="https://www.youtube.com/@HekayatElFawakih" data-i="watch">Watch on YouTube</a></div>
+  <div class="soc rv socs"></div>
 
   <p class="label rv" style="margin-top:56px" data-i="dLabel">Design</p>
   <h2 class="rv" data-i="dTitle">Brand and cover design</h2>
@@ -179,6 +199,13 @@ h2{font-size:clamp(28px,8vw,40px);line-height:1.12;letter-spacing:-.025em;font-w
   <ol class="steps" id="steps"></ol>
 </section>
 
+<section class="sec" id="support">
+  <p class="label rv" data-i="spLabel">Support</p>
+  <h2 class="rv" data-i="spTitle">Prices, delivery and answers</h2>
+  <p class="sub rv" data-i="spText">Starting prices. The final price is confirmed with you before we start.</p>
+  <div class="faq rv" id="faq"></div>
+</section>
+
 <section class="contact rv" id="contact">
   <p class="label" data-i="cLabel">Work with me</p>
   <h2 data-i="cTitle">Let us make something people remember</h2>
@@ -187,6 +214,8 @@ h2{font-size:clamp(28px,8vw,40px);line-height:1.12;letter-spacing:-.025em;font-w
     <a class="btn gold" id="bFb" data-ext="" href="#"><svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.2 2 11.4c0 2.9 1.4 5.5 3.6 7.2V22l3.3-1.8c1 .3 2 .4 3.1.4 5.5 0 10-4.2 10-9.4S17.500 2 12 2zm1 12.600-2.500-2.700-4.900 2.700 5.400-5.700 2.600 2.700 4.800-2.700z"/></svg><span data-i="btnM">Message on Facebook</span></a>
     <a class="btn blue hidden" id="bWa" data-ext="" href="#"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.600 15L2 22l5.200-1.400A10 10 0 1012 2zm5.200 14.200c-.2.600-1.300 1.200-1.800 1.200-.5.100-1 .2-3.300-.7-2.800-1.100-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.500-.3.700-.3h.5c.2 0 .4 0 .6.500l.9 2.100c.1.200.1.400 0 .6l-.4.600c-.2.200-.3.400-.1.700.2.300.8 1.300 1.700 2.100 1.200 1 2.100 1.300 2.400 1.500.3.100.5.100.6-.1l.9-1.100c.2-.3.400-.2.600-.1l2 1c.3.100.5.200.5.400.1.200.1.800-.1 1.300z"/></svg><span data-i="btnW">Message on WhatsApp</span></a>
   </div>
+  <div class="soc socs"></div>
+  <p class="sub" data-i="hours">Support hours: 10 AM to 7 PM (Cairo time). Page messages are open 24/7 on Facebook.</p>
 </section>
 
 <section class="install hidden" id="install">
@@ -203,18 +232,21 @@ h2{font-size:clamp(28px,8vw,40px);line-height:1.12;letter-spacing:-.025em;font-w
   <a href="#home" data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span data-i="t1">Home</span></a>
   <a href="#services" data-go="services"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.500" height="7.500" rx="2"/><rect x="13.500" y="3" width="7.500" height="7.500" rx="2"/><rect x="3" y="13.500" width="7.500" height="7.500" rx="2"/><rect x="13.500" y="13.500" width="7.500" height="7.500" rx="2"/></svg><span data-i="t2">Services</span></a>
   <a href="#work" data-go="work"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.500v5l4.500-2.500z"/></svg><span data-i="t3">Work</span></a>
+  <a href="#support" data-go="support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 114 2c-.9.600-1.500 1-1.500 2M12 17h.01"/></svg><span data-i="t5">Support</span></a>
   <a href="#contact" data-go="contact"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.700 7L3 21l2-5.300A8 8 0 1121 12z"/></svg><span data-i="t4">Contact</span></a>
 </nav>
 
 <script>
 // ---- Settings: fill these in. Empty hides the button. ----
 var FB_URL='https://www.facebook.com/share/19rsyhPfBF/';
+var YT_URL='https://www.youtube.com/@HekayatElFawakih';
+var TT_URL='https://www.tiktok.com/@user1502196291434';
 var MESSENGER_PAGE='';   // Page username, makes the button open m.me/<username>
-var WHATSAPP_NUMBER='';  // digits with country code, e.g. 20XXXXXXXXXX
+var WHATSAPP_NUMBER='201222462332';  // digits with country code, e.g. 20XXXXXXXXXX
 // -----------------------------------------------------------
 var ICONS=['<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.500v5l4.500-2.500z"/></svg>','<svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11a2.100 2.100 0 00-3-3L5 16z"/><path d="M14 7l3 3"/></svg>','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.500 14.500c1.800 2 5.200 2 7 0M9 9.500h.01M15 9.500h.01"/></svg>','<svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>','<svg viewBox="0 0 24 24"><path d="M4 10v4l11 5V5z"/><path d="M18 9a4 4 0 010 6M7 14.500L8.500 20"/></svg>'];
 var STILLS=['still1','still2','still3','still4','still5'];
-var D={en:{dir:'ltr',other:'العربية',brand:'Hassan Labib',brandSub:'Digital Services',eyebrow:'Digital services studio',h1a:'Your Vision,',h1b:'Brought to Life',lead:'Video editing, design, cartoon videos, web and apps, and marketing. Built to look sharp and made to be remembered.',seeWork:'See the work',hire:'Work with me',sLabel:'What I do',sTitle:'Everything your brand needs on screen',
+var D={en:{dir:'ltr',other:'العربية',brand:'Hassan Labib',brandSub:'Digital Services',eyebrow:'Digital services studio',h1a:'Your Vision,',h1b:'Brought to Life',lead:'Video editing, design, cartoon videos, web and apps, and marketing. Built to look great and get noticed.',seeWork:'See the work',hire:'Work with me',sLabel:'What I do',sTitle:'Everything your brand needs on screen',
  svc:[['Video Editing','Clean cuts, sound and pacing for social, ads and long videos.'],['Design','Covers, posts, logos and branded visuals that look the part.'],['Cartoon Videos','Animated stories, made end to end.'],['Web & Apps','Fast, simple websites and mobile apps.'],['Marketing & Ads','Content and ad creatives that get attention.']],
  ticker:['Video Editing','Design','Cartoon Videos','Web & Apps','Marketing & Ads'],
  wLabel:'Showcase',wTitle:'Fruit Stories: our cartoon series',wText:'An animated Egyptian-Arabic series with fruit characters. New episodes on YouTube and TikTok.',watch:'Watch on YouTube',dLabel:'Design',dTitle:'Brand and cover design',dText:'Logos and series covers in English and Arabic. The covers shown are samples.',c1:'Logo',c2:'Series cover, English',c3:'Series cover, Arabic',
@@ -222,8 +254,16 @@ var D={en:{dir:'ltr',other:'العربية',brand:'Hassan Labib',brandSub:'Digit
  cLabel:'Work with me',cTitle:'Let us make something people remember',cText:'Message my Facebook Page with what you need. I will reply with a plan and a price.',btnM:'Message on Facebook',btnW:'Message on WhatsApp',
  iTitle:'Install this app',iText:'Add it to your home screen. It opens full screen like an app and works offline.',iBtn:'Install app',
  iosSteps:['Open this page in Safari.','Tap the Share button.','Choose "Add to Home Screen", then tap Add.'],andSteps:['Open the browser menu (three dots).','Tap "Install app" or "Add to Home screen".','Tap Install.'],
+ spLabel:'Support',spTitle:'Prices, delivery and answers',spText:'Starting prices. The final price is confirmed with you before we start.',hours:'Support hours: 10 AM to 7 PM (Cairo time). Page messages are open 24/7 on Facebook.',t5:'Support',
+ faqT:[['Starting prices',['Video Editing|From $15 / 800 EGP|Up to 1 minute. Delivery 1-3 days','Design|From $15 / 800 EGP|Delivery 1-3 days','Cartoon Videos|From $40 / 2,200 EGP|About 30 seconds. Delivery 2-3 days','Web & Apps|From $150 / 8,250 EGP|Paid business hosting and a custom domain included for the first year only. Renewal is paid by the client. Delivery 3-7 days','Marketing & Ads|From $60 / 3,300 EGP per month|Setup 2-3 days. Ad budget is paid by the client directly to the platform']],
+ ['Revisions','Video, Design and Cartoon: 2 free revisions. Web & Apps: 3 free revisions. Extra revisions are agreed with you first.'],
+ ['Apps I build','An installable web app (Android, iPhone and Huawei) and an Android app (APK, and AAB for publishing).'],
+ ['Publishing on the stores','Google Play uses your own developer account (one-time $25, paid by you). The iPhone App Store needs your own Apple developer account ($99 per year, paid by you).'],
+ ['Help opening a store account','Optional extra service. Extra fee, price agreed with you. The account is opened in your own name and data. I guide and prepare, you enter your own details and pay the fees.'],
+ ['Accepted payment methods','PayPal, Vodafone Cash, InstaPay and bank transfer.'],
+ ['How do I reach you','Message my Facebook Page or WhatsApp. Support hours: 10 AM to 7 PM (Cairo time). Page messages are open 24/7 on Facebook.']],
  foot:'All rights reserved to Hassan Labib Digital Services',t1:'Home',t2:'Services',t3:'Work',t4:'Contact'},
- ar:{dir:'rtl',other:'English',brand:'حسن لبيب',brandSub:'خدمات رقمية',eyebrow:'استوديو خدمات رقمية',h1a:'رؤيتك،',h1b:'بتتحول لحقيقة',lead:'مونتاج فيديو وتصميم وفيديوهات كرتون ومواقع وتطبيقات وتسويق. شغل شكله جامد وبيتفتكر.',seeWork:'شوف الشغل',hire:'اشتغل معايا',sLabel:'بعمل إيه',sTitle:'كل اللي براندك محتاجه على الشاشة',
+ ar:{dir:'rtl',other:'English',brand:'حسن لبيب',brandSub:'خدمات رقمية',eyebrow:'استوديو خدمات رقمية',h1a:'رؤيتك،',h1b:'بتتحول لحقيقة',lead:'مونتاج فيديو وتصميم وفيديوهات كرتون ومواقع وتطبيقات وتسويق. شغل شكله جامد ويلفت الأنظار.',seeWork:'شوف الشغل',hire:'اشتغل معايا',sLabel:'بعمل إيه',sTitle:'كل اللي براندك محتاجه على الشاشة',
  svc:[['مونتاج فيديو','قطع نضيف وصوت وإيقاع مظبوط للسوشيال والإعلانات والفيديوهات الطويلة.'],['تصميم','أغلفة وبوستات ولوجوهات وهوية بصرية بشكل محترم.'],['فيديوهات كرتون','حكايات متحركة من الفكرة للتسليم.'],['مواقع وتطبيقات','مواقع بسيطة وسريعة وتطبيقات موبايل.'],['تسويق وإعلانات','محتوى وتصاميم إعلانات تلفت الانتباه.']],
  ticker:['مونتاج فيديو','تصميم','فيديوهات كرتون','مواقع وتطبيقات','تسويق وإعلانات'],
  wLabel:'معرض الأعمال',wTitle:'حكايات الفواكه: مسلسل الكرتون بتاعنا',wText:'مسلسل كرتون بالعامية المصرية شخصياته فواكه. حلقات جديدة على يوتيوب وتيك توك.',watch:'شاهد على يوتيوب',dLabel:'التصميم',dTitle:'تصميم هوية وأغلفة',dText:'لوجوهات وأغلفة مسلسلات بالعربي والإنجليزي. الأغلفة المعروضة عينات.',c1:'لوجو',c2:'غلاف مسلسل بالإنجليزي',c3:'غلاف مسلسل بالعربي',
@@ -231,6 +271,14 @@ var D={en:{dir:'ltr',other:'العربية',brand:'Hassan Labib',brandSub:'Digit
  cLabel:'اشتغل معايا',cTitle:'تعالى نعمل حاجة الناس تفتكرها',cText:'ابعتلي على صفحة فيسبوك محتاج إيه، وهرد عليك بخطة وسعر.',btnM:'كلمني على فيسبوك',btnW:'كلمني على واتساب',
  iTitle:'ثبّت التطبيق',iText:'ضيفه على الشاشة الرئيسية. بيفتح بملء الشاشة زي أي تطبيق وبيشتغل من غير نت.',iBtn:'تثبيت التطبيق',
  iosSteps:['افتح الصفحة في Safari.','اضغط زر المشاركة.','اختار «إضافة إلى الشاشة الرئيسية» ثم اضغط إضافة.'],andSteps:['افتح قائمة المتصفح (ثلاث نقاط).','اضغط «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».','اضغط تثبيت.'],
+ spLabel:'الدعم',spTitle:'الأسعار والتسليم والأسئلة',spText:'دي أسعار البداية. السعر النهائي بنتفق عليه معاك قبل ما نبدأ.',hours:'مواعيد الدعم: من 10 صباحًا لـ 7 مساءً بتوقيت القاهرة. رسائل الصفحة على فيسبوك مفتوحة 24/7.',t5:'الدعم',
+ faqT:[['أسعار البداية',['مونتاج فيديو|من $15 / 800 EGP|لحد دقيقة. التسليم من 1 إلى 3 أيام','تصميم|من $15 / 800 EGP|التسليم من 1 إلى 3 أيام','فيديوهات كرتون|من $40 / 2,200 EGP|حوالي 30 ثانية. التسليم من 2 إلى 3 أيام','مواقع وتطبيقات|من $150 / 8,250 EGP|استضافة أعمال مدفوعة ودومين خاص مشمولين للسنة الأولى بس. التجديد على العميل. التسليم من 3 إلى 7 أيام','تسويق وإعلانات|من $60 / 3,300 EGP شهريًا|التجهيز من 2 إلى 3 أيام. ميزانية الإعلان بيدفعها العميل مباشرة للمنصة']],
+ ['التعديلات','فيديو وتصميم وكرتون: تعديلين مجانًا. مواقع وتطبيقات: 3 تعديلات مجانًا. أي تعديلات زيادة بنتفق عليها الأول.'],
+ ['التطبيقات اللي بعملها','تطبيق ويب يتثبت (أندرويد وآيفون وهواوي) وتطبيق أندرويد (APK، و AAB للنشر).'],
+ ['النشر على المتاجر','جوجل بلاي بيستخدم حساب المطور بتاعك (مرة واحدة 25 دولار، بتدفعها إنت). متجر آبل محتاج حساب مطور آبل بتاعك (99 دولار في السنة، بتدفعها إنت).'],
+ ['مساعدة في فتح حساب المتجر','خدمة إضافية اختيارية. بمقابل إضافي والسعر بنتفق عليه معاك. الحساب بيتفتح باسمك وببياناتك. أنا بوجّهك وبجهّز، وإنت اللي بتدخل بياناتك وبتدفع الرسوم.'],
+ ['طرق الدفع المتاحة','PayPal وفودافون كاش وإنستاباي وتحويل بنكي.'],
+ ['أتواصل معاك إزاي','ابعتلي على صفحة فيسبوك أو واتساب. مواعيد الدعم: من 10 صباحًا لـ 7 مساءً بتوقيت القاهرة. رسائل الصفحة على فيسبوك مفتوحة 24/7.']],
  foot:'جميع الحقوق محفوظة لدى Hassan Labib Digital Services',t1:'الرئيسية',t2:'الخدمات',t3:'الأعمال',t4:'تواصل'}};
 var lang='en';try{lang=localStorage.getItem('hl-lang')||((navigator.language||'').indexOf('ar')===0?'ar':'en')}catch(e){}
 function ext(u){if(window.Native&&Native.open){Native.open(u)}else{window.open(u,'_blank','noopener')}}
@@ -247,6 +295,9 @@ function render(){
   var fb=document.getElementById('bFb');fb.setAttribute('data-ext',MESSENGER_PAGE?'https://m.me/'+MESSENGER_PAGE:FB_URL);fb.href=fb.getAttribute('data-ext');
   var wa=document.getElementById('bWa');if(WHATSAPP_NUMBER){wa.classList.remove('hidden');wa.setAttribute('data-ext','https://wa.me/'+WHATSAPP_NUMBER);wa.href=wa.getAttribute('data-ext')}
   document.getElementById('install').classList.toggle('hidden',standalone);
+  document.getElementById('faq').innerHTML=t.faqT.map(function(q,i){var b;if(i===0){b='<div>'+q[1].map(function(p){var a=p.split('|');return '<div class="price"><span><b>'+a[0]+'</b><small>'+a[2]+'</small></span><em>'+a[1].replace(/^(\D*?)(\$?\d.*)$/,'$1<bdi dir="ltr">$2</bdi>')+'</em></div>'}).join('')+'</div>'}else{b='<p>'+q[1]+'</p>'}return '<details'+(i===0?' open':'')+'><summary>'+q[0]+'</summary>'+b+'</details>'}).join('');
+  var SV={yt:'<svg viewBox="0 0 24 24"><path d="M23 7.200a3 3 0 00-2.100-2.100C19 4.600 12 4.600 12 4.600s-7 0-8.900.5A3 3 0 001 7.200C.5 9.100.5 12 .5 12s0 2.900.5 4.800a3 3 0 002.100 2.100c1.900.5 8.900.5 8.900.5s7 0 8.900-.5a3 3 0 002.100-2.100c.5-1.900.5-4.800.5-4.800s0-2.900-.5-4.800zM9.700 15.500v-7l6 3.500z"/></svg>',tt:'<svg viewBox="0 0 24 24"><path d="M16.600 2h-3.200v13.200a2.800 2.800 0 11-2-2.700V9.200a6 6 0 105.200 5.900V8.400a7.300 7.300 0 004.200 1.300V6.500a4.300 4.300 0 01-4.200-4.500z"/></svg>',fb:'<svg viewBox="0 0 24 24"><path d="M13.500 22v-8.500h2.900l.5-3.400h-3.400V8c0-1 .3-1.700 1.700-1.700H17V3.300C16.700 3.200 15.700 3.100 14.500 3.100c-2.500 0-4.200 1.500-4.200 4.300v2.700H7.400v3.400h2.900V22z"/></svg>'};
+  document.querySelectorAll('.socs').forEach(function(c){c.innerHTML='<a class="big" aria-label="YouTube" data-ext="'+YT_URL+'" href="'+YT_URL+'">'+SV.yt+'</a><a aria-label="TikTok" data-ext="'+TT_URL+'" href="'+TT_URL+'">'+SV.tt+'</a><a aria-label="Facebook" data-ext="'+FB_URL+'" href="'+FB_URL+'">'+SV.fb+'</a>'});
   watch();
 }
 var io;function watch(){
@@ -262,7 +313,7 @@ document.addEventListener('click',function(e){
 });
 document.getElementById('lang').addEventListener('click',function(){lang=lang==='en'?'ar':'en';try{localStorage.setItem('hl-lang',lang)}catch(e){}render()});
 // active tab + solid header
-var secs=['home','services','work','contact'].map(function(id){return document.getElementById(id)});
+var secs=['home','services','work','support','contact'].map(function(id){return document.getElementById(id)});
 function onScroll(){
   document.getElementById('top').classList.toggle('solid',window.scrollY>60);
   var y=window.scrollY+window.innerHeight*.35,cur=0;secs.forEach(function(s,i){if(s.offsetTop<=y)cur=i});
