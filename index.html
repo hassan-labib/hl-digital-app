@@ -162,6 +162,18 @@ h2{font-size:clamp(28px,8vw,40px);line-height:1.12;letter-spacing:-.025em;font-w
 .ord .res{margin-top:14px;display:none}.ord .res.on{display:block}
 .ord .stp{display:flex;gap:6px;margin:12px 0}.ord .stp i{flex:1;height:8px;border-radius:6px;background:rgba(255,255,255,.12)}.ord .stp i.on{background:#ffb81c}
 .ord .st{font-weight:700;color:#ffb81c;font-size:18px}.ord .nt{opacity:.8;font-size:14px;margin-top:4px}
+
+.ord .thr{margin:12px 0;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+.ord .bb,.adm .bb{padding:9px 12px;border-radius:14px;font-size:14px;max-width:85%;white-space:pre-wrap;word-break:break-word}
+.ord .bb.c,.adm .bb.c{align-self:flex-start;background:rgba(255,255,255,.1)}.ord .bb.a,.adm .bb.a{align-self:flex-end;background:rgba(47,123,255,.35)}
+.ord .snd{display:flex;gap:8px;margin-top:8px}.ord .snd textarea,.adm textarea,.adm input,.adm select{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(5,10,24,.7);color:#fff;font:inherit}
+.ord .hint{font-size:13px;opacity:.7;margin-top:8px}
+.adm{position:fixed;inset:0;z-index:100;background:#050a18;color:#fff;overflow:auto;padding:16px 14px 90px;font-family:inherit}
+.adm .in{max-width:560px;margin:0 auto}.adm h3{margin:6px 0 12px;font-size:20px}.adm .tp{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.adm .row2{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}.adm .it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);margin:8px 0;cursor:pointer}
+.adm .it b{font-size:16px}.adm .it small{opacity:.7;display:block;margin-top:2px}.adm .dot{background:#ff4d4d;border-radius:12px;padding:2px 8px;font-size:12px}
+.adm .btn{cursor:pointer}.adm .er{color:#ff8a8a;margin:8px 0}.adm label{display:block;margin:10px 0 4px;font-size:13px;opacity:.8}
+#admLink{opacity:.45;font-size:12px}
 </style>
 </head>
 <body>
@@ -239,9 +251,12 @@ h2{font-size:clamp(28px,8vw,40px);line-height:1.12;letter-spacing:-.025em;font-w
   <p class="label" data-i="trLabel">Track your order</p>
   <h2 data-i="trTitle">Where is my order?</h2>
   <p class="sub" data-i="trText">Enter the order code we gave you to see its status.</p>
-  <form id="trForm"><input id="trCode" autocomplete="off" inputmode="text" maxlength="20" placeholder="HL-1042"><button class="btn gold" type="submit" data-i="trBtn">Check</button></form>
-  <div class="res" id="trRes"><div class="stp"><i></i><i></i><i></i></div><div class="st" id="trSt"></div><div class="nt" id="trNt"></div></div>
-  <div class="row" style="margin-top:14px"><a class="btn blue" data-ext="" id="trFb" href="#" data-i="trMsg">Message us</a><a class="btn ghost hidden" data-ext="" id="trWa" href="#" data-i="trWaB">WhatsApp</a></div>
+  <form id="trForm"><input id="trCode" autocomplete="off" inputmode="text" maxlength="20" placeholder="HL-1042-AB7K"><button class="btn gold" type="submit" data-i="trBtn">Check</button></form>
+  <div class="res" id="trRes"><div class="stp"><i></i><i></i><i></i></div><div class="st" id="trSt"></div><div class="nt" id="trNt"></div>
+    <div class="thr" id="trThr"></div>
+    <form class="snd" id="trSnd"><textarea id="trMsg" rows="2" maxlength="1000" data-ph="trPh"></textarea><button class="btn gold" type="submit" data-i="trSendB">Send</button></form>
+    <p class="hint" data-i="trHint">Your message reaches us here. Open this page again later to see our reply.</p></div>
+  <div class="row" style="margin-top:14px"><a class="btn blue" data-ext="" id="trFb" href="#" data-i="trMsgB">Message us on Facebook</a><a class="btn ghost hidden" data-ext="" id="trWa" href="#" data-i="trWaB">WhatsApp</a></div>
 </section>
 
 <section class="contact rv" id="contact">
@@ -264,7 +279,7 @@ h2{font-size:clamp(28px,8vw,40px);line-height:1.12;letter-spacing:-.025em;font-w
 </section>
 </main>
 
-<div class="foot"><p data-i="foot">All rights reserved to Hassan Labib Digital Services</p></div>
+<div class="foot"><p><a href="#" id="admLink">Admin</a></p><p data-i="foot">All rights reserved to Hassan Labib Digital Services</p></div>
 
 <nav class="tabs" id="tabs">
   <a href="#home" data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span data-i="t1">Home</span></a>
@@ -292,7 +307,7 @@ var D={en:{dir:'ltr',other:'العربية',brand:'Hassan Labib',brandSub:'Digit
  cLabel:'Work with me',cTitle:'Let us make something people remember',cText:'Message my Facebook Page with what you need. I will reply with a plan and a price.',btnM:'Message on Facebook',btnW:'Message on WhatsApp',
  iTitle:'Install this app',iText:'Add it to your home screen. It opens full screen like an app and works offline.',iBtn:'Install app',
  iosSteps:['Open this page in Safari.','Tap the Share button.','Choose "Add to Home Screen", then tap Add.'],andSteps:['Open the browser menu (three dots).','Tap "Install app" or "Add to Home screen".','Tap Install.'],
- trLabel:'Track your order',trTitle:'Where is my order?',trText:'Enter the order code we gave you to see its status.',trBtn:'Check',trMsg:'Message us',trWaB:'WhatsApp',trS1:'Received',trS2:'In progress',trS3:'Delivered',trNo:'Code not found. Check it or message us.',trLoad:'Could not load. Try again or message us.',spLabel:'Support',spTitle:'Questions and answers',spText:'Starting prices. The final price is confirmed with you before we start.',hours:'Support hours: 10 AM to 7 PM (Cairo time). Page messages are open 24/7 on Facebook.',t5:'Support',
+ trMsgB:'Message us on Facebook',trSendB:'Send',trPh:'Write a message about this order',trHint:'Your message reaches us here. Open this page again later to see our reply.',trSent:'Sent. We will reply here.',trErr:'Could not send. Try again.',trLabel:'Track your order',trTitle:'Where is my order?',trText:'Enter the order code we gave you to see its status.',trBtn:'Check',trWaB:'WhatsApp',trS1:'Received',trS2:'In progress',trS3:'Delivered',trNo:'Code not found. Check it or message us.',trLoad:'Could not load. Try again or message us.',spLabel:'Support',spTitle:'Questions and answers',spText:'Starting prices. The final price is confirmed with you before we start.',hours:'Support hours: 10 AM to 7 PM (Cairo time). Page messages are open 24/7 on Facebook.',t5:'Support',
  faqT:[['How much does it cost?',['Video Editing|From $15 / 800 EGP|Up to 1 minute. Delivery 1-3 days','Design|From $15 / 800 EGP|Delivery 1-3 days','Cartoon Videos|From $30 / 1,650 EGP|About 2 minutes. Delivery 3-5 days','Ad and Promo Films|From $40 / 2,200 EGP|About 1 minute. Longer ones are agreed with you first. Delivery 3-5 days','Web & Apps|From $150 / 8,250 EGP|Paid business hosting and a custom domain included for the first year only. Renewal is paid by the client. Delivery 3-7 days','Marketing & Ads|From $60 / 3,300 EGP per month|Setup 2-3 days. Ad budget is paid by the client directly to the platform']],
  ['Can I ask for changes?','Video, Design and Cartoon: 2 free revisions. Web & Apps: 3 free revisions. Extra revisions are agreed with you first.'],
  ['What apps can you build?','An installable web app (Android, iPhone and Huawei) and an Android app (APK, and AAB for publishing).'],
@@ -309,7 +324,7 @@ var D={en:{dir:'ltr',other:'العربية',brand:'Hassan Labib',brandSub:'Digit
  cLabel:'اشتغل معايا',cTitle:'تعالى نعمل حاجة الناس تفتكرها',cText:'ابعتلي على صفحة فيسبوك محتاج إيه، وهرد عليك بخطة وسعر.',btnM:'كلمني على فيسبوك',btnW:'كلمني على واتساب',
  iTitle:'ثبّت التطبيق',iText:'ضيفه على الشاشة الرئيسية. بيفتح بملء الشاشة زي أي تطبيق وبيشتغل من غير نت.',iBtn:'تثبيت التطبيق',
  iosSteps:['افتح الصفحة في Safari.','اضغط زر المشاركة.','اختار «إضافة إلى الشاشة الرئيسية» ثم اضغط إضافة.'],andSteps:['افتح قائمة المتصفح (ثلاث نقاط).','اضغط «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».','اضغط تثبيت.'],
- trLabel:'تابع طلبك',trTitle:'طلبي وصل لفين؟',trText:'اكتب كود الطلب اللي اديناهولك وشوف حالته.',trBtn:'تحقق',trMsg:'ابعتلنا رسالة',trWaB:'واتساب',trS1:'تم الاستلام',trS2:'جاري التنفيذ',trS3:'تم التسليم',trNo:'الكود مش موجود. راجعه أو ابعتلنا رسالة.',trLoad:'مقدرناش نحمّل. جرب تاني أو ابعتلنا رسالة.',spLabel:'الدعم',spTitle:'أسئلة وإجابات',spText:'دي أسعار البداية. السعر النهائي بنتفق عليه معاك قبل ما نبدأ.',hours:'مواعيد الدعم: من 10 صباحًا لـ 7 مساءً بتوقيت القاهرة. رسائل الصفحة على فيسبوك مفتوحة 24/7.',t5:'الدعم',
+ trMsgB:'كلمنا على فيسبوك',trSendB:'إرسال',trPh:'اكتب رسالة عن الطلب ده',trHint:'رسالتك بتوصلنا هنا. افتح الصفحة تاني بعدين وشوف ردنا.',trSent:'اتبعتت. هنرد عليك هنا.',trErr:'مقدرناش نبعت. جرب تاني.',trLabel:'تابع طلبك',trTitle:'طلبي وصل لفين؟',trText:'اكتب كود الطلب اللي اديناهولك وشوف حالته.',trBtn:'تحقق',trWaB:'واتساب',trS1:'تم الاستلام',trS2:'جاري التنفيذ',trS3:'تم التسليم',trNo:'الكود مش موجود. راجعه أو ابعتلنا رسالة.',trLoad:'مقدرناش نحمّل. جرب تاني أو ابعتلنا رسالة.',spLabel:'الدعم',spTitle:'أسئلة وإجابات',spText:'دي أسعار البداية. السعر النهائي بنتفق عليه معاك قبل ما نبدأ.',hours:'مواعيد الدعم: من 10 صباحًا لـ 7 مساءً بتوقيت القاهرة. رسائل الصفحة على فيسبوك مفتوحة 24/7.',t5:'الدعم',
  faqT:[['بكام الخدمة؟',['مونتاج فيديو|من $15 / 800 EGP|لحد دقيقة. التسليم من 1 إلى 3 أيام','تصميم|من $15 / 800 EGP|التسليم من 1 إلى 3 أيام','فيديوهات كرتون|من $30 / 1,650 EGP|حوالي دقيقتين. التسليم من 3 إلى 5 أيام','إعلانات وأفلام|من $40 / 2,200 EGP|حوالي دقيقة. الأطول بنتفق عليه الأول. التسليم من 3 إلى 5 أيام','مواقع وتطبيقات|من $150 / 8,250 EGP|استضافة أعمال مدفوعة ودومين خاص مشمولين للسنة الأولى بس. التجديد على العميل. التسليم من 3 إلى 7 أيام','تسويق وإعلانات|من $60 / 3,300 EGP شهريًا|التجهيز من 2 إلى 3 أيام. ميزانية الإعلان بيدفعها العميل مباشرة للمنصة']],
  ['ينفع أطلب تعديلات؟','فيديو وتصميم وكرتون: تعديلين مجانًا. مواقع وتطبيقات: 3 تعديلات مجانًا. أي تعديلات زيادة بنتفق عليها الأول.'],
  ['بتعمل تطبيقات إيه؟','تطبيق ويب يتثبت (أندرويد وآيفون وهواوي) وتطبيق أندرويد (APK، و AAB للنشر).'],
@@ -361,24 +376,84 @@ document.addEventListener('click',function(e){
 });
 document.getElementById('lang').addEventListener('click',function(){lang=lang==='en'?'ar':'en';try{localStorage.setItem('hl-lang',lang)}catch(e){}render()});
 
-// Track your order
-var ORDERS_URL='https://docs.google.com/spreadsheets/d/1HAqyoG0IZxa_XQR_nZRY388JOBoaB4PW2treP_m-PQA/gviz/tq?tqx=out:csv&sheet=Orders';
-var DEMO={'HL-DEMO':['progress','Demo order'],'HL-1000':['received',''],'HL-1001':['delivered','']};
-function trSt(v){v=String(v||'').toLowerCase();return /deliver|تسليم/.test(v)?3:/progress|جاري|work/.test(v)?2:1}
-function trShow(n,note){var r=document.getElementById('trRes');r.classList.add('on');
-  document.querySelectorAll('#trRes .stp i').forEach(function(e,i){e.classList.toggle('on',n&&i<n)});
-  document.getElementById('trSt').textContent=n?D[lang]['trS'+n]:D[lang].trNo;document.getElementById('trNt').textContent=n&&note?note:''}
-function trCsv(t){return t.trim().split(/\r?\n/).map(function(l){return l.split(',').map(function(c){return c.replace(/^"|"$/g,'').trim()})})}
-document.getElementById('trForm').addEventListener('submit',function(e){e.preventDefault();
-  var c=document.getElementById('trCode').value.trim().toUpperCase();if(!c)return;
-  if(!ORDERS_URL){var d=DEMO[c];trShow(d?trSt(d[0]):0,d?d[1]:'');return}
-  fetch(ORDERS_URL+(ORDERS_URL.indexOf('?')<0?'?':'&')+'t='+Date.now()).then(function(r){return r.text()}).then(function(t){
-    var row=trCsv(t).filter(function(r){return r[0]&&r[0].toUpperCase()===c})[0];trShow(row?trSt(row[1]):0,row?row[2]:'')
-  }).catch(function(){var r=document.getElementById('trRes');r.classList.add('on');document.getElementById('trSt').textContent=D[lang].trLoad;document.getElementById('trNt').textContent=''})});
+
+// Order tracking + admin (Supabase)
+var SB='https://kvlrbnmquhufyeqswflz.supabase.co',SKEY='sb_publishable_y7lwQT0dVgXr_h2LGcKhAQ_DuuJavvo',ADMIN_EMAIL='hassanahmedh45321@gmail.com';
+var TXA={en:{adm:'Admin',em:'Email',pw:'Password',li:'Sign in',lo:'Sign out',new:'New order',ref:'Refresh',code:'Order code',st:['Received','In progress','Delivered'],nt:'Note shown to the client',sv:'Save',rp:'Reply to client',sd:'Send',dl:'Delete order',dc:'Delete this order and its messages?',bk:'Back',no:'No orders yet.',bad:'Wrong email or password.',net:'Connection problem. Try again.',cp:'Copy code',cd:'Copied',nm:'new',cl:'Close',saved:'Saved',nn:'Notes here are visible to the client. No personal data.'},
+ ar:{adm:'الإدارة',em:'الإيميل',pw:'كلمة السر',li:'دخول',lo:'خروج',new:'طلب جديد',ref:'تحديث',code:'كود الطلب',st:['تم الاستلام','جاري التنفيذ','تم التسليم'],nt:'ملاحظة بتظهر للعميل',sv:'حفظ',rp:'رد على العميل',sd:'إرسال',dl:'مسح الطلب',dc:'تمسح الطلب ده ورسايله؟',bk:'رجوع',no:'مفيش طلبات لسه.',bad:'الإيميل أو كلمة السر غلط.',net:'في مشكلة في الاتصال. جرب تاني.',cp:'نسخ الكود',cd:'اتنسخ',nm:'جديد',cl:'إغلاق',saved:'اتحفظ',nn:'الملاحظات هنا بتظهر للعميل. بدون بيانات شخصية.'}};
+function A(k){return TXA[lang][k]}
+function sbApi(p,o){o=o||{};var h={apikey:SKEY,'Content-Type':'application/json'};if(o.tok)h.Authorization='Bearer '+o.tok;if(o.pf)h.Prefer=o.pf;
+  return fetch(SB+p,{method:o.m||'GET',headers:h,body:o.b?JSON.stringify(o.b):undefined}).then(function(r){return r.text().then(function(t){if(!r.ok){var e=new Error(r.status);e.status=r.status;throw e}return t?JSON.parse(t):null})})}
+var STN={received:1,progress:2,delivered:3},STK=['received','progress','delivered'];
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function bubbles(box,msgs,mine){box.innerHTML='';msgs.forEach(function(m){var d=mk('div','bb '+(m.sender==='admin'?'a':'c'),m.body);box.appendChild(d)});box.scrollTop=box.scrollHeight}
+// client side
+var curCode='';
+function trShow(d){var r=document.getElementById('trRes');r.classList.add('on');
+  var n=d?STN[d.status]||1:0;document.querySelectorAll('#trRes .stp i').forEach(function(e,i){e.classList.toggle('on',n&&i<n)});
+  document.getElementById('trSt').textContent=n?D[lang]['trS'+n]:D[lang].trNo;document.getElementById('trNt').textContent=d&&d.note?d.note:'';
+  var on=!!d;['trThr','trSnd'].forEach(function(id){document.getElementById(id).style.display=on?'':'none'});document.querySelector('#trRes .hint').style.display=on?'':'none';
+  if(d)bubbles(document.getElementById('trThr'),d.messages||[])}
+function trLoad(){return sbApi('/rest/v1/rpc/track_order',{m:'POST',b:{p_code:curCode}}).then(trShow).catch(function(){var r=document.getElementById('trRes');r.classList.add('on');trShow(null);document.getElementById('trSt').textContent=D[lang].trLoad})}
+document.getElementById('trForm').addEventListener('submit',function(e){e.preventDefault();var c=document.getElementById('trCode').value.trim().toUpperCase();if(!c)return;curCode=c;trLoad()});
+document.getElementById('trSnd').addEventListener('submit',function(e){e.preventDefault();var t=document.getElementById('trMsg'),b=t.value.trim();if(!b||!curCode)return;
+  sbApi('/rest/v1/rpc/send_client_message',{m:'POST',b:{p_code:curCode,p_body:b}}).then(function(ok){if(ok){t.value='';trLoad()}else{document.getElementById('trNt').textContent=D[lang].trErr}}).catch(function(){document.getElementById('trNt').textContent=D[lang].trErr})});
 function trUI(){var f=document.getElementById('trFb');f.setAttribute('data-ext',FB_URL);f.href=FB_URL;
   var w=document.getElementById('trWa');if(WHATSAPP_NUMBER){w.classList.remove('hidden');w.setAttribute('data-ext','https://wa.me/'+WHATSAPP_NUMBER);w.href=w.getAttribute('data-ext')}
-  document.getElementById('trRes').classList.remove('on')}
-var _r0=render;render=function(){_r0();trUI()};trUI();
+  document.querySelectorAll('[data-ph]').forEach(function(e){e.placeholder=D[lang][e.getAttribute('data-ph')]||''});
+  if(curCode&&document.getElementById('trRes').classList.contains('on'))trLoad();else document.getElementById('trRes').classList.remove('on')}
+var _r0=render;render=function(){_r0();trUI();admRedraw()};
+// admin
+var ses=null;try{ses=JSON.parse(localStorage.getItem('hl-adm')||'null')}catch(e){}
+function sesSave(j){ses={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000};try{localStorage.setItem('hl-adm',JSON.stringify(ses))}catch(e){}}
+function tok(){if(!ses)return Promise.reject(new Error('no'));if(Date.now()<ses.exp)return Promise.resolve(ses.at);
+  return sbApi('/auth/v1/token?grant_type=refresh_token',{m:'POST',b:{refresh_token:ses.rt}}).then(function(j){sesSave(j);return ses.at}).catch(function(e){ses=null;try{localStorage.removeItem('hl-adm')}catch(x){}throw e})}
+function ad(p,o){o=o||{};return tok().then(function(t){o.tok=t;return sbApi(p,o)})}
+var adm=null,admView='list',admCode='';
+function admEl(){if(!adm){adm=mk('div','adm');adm.setAttribute('dir',D[lang].dir);document.body.appendChild(adm)}return adm}
+function admRedraw(){if(!adm)return;adm.setAttribute('dir',D[lang].dir);admDraw()}
+function admClose(){if(adm){adm.remove();adm=null}}
+function admDraw(){if(!ses)return admLogin();if(admView==='one')return admOne();admList()}
+function admTop(title,back){var t=mk('div','tp');var l=mk('b',null,title);t.appendChild(l);var r=mk('div','row2');
+  if(back){var b=mk('button','btn ghost',A('bk'));b.onclick=function(){admView='list';admDraw()};r.appendChild(b)}
+  var x=mk('button','btn ghost',A('cl'));x.onclick=admClose;r.appendChild(x);t.appendChild(r);return t}
+function admLogin(err){var a=admEl();a.innerHTML='';var w=mk('div','in');w.appendChild(admTop(A('adm')));
+  var f=mk('form');var l1=mk('label',null,A('em'));var e=mk('input');e.type='email';e.autocomplete='username';e.value=ADMIN_EMAIL;e.dir='ltr';
+  var l2=mk('label',null,A('pw'));var p=mk('input');p.type='password';p.autocomplete='current-password';p.dir='ltr';
+  var er=mk('div','er',err||'');var b=mk('button','btn gold',A('li'));b.type='submit';
+  [l1,e,l2,p,er,b].forEach(function(n){f.appendChild(n)});
+  f.onsubmit=function(ev){ev.preventDefault();b.disabled=true;sbApi('/auth/v1/token?grant_type=password',{m:'POST',b:{email:e.value.trim(),password:p.value}}).then(function(j){sesSave(j);admView='list';admDraw()}).catch(function(x){admLogin(x.status===400?A('bad'):A('net'))})};
+  w.appendChild(f);a.appendChild(w)}
+function admList(){var a=admEl();a.innerHTML='';var w=mk('div','in');w.appendChild(admTop(A('adm')));
+  var r=mk('div','row2');var nb=mk('button','btn gold',A('new'));var rb=mk('button','btn ghost',A('ref'));var lo=mk('button','btn ghost',A('lo'));[nb,rb,lo].forEach(function(n){r.appendChild(n)});w.appendChild(r);
+  var list=mk('div');w.appendChild(list);a.appendChild(w);
+  lo.onclick=function(){ses=null;try{localStorage.removeItem('hl-adm')}catch(e){}admDraw()};rb.onclick=admList;
+  nb.onclick=function(){var al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',u=new Uint8Array(8);crypto.getRandomValues(u);var c='HL-';for(var i=0;i<4;i++)c+=u[i]%10;c+='-';for(var j=4;j<8;j++)c+=al[u[j]%al.length];
+    ad('/rest/v1/orders',{m:'POST',b:{code:c},pf:'return=minimal'}).then(function(){admCode=c;admView='one';admDraw()}).catch(function(){admLogin(A('net'))})};
+  Promise.all([ad('/rest/v1/orders?select=code,status,note,updated_at&order=updated_at.desc'),ad('/rest/v1/messages?select=code&sender=eq.client&seen=eq.false')]).then(function(res){
+    var un={};res[1].forEach(function(m){un[m.code]=(un[m.code]||0)+1});list.innerHTML='';
+    if(!res[0].length)list.appendChild(mk('p',null,A('no')));
+    res[0].forEach(function(o){var it=mk('div','it');var l=mk('div');var b=mk('b',null,o.code);b.dir='ltr';l.appendChild(b);l.appendChild(mk('small',null,A('st')[STN[o.status]-1]+(o.note?' - '+o.note:'')));it.appendChild(l);
+      if(un[o.code])it.appendChild(mk('span','dot',un[o.code]+' '+A('nm')));it.onclick=function(){admCode=o.code;admView='one';admDraw()};list.appendChild(it)})
+  }).catch(function(x){if(x.status===401||x.message==='no'){ses=null;admLogin()}else list.appendChild(mk('div','er',A('net')))})}
+function admOne(){var a=admEl();a.innerHTML='';var w=mk('div','in');w.appendChild(admTop(admCode,true));
+  var cb=mk('button','btn ghost',A('cp'));cb.onclick=function(){try{navigator.clipboard.writeText(admCode);cb.textContent=A('cd')}catch(e){}};w.appendChild(cb);
+  var body=mk('div');w.appendChild(body);a.appendChild(w);
+  Promise.all([ad('/rest/v1/orders?select=code,status,note&code=eq.'+encodeURIComponent(admCode)),ad('/rest/v1/messages?select=id,sender,body,seen&code=eq.'+encodeURIComponent(admCode)+'&order=id.asc')]).then(function(res){
+    var o=res[0][0];if(!o){admView='list';return admDraw()}
+    var s=mk('select');A('st').forEach(function(t,i){var op=mk('option',null,t);op.value=STK[i];s.appendChild(op)});s.value=o.status;
+    var n=mk('input');n.value=o.note;n.maxLength=200;var sv=mk('button','btn gold',A('sv'));var ok=mk('span',null,'');
+    body.appendChild(mk('label',null,A('code')+': '+admCode));body.appendChild(s);body.appendChild(mk('label',null,A('nt')));body.appendChild(n);body.appendChild(mk('div','hint',A('nn')));
+    var rw=mk('div','row2');rw.appendChild(sv);rw.appendChild(ok);body.appendChild(rw);
+    sv.onclick=function(){ad('/rest/v1/orders?code=eq.'+encodeURIComponent(admCode),{m:'PATCH',b:{status:s.value,note:n.value.trim(),updated_at:new Date().toISOString()},pf:'return=minimal'}).then(function(){ok.textContent=A('saved')}).catch(function(){ok.textContent=A('net')})};
+    var th=mk('div','thr');th.style.cssText='display:flex;flex-direction:column;gap:6px;margin:16px 0';bubbles(th,res[1]);body.appendChild(th);
+    var f=mk('form','snd');f.style.cssText='display:flex;gap:8px';var t=mk('textarea');t.rows=2;t.maxLength=1000;t.placeholder=A('rp');var sb=mk('button','btn gold',A('sd'));sb.type='submit';f.appendChild(t);f.appendChild(sb);body.appendChild(f);
+    f.onsubmit=function(ev){ev.preventDefault();var v=t.value.trim();if(!v)return;ad('/rest/v1/messages',{m:'POST',b:{code:admCode,sender:'admin',body:v,seen:true},pf:'return=minimal'}).then(admOne).catch(function(){ok.textContent=A('net')})};
+    var un=res[1].filter(function(m){return m.sender==='client'&&!m.seen}).length;if(un)ad('/rest/v1/messages?code=eq.'+encodeURIComponent(admCode)+'&sender=eq.client&seen=eq.false',{m:'PATCH',b:{seen:true},pf:'return=minimal'}).catch(function(){});
+    var dl=mk('button','btn ghost',A('dl'));dl.style.marginTop='24px';dl.onclick=function(){if(confirm(A('dc')))ad('/rest/v1/orders?code=eq.'+encodeURIComponent(admCode),{m:'DELETE',pf:'return=minimal'}).then(function(){admView='list';admDraw()})};body.appendChild(dl);
+  }).catch(function(x){if(x.status===401||x.message==='no'){ses=null;admLogin()}else body.appendChild(mk('div','er',A('net')))})}
+document.addEventListener('click',function(e){if(e.target&&e.target.id==='admLink'){e.preventDefault();admView='list';admDraw()}});
+trUI();
 // active tab + solid header
 var secs=['home','services','work','support','contact'].map(function(id){return document.getElementById(id)});
 function onScroll(){
