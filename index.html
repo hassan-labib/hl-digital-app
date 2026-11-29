@@ -284,7 +284,7 @@ h2{font-size:clamp(28px,8vw,40px);line-height:1.12;letter-spacing:-.025em;font-w
 </section>
 </main>
 
-<div class="foot"><p><a href="#" id="admLink">Admin</a></p><p data-i="foot">All rights reserved to Hassan Labib Digital Services</p></div>
+<div class="foot"><p data-i="foot">All rights reserved to Hassan Labib Digital Services</p></div>
 
 <nav class="tabs" id="tabs">
   <a href="#home" data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span data-i="t1">Home</span></a>
@@ -467,7 +467,9 @@ function admOne(){var a=admEl();a.innerHTML='';var w=mk('div','in');w.appendChil
     var un=res[1].filter(function(m){return m.sender==='client'&&!m.seen}).length;if(un)ad('/rest/v1/messages?code=eq.'+encodeURIComponent(admCode)+'&sender=eq.client&seen=eq.false',{m:'PATCH',b:{seen:true},pf:'return=minimal'}).catch(function(){});
     var dl=mk('button','btn ghost',A('dl'));dl.style.marginTop='24px';dl.onclick=function(){if(confirm(A('dc')))ad('/rest/v1/orders?code=eq.'+encodeURIComponent(admCode),{m:'DELETE',pf:'return=minimal'}).then(function(){admView='list';admDraw()})};body.appendChild(dl);
   }).catch(function(x){if(x.status===401||x.message==='no'){ses=null;admLogin()}else body.appendChild(mk('div','er',A('net')))})}
-document.addEventListener('click',function(e){if(e.target&&e.target.id==='admLink'){e.preventDefault();admView='list';admDraw()}});
+(function(){var n=0,t0=0;function openAdm(){admView='list';admDraw()}
+var br=document.querySelector('.brand');if(br)br.addEventListener('click',function(){var now=Date.now();if(now-t0>4000)n=0;t0=t0&&now-t0<=4000?t0:now;n++;if(n>=5){n=0;t0=0;openAdm()}});
+if(location.hash==='#hl-admin')openAdm();window.addEventListener('hashchange',function(){if(location.hash==='#hl-admin')openAdm()})})();
 trUI();
 // active tab + solid header
 var secs=['home','services','work','support','contact'].map(function(id){return document.getElementById(id)});
