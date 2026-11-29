@@ -341,7 +341,7 @@ var D={en:{dir:'ltr',other:'العربية',brand:'Hassan Labib',brandSub:'Digit
  foot:'© 2026 Hassan Labib Digital Services. حقوق 2026، جميع الحقوق محفوظة لدى Hassan Labib Digital Services',t1:'الرئيسية',t2:'الخدمات',t3:'الأعمال',t4:'تواصل'}};
 var lang='en';try{lang=localStorage.getItem('hl-lang')||((navigator.language||'').indexOf('ar')===0?'ar':'en')}catch(e){}
 function ext(u){if(window.Native&&Native.open){Native.open(u)}else{window.open(u,'_blank','noopener')}}
-var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+var standalone=/HLApp/.test(navigator.userAgent)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
 var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 function render(){
   var t=D[lang];document.documentElement.lang=lang;document.documentElement.dir=t.dir;if(window.drawCats)window.drawCats();document.getElementById('lang').textContent=t.other;
