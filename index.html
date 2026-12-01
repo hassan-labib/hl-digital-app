@@ -227,11 +227,11 @@ h2{font-size:clamp(28px,8vw,40px);line-height:1.12;letter-spacing:-.025em;font-w
   <p class="label rv" style="margin-top:56px" data-i="dLabel">Design</p>
   <h2 class="rv" data-i="dTitle">Brand and cover design</h2>
   <p class="sub rv" data-i="dText">Logos, covers, posters, social posts and thumbnails in English and Arabic. All shown are samples.</p>
-  <figure class="cover rv"><img src="cover.svg" alt="" loading="lazy"></figure>
+  <figure class="cover rv"><img src="cover.svg" alt=""></figure>
   <div class="dz rv">
-    <figure><img src="logo.svg" alt="" loading="lazy"><figcaption data-i="c1">Logo</figcaption></figure>
-    <figure><img src="design-en.svg" alt="" loading="lazy"><figcaption data-i="c2">Series cover, English</figcaption></figure>
-    <figure><img src="design-ar.svg" alt="" loading="lazy"><figcaption data-i="c3">Series cover, Arabic</figcaption></figure>
+    <figure><img src="logo.svg" alt=""><figcaption data-i="c1">Logo</figcaption></figure>
+    <figure><img src="design-en.svg" alt=""><figcaption data-i="c2">Series cover, English</figcaption></figure>
+    <figure><img src="design-ar.svg" alt=""><figcaption data-i="c3">Series cover, Arabic</figcaption></figure>
   </div>
   <p class="sub rv" style="margin-top:34px" data-i="dMore">Tap a category to browse. All of these are samples made to show our style, not client work.</p>
   <div class="cats rv" id="cats"></div>
@@ -352,14 +352,14 @@ function render(){
   document.getElementById('track').innerHTML=[0,1,2,3].map(function(){return t.ticker.map(function(x){return '<span>'+x+'<b>✦</b></span>'}).join('')}).join('');
   var CATS=[[[19,20,21,22],'Logos','لوجوهات'],[[11,1,7,9,17,12,2,8,10,18],'Posters and ads','بوسترات وإعلانات'],[[5,6,3,4],'Social posts and banners','بوستات وبانرات'],[[15,16,13,14],'Thumbnails and covers','صور مصغرة وأغلفة'],[[23,24],'Menus','منيو']];
 function gp(n){return 'gal/g'+('0'+n).slice(-2)+'.jpg'}
-function drawCats(){var ar=document.documentElement.dir==='rtl';document.getElementById('cats').innerHTML=CATS.map(function(c,i){return '<button class="cat" data-c="'+i+'"><img src="'+gp(c[0][0])+'" alt="" loading="lazy"><span>'+(ar?c[2]:c[1])+'</span><small>'+c[0].length+(ar?' عينات':' samples')+'</small></button>'}).join('')}
+function drawCats(){var ar=document.documentElement.dir==='rtl';document.getElementById('cats').innerHTML=CATS.map(function(c,i){return '<button class="cat" data-c="'+i+'"><img src="'+gp(c[0][0])+'" alt=""><span>'+(ar?c[2]:c[1])+'</span><small>'+c[0].length+(ar?' عينات':' samples')+'</small></button>'}).join('')}
 drawCats();window.drawCats=drawCats;
 (function(){var gl=document.getElementById('gl'),gs=document.getElementById('gs'),gn=document.getElementById('gn'),gt=document.getElementById('gt'),cur=null;
 function upd(){var i=Math.round(Math.abs(gs.scrollLeft)/gs.clientWidth);gn.textContent=(i+1)+' / '+cur[0].length}
 document.getElementById('cats').addEventListener('click',function(e){var b=e.target.closest('.cat');if(!b)return;var ar=document.documentElement.dir==='rtl';cur=CATS[+b.getAttribute('data-c')];gt.textContent=ar?cur[2]:cur[1];gs.innerHTML=cur[0].map(function(n){return '<div><img src="'+gp(n)+'" alt="Design sample"></div>'}).join('');gl.classList.add('on');gs.scrollLeft=0;upd()});
 gs.addEventListener('scroll',function(){if(cur)upd()});
 document.getElementById('gx').addEventListener('click',function(){gl.classList.remove('on')})})();
-document.getElementById('stills').innerHTML=STILLS.map(function(s){return '<figure class="still"><img src="'+s+'.svg" alt="" loading="lazy"></figure>'}).join('');
+document.getElementById('stills').innerHTML=STILLS.map(function(s){return '<figure class="still"><img src="'+s+'.svg" alt=""></figure>'}).join('');
   document.getElementById('steps').innerHTML=t.steps.map(function(s,i){return '<li class="rv"><span>'+(i+1)+'</span><div><h3>'+s[0]+'</h3><p>'+s[1]+'</p></div></li>'}).join('');
   document.getElementById('iSteps').innerHTML=(isIOS?t.iosSteps:t.andSteps).map(function(s){return '<li>'+s+'</li>'}).join('');
   var fb=document.getElementById('bFb');fb.setAttribute('data-ext',MESSENGER_PAGE?'https://m.me/'+MESSENGER_PAGE:FB_URL);fb.href=fb.getAttribute('data-ext');
