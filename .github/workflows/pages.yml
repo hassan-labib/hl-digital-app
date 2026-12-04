@@ -23,6 +23,7 @@ jobs:
           for f in *.png.b64; do base64 -d "$f" > "${f%.b64}"; done
           mkdir _site
           cp *.html *.svg *.js *.webmanifest *.png _site/
+          cp sitemap.xml robots.txt _site/
           mkdir -p _site/hisn-al-muslim/privacy
           cp hisn-privacy.html _site/hisn-al-muslim/privacy/index.html
           cat galpart?.txt | base64 -d | tar xz -C _site
