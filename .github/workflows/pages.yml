@@ -28,6 +28,8 @@ jobs:
           cp ar/index.html _site/ar/index.html
           mkdir -p _site/hisn-al-muslim/privacy
           cp hisn-privacy.html _site/hisn-al-muslim/privacy/index.html
+          mkdir -p _site/demo/talha
+          cp demo/talha/index.html _site/demo/talha/index.html
           cat galpart?.txt | base64 -d | tar xz -C _site
           ls -la _site
       - uses: actions/configure-pages@v5
