@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hassanlabibdigital.xyz/sitemap.xml
 Sitemap: https://hassanlabibdigital.xyz/sitemap-pages.xml
