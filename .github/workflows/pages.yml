@@ -34,6 +34,8 @@ jobs:
           cp demo/maestro/index.html _site/demo/maestro/index.html
           mkdir -p _site/demo/salon-wa
           cp demo/salon-wa/index.html _site/demo/salon-wa/index.html
+          mkdir -p _site/demo/lili
+          cp demo/lili/index.html _site/demo/lili/index.html
           cat galpart?.txt | base64 -d | tar xz -C _site
           ls -la _site
       - uses: actions/configure-pages@v5
