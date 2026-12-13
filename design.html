@@ -64,9 +64,17 @@ header{display:flex;align-items:center;gap:12px;padding:14px 0 8px}
 header img{width:44px;height:44px;border-radius:12px}
 header .nm{font-weight:700;letter-spacing:.02em;font-size:15px;color:var(--ink);text-decoration:none}
 header .nm small{display:block;color:var(--mut);font-weight:400;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
-nav{margin-left:auto;font-size:13px}
-nav a{color:var(--mut);text-decoration:none;margin-left:14px}
-nav a:hover{color:var(--gold)}
+.hnav{display:flex;align-items:center;gap:8px;margin-left:auto}
+[dir=rtl] .hnav{margin-left:0;margin-right:auto}
+.lang{display:inline-flex;align-items:center;min-height:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:transparent;color:var(--ink);font:600 13px/1 inherit;text-decoration:none;cursor:pointer}
+.lang:hover,.smenu[open]>.lang{color:var(--gold);border-color:var(--gold)}
+.smenu{position:relative}
+.smenu>summary{list-style:none}
+.smenu>summary::-webkit-details-marker{display:none}
+.smenu-list{position:absolute;top:calc(100% + 8px);right:0;min-width:196px;background:var(--card);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:8px;display:flex;flex-direction:column;z-index:80;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+[dir=rtl] .smenu-list{right:auto;left:0}
+.smenu-list a{color:var(--ink);text-decoration:none;padding:11px 12px;border-radius:10px;font-size:15px}
+.smenu-list a:hover,.smenu-list a:focus{background:rgba(255,255,255,.07);color:var(--gold)}
 h1{font-size:30px;line-height:1.25;margin:26px 0 12px}
 h2{font-size:20px;margin:34px 0 10px;color:var(--gold2)}
 h3{font-size:16px;margin:18px 0 4px}
@@ -96,7 +104,7 @@ footer a:hover{color:var(--gold)}
 <header>
   <img src="logo.svg" alt="Hassan Labib Digital Services">
   <a class="nm" href="./">Hassan Labib Digital Services<small>Digital services studio</small></a>
-  <nav><a href="./">Home</a><a href="ar/">العربية</a></nav>
+  <div class="hnav"><a class="lang" href="./">Home</a><details class="smenu"><summary class="lang">Services</summary><div class="smenu-list"><a href="websites.html">Websites</a><a href="apps.html">Apps</a><a href="design.html">Design</a><a href="video.html">Video &amp; pages</a></div></details><a class="lang" href="/ar/#design">العربية</a></div>
 </header>
 
 <h1>Logos, covers and posts that match your brand</h1>
@@ -129,7 +137,7 @@ footer a:hover{color:var(--gold)}
 <p style="margin-top:22px"><a class="cta" href="https://wa.me/201222462332">Message us on WhatsApp</a> <a class="cta alt" href="./">See all services</a></p>
 
 <footer>
-  <a href="./">Home</a><a href="ar/">العربية</a><a href="https://wa.me/201222462332">WhatsApp</a>
+  <a href="./">Home</a><a href="https://wa.me/201222462332">WhatsApp</a>
   <p style="margin-top:10px">© 2026 Hassan Labib Digital Services — Cairo, Egypt. Working remotely with clients in Egypt, the Gulf and Europe.</p>
 </footer>
 </div>
