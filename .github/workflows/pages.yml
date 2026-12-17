@@ -38,6 +38,8 @@ jobs:
           cp demo/lili/index.html _site/demo/lili/index.html
           mkdir -p _site/books
           cp books/index.html _site/books/index.html
+          cp books/catalog.json _site/books/catalog.json
+          if [ -f books/certificates.json ]; then cp books/certificates.json _site/books/certificates.json; fi
           cat galpart?.txt | base64 -d | tar xz -C _site
           ls -la _site
       - uses: actions/configure-pages@v5
