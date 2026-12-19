@@ -35,6 +35,9 @@ mkdir -p _site/assets/css _site/assets/js
 cp assets/css/site.css _site/assets/css/site.css
 cp assets/js/site.js _site/assets/js/site.js
 
+mkdir -p _site/assets/img
+cp assets/img/*.jpg _site/assets/img/
+
 mkdir -p _site/hisn-al-muslim/privacy
 cp hisn-privacy.html _site/hisn-al-muslim/privacy/index.html
 for d in talha maestro salon-wa lili; do
