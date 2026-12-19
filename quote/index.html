@@ -27,6 +27,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "Get a free quote", "description": "Tell us what you need and get a plan and a price for that job. Name, email, service, budget and details.", "url": "https://hassanlabibdigital.xyz/quote/", "inLanguage": "en", "isPartOf": {"@id": "https://hassanlabibdigital.xyz/#org"}}]}</script>
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icon-192.png">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -68,18 +69,27 @@
       <div class="field"><label for="q-budget">Budget range (USD)</label><select id="q-budget" name="budget"><option>Under $500</option><option>$500 - $1,500</option><option>$1,500 - $5,000</option><option>$5,000 - $15,000</option><option>Over $15,000</option><option>Not sure yet</option></select></div>
     </div>
     <div class="field"><label for="q-details">Project details</label><textarea id="q-details" name="details" required></textarea></div>
-    <button class="btn btn--gold" type="submit">Send the request</button>
+        <div class="field" id="q-turnstile" style="margin:2px 0 6px">
+      <div class="cf-turnstile" data-sitekey="0x4AAAAAAG3rqjgFwbCtc6-g" data-theme="dark" data-language="en" data-callback="qTsOk" data-expired-callback="qTsExpired" data-error-callback="qTsExpired"></div>
+    </div>
+    <button class="btn btn--gold" type="submit" id="q-submit">Send the request</button>
+    <p class="note" id="q-err" hidden style="color:#ffb3b3;margin-top:10px"></p>
     <p class="note">We answer every day, 10:00 to 19:00 Cairo time. Nothing is charged for a quote.</p>
-    <p class="note">Delivery: the request is handed to WhatsApp with your details written in, because the studio has no email inbox on this site yet.</p>
+    <p class="note">Delivery: your request goes straight to the studio inbox and our request log, and you get a reference number on screen. We reply by email, usually within one working day.</p>
+
   </form>
-  <div id="quoteDone" class="alert" hidden>
-    <strong style="display:block;margin-bottom:6px">Your request is ready to send</strong>
-    <p style="margin-bottom:12px">Press the WhatsApp button below. The message is already written with what you typed; press send in WhatsApp and it reaches the business line at 01222462332. Nothing is sent until you press send there.</p>
-    <a class="btn btn--wa btn--block" id="waSend" href="https://wa.me/201222462332?text=Hi%2C%20I%20found%20your%20website%20and%20I%20would%20like%20a%20quote.%20What%20I%20need%3A%20" rel="noopener" target="_blank">Send it on WhatsApp</a>
-    <a class="btn btn--ghost btn--block" id="mailSend" href="mailto:hassanlabibdigitalservices@gmail.com" style="margin-top:10px">Send it by email instead</a>
-    <button class="btn btn--ghost btn--block" id="copyReq" type="button" style="margin-top:10px">Copy the text instead</button>
-    <p class="note" id="copyOk" hidden style="margin-top:8px">Copied.</p>
-</div>
+  <div id="quoteDone" class="alert" hidden aria-live="polite">
+    <strong style="display:block;margin-bottom:6px">Request received</strong>
+    <p style="margin-bottom:10px">Your reference is <b id="q-ref"></b>. We have your details and will reply to the email you gave us, usually within one working day.</p>
+    <p class="note">Nothing else is needed from you. To add something, reply to our email or message the studio on WhatsApp.</p>
+    <a class="btn btn--wa btn--block" id="waSend2" href="https://wa.me/201222462332?text=Hi%2C%20I%20found%20your%20website%20and%20I%20would%20like%20a%20quote.%20What%20I%20need%3A%20" rel="noopener" target="_blank" style="margin-top:12px">Message the studio on WhatsApp</a>
+  </div>
+  <div id="quoteFail" class="alert" hidden aria-live="polite">
+    <strong style="display:block;margin-bottom:6px">The request did not go through</strong>
+    <p style="margin-bottom:12px" id="q-failMsg">Something went wrong on our side. Your details are still in the form.</p>
+    <button class="btn btn--ghost btn--block" id="q-retry" type="button" style="margin-bottom:10px">Try again</button>
+    <a class="btn btn--wa btn--block" id="waSend" href="https://wa.me/201222462332?text=Hi%2C%20I%20found%20your%20website%20and%20I%20would%20like%20a%20quote.%20What%20I%20need%3A%20" rel="noopener" target="_blank">Send it on WhatsApp instead</a>
+  </div>
   </div>
   <aside class="card card--flat" style="padding:clamp(20px,2.4vw,28px)">
     <h3 style="font-size:19px;margin-bottom:10px">WhatsApp</h3>
@@ -90,40 +100,110 @@
 </div></section>
 <script>
 (function(){
-  var f=document.getElementById('quoteForm'), done=document.getElementById('quoteDone');
-  var L = {"head": "Quote request from the website", "name": "Name", "email": "Email", "phone": "Phone", "svc": "Service", "budget": "Budget", "when": "Needed by", "details": "Details"};
+  var WORKER = 'https://hl-quote.hassanlabibdigitalservices.workers.dev/';
+  var FORM_TOKEN = 'hlq-7ca1461e98b0f574';
+  var WA = 'https://wa.me/201222462332?text=';
+  var f = document.getElementById('quoteForm');
   if(!f) return;
+  var done = document.getElementById('quoteDone');
+  var fail = document.getElementById('quoteFail');
+  var btn = document.getElementById('q-submit');
+  var errEl = document.getElementById('q-err');
+  var t0 = Date.now();
+  var tsToken = '';
+
+  window.qTsOk = function(t){ tsToken = t || ''; };
+  window.qTsExpired = function(){ tsToken = ''; };
+
+  function g(id){ var el=document.getElementById(id); return el ? el.value.trim() : ''; }
+  function setErr(msg){
+    if(!msg){ errEl.hidden = true; errEl.textContent = ''; return; }
+    errEl.textContent = msg; errEl.hidden = false;
+  }
+  function jump(el){
+    if(!el) return;
+    var top = el.getBoundingClientRect().top + window.pageYOffset - 118;
+    window.scrollTo({top: top < 0 ? 0 : top, behavior: 'smooth'});
+  }
+  function msgText(o){
+    var L = ['Quote request from the website','','Name: '+o.name,'Email: '+o.email,'Phone: '+o.phone,'Service: '+o.service,'Budget: '+o.budget];
+    if(o.when){ L.push('Needed by: '+o.when); }
+    L.push('','Details: '+o.details);
+    return L.join(String.fromCharCode(10));
+  }
+  function busy(on){
+    btn.disabled = !!on;
+    btn.textContent = on ? 'Sending...' : 'Send the request';
+  }
+  function resetWidget(){
+    tsToken = '';
+    if(window.turnstile){
+      try { turnstile.reset(document.querySelector('#q-turnstile .cf-turnstile')); } catch(e){}
+    }
+  }
+  function showFail(msg, o){
+    document.getElementById('q-failMsg').textContent = msg;
+    var wa = document.getElementById('waSend');
+    if(wa && o){ wa.setAttribute('href', WA + encodeURIComponent(msgText(o))); }
+    fail.hidden = false; done.hidden = true; f.hidden = false;
+    jump(fail);
+  }
+  document.getElementById('q-retry').addEventListener('click', function(){
+    fail.hidden = true; f.hidden = false; setErr(''); jump(f);
+  });
+
   f.addEventListener('submit', function(e){
     e.preventDefault();
-    var name=document.getElementById('q-name').value.trim();
-    var mail=document.getElementById('q-email').value.trim();
-    var phone=document.getElementById('q-phone').value.trim();
-    var det=document.getElementById('q-details').value.trim();
-    var trap=document.getElementById('q-company').value.trim();
-    if(trap){return;}                                  // honeypot: silently ignored
-    if(!name){document.getElementById('q-name').focus();return;}
-    if(!mail||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){document.getElementById('q-email').focus();return;}
-    if(!phone){document.getElementById('q-phone').focus();return;}
-    if(!det){document.getElementById('q-details').focus();return;}
-    var svc=document.getElementById('q-svc').value;
-    var bud=document.getElementById('q-budget').value;
-    var when=document.getElementById('q-when').value.trim();
-    var lines=[L.head,'',L.name+': '+name,L.email+': '+mail,L.phone+': '+phone,L.svc+': '+svc,L.budget+': '+bud];
-    if(when){lines.push(L.when+': '+when);}
-    lines.push('',L.details+': '+det);
-    var msg=lines.join(String.fromCharCode(10));
-    var base=document.getElementById('waSend').getAttribute('href').split('?')[0];
-    document.getElementById('waSend').setAttribute('href', base+'?text='+encodeURIComponent(msg));
-    var mailEl=document.getElementById('mailSend');
-    if(mailEl){mailEl.setAttribute('href','mailto:hassanlabibdigitalservices@gmail.com?subject='+encodeURIComponent(L.head)+'&body='+encodeURIComponent(msg));}
-    f.hidden=true; done.hidden=false;
-    var top=done.getBoundingClientRect().top+window.pageYOffset-118;
-    window.scrollTo({top:top<0?0:top,behavior:'smooth'});
-    var copyBtn=document.getElementById('copyReq'), copyOk=document.getElementById('copyOk');
-    copyBtn.addEventListener('click', function(){
-      var done2=function(){copyOk.hidden=false;};
-      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(msg).then(done2, done2);}
-      else{var ta=document.createElement('textarea');ta.value=msg;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(err){}document.body.removeChild(ta);done2();}
+    setErr('');
+    var o = {
+      name: g('q-name'), email: g('q-email'), phone: g('q-phone'),
+      when: g('q-when'), service: g('q-svc'), budget: g('q-budget'),
+      details: g('q-details'), company: g('q-company')
+    };
+    if(o.company){ return; }
+    if(o.name.length < 2){ setErr('Please write your name.'); document.getElementById('q-name').focus(); return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(o.email)){ setErr('Please write a valid email address.'); document.getElementById('q-email').focus(); return; }
+    var digits = o.phone.replace(/[^\d]/g,'');
+    if(digits.length < 8 || digits.length > 15){ setErr('Please write a phone or WhatsApp number with its country code.'); document.getElementById('q-phone').focus(); return; }
+    if(o.details.length < 10){ setErr('Please describe the job in a few more words.'); document.getElementById('q-details').focus(); return; }
+    if(!tsToken){ setErr('Please complete the verification box just above the button, then send again.'); return; }
+
+    busy(true);
+    var payload = {
+      token: FORM_TOKEN, t0: t0, turnstile: tsToken,
+      name: o.name, email: o.email, phone: o.phone, when: o.when,
+      service: o.service, budget: o.budget, details: o.details,
+      lang: 'en', page: location.href, company: ''
+    };
+    fetch(WORKER, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify(payload)
+    }).then(function(r){
+      return r.json().catch(function(){ return {ok:false, error:'bad_response'}; }).then(function(j){
+        return {status: r.status, body: j};
+      });
+    }).then(function(res){
+      busy(false);
+      var b = res.body || {};
+      if(b.ok === true && b.id){
+        document.getElementById('q-ref').textContent = b.id;
+        var wa2 = document.getElementById('waSend2');
+        if(wa2){ wa2.setAttribute('href', WA + encodeURIComponent(msgText(o))); }
+        f.hidden = true; fail.hidden = true; done.hidden = false; jump(done);
+        return;
+      }
+      var m;
+      if(b.error === 'captcha'){ m = 'The verification did not pass. Complete the box again and send once more, or send the same request on WhatsApp below.'; }
+      else if(b.error === 'ip_minute' || b.error === 'ip_hour'){ m = 'There were too many attempts from this connection just now. Wait a minute and try again, or send the same request on WhatsApp below.'; }
+      else if(b.error === 'rejected'){ m = 'We could not accept that request as it was. Check the details and try again, or send the same request on WhatsApp below.'; }
+      else { m = 'The request did not reach us. Your details are still in the form: try again, or send the same request on WhatsApp below.'; }
+      resetWidget();
+      showFail(m, o);
+    }).catch(function(){
+      busy(false);
+      resetWidget();
+      showFail('The request did not reach us. Check your connection and try again, or send the same request on WhatsApp below.', o);
     });
   });
 })();
