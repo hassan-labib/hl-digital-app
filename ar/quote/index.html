@@ -27,6 +27,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "اطلب عرض سعر", "description": "قولنا محتاج إيه وخد خطة وسعر للشغل ده. الاسم والإيميل والخدمة والميزانية والتفاصيل.", "url": "https://hassanlabibdigital.xyz/ar/quote/", "inLanguage": "ar", "isPartOf": {"@id": "https://hassanlabibdigital.xyz/#org"}}]}</script>
 <link rel="manifest" href="../../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../../icon-192.png">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -68,18 +69,26 @@
       <div class="field"><label for="q-budget">الميزانية (بالدولار)</label><select id="q-budget" name="budget"><option>أقل من ٥٠٠ دولار</option><option>٥٠٠ - ١٥٠٠ دولار</option><option>١٥٠٠ - ٥٠٠٠ دولار</option><option>٥٠٠٠ - ١٥٠٠٠ دولار</option><option>أكتر من ١٥٠٠٠ دولار</option><option>لسه مش محدد</option></select></div>
     </div>
     <div class="field"><label for="q-details">تفاصيل المشروع</label><textarea id="q-details" name="details" required></textarea></div>
-    <button class="btn btn--gold" type="submit">ابعت الطلب</button>
+    <div class="field" id="q-turnstile" style="margin:2px 0 6px">
+      <div class="cf-turnstile" data-sitekey="0x4AAAAAAG3rqjgFwbCtc6-g" data-theme="dark" data-language="ar" data-callback="qTsOk" data-expired-callback="qTsExpired" data-error-callback="qTsExpired"></div>
+    </div>
+    <button class="btn btn--gold" type="submit" id="q-submit">ابعت الطلب</button>
+    <p class="note" id="q-err" hidden style="color:#ffb3b3;margin-top:10px"></p>
     <p class="note">بنرد كل يوم من ١٠ الصبح لـ ٧ بالليل بتوقيت القاهرة. وعرض السعر مجاني.</p>
-    <p class="note">التوصيل: الطلب بيتسلم لواتساب وفيه كل بياناتك، لأن مفيش إيميل للاستوديو على الموقع لحد دلوقتي.</p>
+    <p class="note">التوصيل: طلبك بيروح على طول لإيميل الاستوديو وسجل الطلبات، وبيظهرلك رقم مرجعي على الشاشة. بنرد على الإيميل اللي كتبته، عادةً خلال يوم عمل.</p>
   </form>
-  <div id="quoteDone" class="alert" hidden>
-    <strong style="display:block;margin-bottom:6px">طلبك جاهز يتبعت</strong>
-    <p style="margin-bottom:12px">دوس على زرار واتساب تحت. الرسالة مكتوبة بكل اللي كتبته؛ دوس إرسال جوه واتساب وتوصل لخط الأعمال ٠١٢٢٢٤٦٢٣٣٢. مفيش حاجة بتتبعت غير لما تدوس إرسال هناك.</p>
-    <a class="btn btn--wa btn--block" id="waSend" href="https://wa.me/201222462332?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%AC%D9%8A%D8%AA%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%B3%D8%B9%D8%B1.%20%D8%A7%D9%84%D9%84%D9%8A%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%D9%87%3A%20" rel="noopener" target="_blank">ابعتها على واتساب</a>
-    <a class="btn btn--ghost btn--block" id="mailSend" href="mailto:hassanlabibdigitalservices@gmail.com" style="margin-top:10px">ابعتها بالإيميل بدل كده</a>
-    <button class="btn btn--ghost btn--block" id="copyReq" type="button" style="margin-top:10px">انسخ النص بدل كده</button>
-    <p class="note" id="copyOk" hidden style="margin-top:8px">اتنسخ.</p>
-</div>
+  <div id="quoteDone" class="alert" hidden aria-live="polite">
+    <strong style="display:block;margin-bottom:6px">وصلنا طلبك</strong>
+    <p style="margin-bottom:10px">رقم طلبك <b id="q-ref"></b>. عندنا بياناتك وهنرد على الإيميل اللي كتبته، عادةً خلال يوم عمل.</p>
+    <p class="note">مش محتاج تعمل حاجة تانية. لو عايز تضيف حاجة، رد على إيميلنا أو كلّم الاستوديو على واتساب.</p>
+    <a class="btn btn--wa btn--block" id="waSend2" href="https://wa.me/201222462332?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%AC%D9%8A%D8%AA%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%B3%D8%B9%D8%B1.%20%D8%A7%D9%84%D9%84%D9%8A%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%D9%87%3A%20" rel="noopener" target="_blank" style="margin-top:12px">كلّم الاستوديو على واتساب</a>
+  </div>
+  <div id="quoteFail" class="alert" hidden aria-live="polite">
+    <strong style="display:block;margin-bottom:6px">الطلب ما وصلش</strong>
+    <p style="margin-bottom:12px" id="q-failMsg">حصلت مشكلة من عندنا. بياناتك لسه في الفورم.</p>
+    <button class="btn btn--ghost btn--block" id="q-retry" type="button" style="margin-bottom:10px">جرّب تاني</button>
+    <a class="btn btn--wa btn--block" id="waSend" href="https://wa.me/201222462332?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%AC%D9%8A%D8%AA%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%B3%D8%B9%D8%B1.%20%D8%A7%D9%84%D9%84%D9%8A%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%D9%87%3A%20" rel="noopener" target="_blank">ابعته على واتساب بدل كده</a>
+  </div>
   </div>
   <aside class="card card--flat" style="padding:clamp(20px,2.4vw,28px)">
     <h3 style="font-size:19px;margin-bottom:10px">واتساب</h3>
@@ -90,40 +99,110 @@
 </div></section>
 <script>
 (function(){
-  var f=document.getElementById('quoteForm'), done=document.getElementById('quoteDone');
-  var L = {"head": "طلب عرض سعر من الموقع", "name": "الاسم", "email": "الإيميل", "phone": "تليفون/واتساب", "svc": "الخدمة", "budget": "الميزانية", "when": "محتاجه امتى", "details": "التفاصيل"};
+  var WORKER = 'https://hl-quote.hassanlabibdigitalservices.workers.dev/';
+  var FORM_TOKEN = 'hlq-7ca1461e98b0f574';
+  var WA = 'https://wa.me/201222462332?text=';
+  var f = document.getElementById('quoteForm');
   if(!f) return;
+  var done = document.getElementById('quoteDone');
+  var fail = document.getElementById('quoteFail');
+  var btn = document.getElementById('q-submit');
+  var errEl = document.getElementById('q-err');
+  var t0 = Date.now();
+  var tsToken = '';
+
+  window.qTsOk = function(t){ tsToken = t || ''; };
+  window.qTsExpired = function(){ tsToken = ''; };
+
+  function g(id){ var el=document.getElementById(id); return el ? el.value.trim() : ''; }
+  function setErr(msg){
+    if(!msg){ errEl.hidden = true; errEl.textContent = ''; return; }
+    errEl.textContent = msg; errEl.hidden = false;
+  }
+  function jump(el){
+    if(!el) return;
+    var top = el.getBoundingClientRect().top + window.pageYOffset - 118;
+    window.scrollTo({top: top < 0 ? 0 : top, behavior: 'smooth'});
+  }
+  function msgText(o){
+    var L = ['طلب عرض سعر من الموقع','','الاسم: '+o.name,'الإيميل: '+o.email,'تليفون/واتساب: '+o.phone,'الخدمة: '+o.service,'الميزانية: '+o.budget];
+    if(o.when){ L.push('محتاجه امتى: '+o.when); }
+    L.push('','التفاصيل: '+o.details);
+    return L.join(String.fromCharCode(10));
+  }
+  function busy(on){
+    btn.disabled = !!on;
+    btn.textContent = on ? 'بيتبعت...' : 'ابعت الطلب';
+  }
+  function resetWidget(){
+    tsToken = '';
+    if(window.turnstile){
+      try { turnstile.reset(document.querySelector('#q-turnstile .cf-turnstile')); } catch(e){}
+    }
+  }
+  function showFail(msg, o){
+    document.getElementById('q-failMsg').textContent = msg;
+    var wa = document.getElementById('waSend');
+    if(wa && o){ wa.setAttribute('href', WA + encodeURIComponent(msgText(o))); }
+    fail.hidden = false; done.hidden = true; f.hidden = false;
+    jump(fail);
+  }
+  document.getElementById('q-retry').addEventListener('click', function(){
+    fail.hidden = true; f.hidden = false; setErr(''); jump(f);
+  });
+
   f.addEventListener('submit', function(e){
     e.preventDefault();
-    var name=document.getElementById('q-name').value.trim();
-    var mail=document.getElementById('q-email').value.trim();
-    var phone=document.getElementById('q-phone').value.trim();
-    var det=document.getElementById('q-details').value.trim();
-    var trap=document.getElementById('q-company').value.trim();
-    if(trap){return;}                                  // honeypot: silently ignored
-    if(!name){document.getElementById('q-name').focus();return;}
-    if(!mail||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){document.getElementById('q-email').focus();return;}
-    if(!phone){document.getElementById('q-phone').focus();return;}
-    if(!det){document.getElementById('q-details').focus();return;}
-    var svc=document.getElementById('q-svc').value;
-    var bud=document.getElementById('q-budget').value;
-    var when=document.getElementById('q-when').value.trim();
-    var lines=[L.head,'',L.name+': '+name,L.email+': '+mail,L.phone+': '+phone,L.svc+': '+svc,L.budget+': '+bud];
-    if(when){lines.push(L.when+': '+when);}
-    lines.push('',L.details+': '+det);
-    var msg=lines.join(String.fromCharCode(10));
-    var base=document.getElementById('waSend').getAttribute('href').split('?')[0];
-    document.getElementById('waSend').setAttribute('href', base+'?text='+encodeURIComponent(msg));
-    var mailEl=document.getElementById('mailSend');
-    if(mailEl){mailEl.setAttribute('href','mailto:hassanlabibdigitalservices@gmail.com?subject='+encodeURIComponent(L.head)+'&body='+encodeURIComponent(msg));}
-    f.hidden=true; done.hidden=false;
-    var top=done.getBoundingClientRect().top+window.pageYOffset-118;
-    window.scrollTo({top:top<0?0:top,behavior:'smooth'});
-    var copyBtn=document.getElementById('copyReq'), copyOk=document.getElementById('copyOk');
-    copyBtn.addEventListener('click', function(){
-      var done2=function(){copyOk.hidden=false;};
-      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(msg).then(done2, done2);}
-      else{var ta=document.createElement('textarea');ta.value=msg;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(err){}document.body.removeChild(ta);done2();}
+    setErr('');
+    var o = {
+      name: g('q-name'), email: g('q-email'), phone: g('q-phone'),
+      when: g('q-when'), service: g('q-svc'), budget: g('q-budget'),
+      details: g('q-details'), company: g('q-company')
+    };
+    if(o.company){ return; }
+    if(o.name.length < 2){ setErr('اكتب اسمك.'); document.getElementById('q-name').focus(); return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(o.email)){ setErr('اكتب إيميل صحيح.'); document.getElementById('q-email').focus(); return; }
+    var digits = o.phone.replace(/[^\d]/g,'');
+    if(digits.length < 8 || digits.length > 15){ setErr('اكتب رقم تليفون أو واتساب مع كود الدولة.'); document.getElementById('q-phone').focus(); return; }
+    if(o.details.length < 10){ setErr('اكتب تفاصيل أكتر عن الشغل.'); document.getElementById('q-details').focus(); return; }
+    if(!tsToken){ setErr('كمّل خانة التحقق اللي فوق الزرار وبعدين ابعت تاني.'); return; }
+
+    busy(true);
+    var payload = {
+      token: FORM_TOKEN, t0: t0, turnstile: tsToken,
+      name: o.name, email: o.email, phone: o.phone, when: o.when,
+      service: o.service, budget: o.budget, details: o.details,
+      lang: 'ar', page: location.href, company: ''
+    };
+    fetch(WORKER, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify(payload)
+    }).then(function(r){
+      return r.json().catch(function(){ return {ok:false, error:'bad_response'}; }).then(function(j){
+        return {status: r.status, body: j};
+      });
+    }).then(function(res){
+      busy(false);
+      var b = res.body || {};
+      if(b.ok === true && b.id){
+        document.getElementById('q-ref').textContent = b.id;
+        var wa2 = document.getElementById('waSend2');
+        if(wa2){ wa2.setAttribute('href', WA + encodeURIComponent(msgText(o))); }
+        f.hidden = true; fail.hidden = true; done.hidden = false; jump(done);
+        return;
+      }
+      var m;
+      if(b.error === 'captcha'){ m = 'التحقق ما نجحش. كمّل الخانة تاني وابعت مرة كمان، أو ابعته على واتساب تحت.'; }
+      else if(b.error === 'ip_minute' || b.error === 'ip_hour'){ m = 'في محاولات كتير من الاتصال ده دلوقتي. استنى دقيقة وجرّب تاني، أو ابعته على واتساب تحت.'; }
+      else if(b.error === 'rejected'){ m = 'ما قدرناش نقبل الطلب زي ما هو. راجع البيانات وجرّب تاني، أو ابعته على واتساب تحت.'; }
+      else { m = 'الطلب ما وصلناش. بياناتك لسه في الفورم: جرّب تاني، أو ابعته على واتساب تحت.'; }
+      resetWidget();
+      showFail(m, o);
+    }).catch(function(){
+      busy(false);
+      resetWidget();
+      showFail('الطلب ما وصلناش. اتأكد من النت وجرّب تاني، أو ابعته على واتساب تحت.', o);
     });
   });
 })();
