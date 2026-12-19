@@ -67,6 +67,7 @@
     <strong style="display:block;margin-bottom:6px">Your request is ready to send</strong>
     <p style="margin-bottom:12px">Press the WhatsApp button below. The message is already written with what you typed; press send in WhatsApp and it reaches the business line at 01222462332. Nothing is sent until you press send there.</p>
     <a class="btn btn--wa btn--block" id="waSend" href="https://wa.me/201222462332?text=Hi%2C%20I%20found%20your%20website%20and%20I%20would%20like%20a%20quote.%20What%20I%20need%3A%20" rel="noopener" target="_blank">Send it on WhatsApp</a>
+    <a class="btn btn--ghost btn--block" id="mailSend" href="mailto:hassanlabibdigitalservices@gmail.com" style="margin-top:10px">Send it by email instead</a>
     <button class="btn btn--ghost btn--block" id="copyReq" type="button" style="margin-top:10px">Copy the text instead</button>
     <p class="note" id="copyOk" hidden style="margin-top:8px">Copied.</p>
 </div>
@@ -104,6 +105,8 @@
     var msg=lines.join(String.fromCharCode(10));
     var base=document.getElementById('waSend').getAttribute('href').split('?')[0];
     document.getElementById('waSend').setAttribute('href', base+'?text='+encodeURIComponent(msg));
+    var mailEl=document.getElementById('mailSend');
+    if(mailEl){mailEl.setAttribute('href','mailto:hassanlabibdigitalservices@gmail.com?subject='+encodeURIComponent(L.head)+'&body='+encodeURIComponent(msg));}
     f.hidden=true; done.hidden=false;
     var top=done.getBoundingClientRect().top+window.pageYOffset-118;
     window.scrollTo({top:top<0?0:top,behavior:'smooth'});
