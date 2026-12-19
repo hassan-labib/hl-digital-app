@@ -69,14 +69,13 @@
       <div class="field"><label for="q-budget">Budget range (USD)</label><select id="q-budget" name="budget"><option>Under $500</option><option>$500 - $1,500</option><option>$1,500 - $5,000</option><option>$5,000 - $15,000</option><option>Over $15,000</option><option>Not sure yet</option></select></div>
     </div>
     <div class="field"><label for="q-details">Project details</label><textarea id="q-details" name="details" required></textarea></div>
-        <div class="field" id="q-turnstile" style="margin:2px 0 6px">
+    <div class="field" id="q-turnstile" style="margin:2px 0 6px">
       <div class="cf-turnstile" data-sitekey="0x4AAAAAAG3rqjgFwbCtc6-g" data-theme="dark" data-language="en" data-callback="qTsOk" data-expired-callback="qTsExpired" data-error-callback="qTsExpired"></div>
     </div>
     <button class="btn btn--gold" type="submit" id="q-submit">Send the request</button>
     <p class="note" id="q-err" hidden style="color:#ffb3b3;margin-top:10px"></p>
     <p class="note">We answer every day, 10:00 to 19:00 Cairo time. Nothing is charged for a quote.</p>
     <p class="note">Delivery: your request goes straight to the studio inbox and our request log, and you get a reference number on screen. We reply by email, usually within one working day.</p>
-
   </form>
   <div id="quoteDone" class="alert" hidden aria-live="polite">
     <strong style="display:block;margin-bottom:6px">Request received</strong>
