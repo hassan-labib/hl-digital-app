@@ -28,5 +28,28 @@
     "background": "coloring",
     "size": 44,
     "closing": ""
+  },
+  "https://payhip.com/b/Es8Vc": {
+    "aliases": [
+      "Tota and the Lost Wallet",
+      "Tota Lost Wallet",
+      "Lost Wallet",
+      "Tota"
+    ],
+    "accent": "#452a23",
+    "background": "honesty",
+    "size": 44,
+    "closing": ""
+  },
+  "https://payhip.com/b/lVwJ7": {
+    "aliases": [
+      "توتا والمحفظة الضايعة",
+      "المحفظة الضايعة",
+      "توتا"
+    ],
+    "accent": "#452a23",
+    "background": "honesty",
+    "size": 52,
+    "closing": ""
   }
 }
