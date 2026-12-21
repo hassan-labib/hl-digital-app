@@ -9,6 +9,8 @@
     {"id": "food-65-en", "title_ar": "كتاب تلوين للأطفال: فواكه وأكل — ٦٥ رسمة كبيرة وواضحة (من ٤ لـ ٨ سنين)", "title_en": "Coloring Book for Kids: Fruit and Food — 65 Big, Bold Drawings (Ages 4-8)", "edition": "en", "drawings": 65},
     {"id": "food-65-ar", "title_ar": "كتاب تلوين للأطفال: فواكه وأكل — ٦٥ رسمة كبيرة وواضحة (من ٤ لـ ٨ سنين)", "title_en": "Coloring Book for Kids: Fruit and Food — 65 Big, Bold Drawings (Ages 4-8)", "edition": "ar", "drawings": 65},
     {"id": "sea-ar", "title_ar": "عَالَمُ الْبَحْر — كِتَابُ تَلْوِينٍ لِلْأَطْفَالِ (٢٨ صَفْحَة)", "title_en": "The Sea — A Colouring Book for Children", "edition": "ar", "drawings": 28, "pages": 31},
-    {"id": "masjid-ar", "title_ar": "كِتَابُ التَّلْوِينِ الأَوَّل — مَسَاجِدُ وَحَيَوَانَاتُ القُرْآن (٢٨ صفحة تلوين للأطفال)", "title_en": "My First Colouring Book — Mosques and Quran Animals", "edition": "ar", "drawings": 28, "pages": 32}
+    {"id": "masjid-ar", "title_ar": "كِتَابُ التَّلْوِينِ الْأَوَّل — مَسَاجِدُ وَحَيَوَانَاتُ الْقُرْآن (٢٨ صفحة تلوين للأطفال)", "title_en": "My First Colouring Book — Mosques and Quran Animals", "edition": "ar", "drawings": 28, "pages": 32},
+    {"id": "salma-ar", "title_ar": "سَلْمَى وَالْعُصْفُورَة — قصة مصورة للأطفال عن الصبر والرحمة", "title_en": "Salma and the Sparrow — A Picture Book for Kids About Patience and Kindness", "edition": "ar", "pages": 71},
+    {"id": "salma-en", "title_ar": "سَلْمَى وَالْعُصْفُورَة — قصة مصورة للأطفال عن الصبر والرحمة", "title_en": "Salma and the Sparrow — A Picture Book for Kids About Patience and Kindness", "edition": "en", "pages": 71}
   ]
 }
