@@ -154,6 +154,61 @@ def build_sections(entries, locale):
     return "\n".join(out)
 
 
+HOME = {
+    "en": {"file": "index.html", "img": "books/covers/%s.jpg", "count": 6},
+    "ar": {"file": "ar/index.html", "img": "../books/covers/%s.jpg", "count": 6},
+}
+HOME_ORDER = ["tota-story", "stories", "tota-color", "color", "work"]
+HOME_IMG = ('<img src="{src}" alt="" loading="lazy" width="720" height="1018" '
+            'style="display:block;width:100%;height:auto;aspect-ratio:720/1018;object-fit:contain;'
+            'border-radius:10px;margin-bottom:10px">')
+
+
+def home_cards(entries, locale):
+    conf = HOME[locale]
+    pick = []
+    for cat in HOME_ORDER:
+        pick.extend([e for e in entries if e.get("category") == cat])
+    chosen, seen = [], set()
+    for e in pick:
+        if e["url"] in seen:
+            continue
+        seen.add(e["url"])
+        chosen.append(e)
+        if len(chosen) >= conf["count"]:
+            break
+    out = [GRID_OPEN]
+    for e in chosen:
+        slug = slug_of(e["url"])
+        img = ""
+        if os.path.exists(os.path.join(COVERS, slug + ".jpg")):
+            img = HOME_IMG.format(src=conf["img"] % html.escape(slug))
+        out.append(CARD.format(
+            url=html.escape(e["url"], quote=True),
+            img=img,
+            title=html.escape(e.get("title", "")),
+            subtitle=html.escape(e.get("subtitle", "")),
+            cta=LOCALES[locale]["cta"],
+        ))
+    out.append("</div>")
+    return "\n".join(out)
+
+
+def write_home(entries, locale):
+    conf = HOME[locale]
+    path = os.path.join(ROOT, conf["file"])
+    with open(path, encoding="utf-8") as fh:
+        page = fh.read()
+    start, end = "<!--BOOKS_HOME_START-->", "<!--BOOKS_HOME_END-->"
+    if start not in page or end not in page:
+        sys.exit("missing home markers in " + conf["file"])
+    page = re.sub(re.escape(start) + r".*?" + re.escape(end),
+                  start + "\n" + home_cards(entries, locale) + "\n" + end, page, flags=re.S)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(page)
+    print("wrote %s home section" % conf["file"])
+
+
 def main():
     with open(CATALOG, encoding="utf-8") as fh:
         entries = json.load(fh)
@@ -170,6 +225,7 @@ def main():
         with open(conf["out"], "w", encoding="utf-8") as fh:
             fh.write(page)
         print("wrote %s (%d entries)" % (os.path.relpath(conf["out"], ROOT), len(entries)))
+        write_home(entries, locale)
 
 
 if __name__ == "__main__":
