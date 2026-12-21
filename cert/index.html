@@ -26,11 +26,15 @@
 <main class="card">
   <p class="eyebrow">حكايات توتا · Hassan Labib Digital Services</p>
   <h1 id="title">شهادة تقدير</h1>
+  <h2 id="title-en" style="font-size:15px;margin-top:-4px">Certificate of Achievement</h2>
   <h2 id="sub">جاري التحقق…</h2>
+  <p id="sub-en" style="font-size:14px;color:#b9c0ca;direction:ltr;margin-top:-10px"></p>
   <div id="seal" class="seal" hidden>شهادة مسجّلة</div>
   <p id="body"></p>
+  <p id="body-en" style="direction:ltr;color:#b6bec9;font-size:14px"></p>
   <div class="meta" id="meta"></div>
-  <div class="foot">هذه الشهادة مسجّلة باسم الكتاب، واسم الطفل يُكتب بخط اليد في صفحة الشهادة داخل الكتاب.</div>
+  <div class="foot">هذه الشهادة مسجّلة باسم الكتاب، واسم الطفل يُكتب بخط اليد في صفحة الشهادة داخل الكتاب.<br>
+  <span style="direction:ltr;display:inline-block">This certificate is registered to the book; the child writes their name by hand on the certificate page inside the book.</span></div>
 </main>
 <script>
 (async function () {
@@ -38,6 +42,7 @@
   const t = document.getElementById('title'), s = document.getElementById('sub');
   const body = document.getElementById('body'), meta = document.getElementById('meta');
   const seal = document.getElementById('seal');
+  const bodyEn = document.getElementById('body-en'), subEn = document.getElementById('sub-en');
   if (!id) { s.textContent = 'مفيش رقم شهادة في اللينك.'; s.className = 'err'; return; }
   try {
     const res = await fetch('/certificates.json', { cache: 'no-store' });
@@ -46,9 +51,12 @@
     if (!rec) { s.textContent = 'الشهادة دي مش مسجّلة عندنا.'; s.className = 'err'; return; }
     t.textContent = 'شهادة إتمام';
     s.textContent = rec.title_ar || rec.title_en || '';
+    subEn.textContent = rec.title_en || '';
     seal.hidden = false;
     body.textContent = 'بتشهد إن صاحب الكتاب ده أتمّ كل الرسومات اللي جواه. اكتب اسمك في صفحة الشهادة جوه الكتاب، والتاريخ، وخُد الشهادة معاك.';
-    meta.textContent = 'رقم الشهادة: ' + rec.id + ' · عدد الرسومات: ' + (rec.drawings || '—') + ' · الناشر: ' + (data.issuer || '');
+    bodyEn.textContent = 'This certifies that the owner of this book completed every drawing inside it. Write your name and the date on the certificate page in the book, and keep this certificate.';
+    meta.innerHTML = 'رقم الشهادة: ' + rec.id + ' · عدد الرسومات: ' + (rec.drawings || '—') + ' · الناشر: ' + (data.issuer || '') +
+      '<br><span style="direction:ltr;display:inline-block">Certificate ID: ' + rec.id + ' · Drawings: ' + (rec.drawings || '—') + ' · Publisher: ' + (data.issuer || '') + '</span>';
   } catch (e) {
     s.textContent = 'تعذّر التحقق دلوقتي. جرّب تاني بعد شوية.'; s.className = 'err';
   }
