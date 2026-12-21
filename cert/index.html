@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شهادة تقدير — حسن لبيب للخدمات الرقمية</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:#0d0f12; color:#f2f2f2; font-family: Georgia, "Times New Roman", serif; padding:24px; }
+  .card { max-width:620px; width:100%; background:#14171c; border:1px solid #262b33;
+          border-radius:16px; padding:32px 26px; text-align:center; }
+  .eyebrow { font-family: system-ui, sans-serif; font-size:12px; letter-spacing:.18em;
+             text-transform:uppercase; color:#c9a227; margin:0 0 14px; }
+  h1 { font-size:26px; margin:0 0 6px; }
+  h2 { font-size:17px; font-weight:normal; color:#b9c0ca; margin:0 0 22px; }
+  .seal { display:inline-block; border:2px solid #c9a227; border-radius:999px; padding:10px 22px;
+          color:#c9a227; font-family: system-ui, sans-serif; font-size:13px; letter-spacing:.08em; }
+  p { line-height:1.7; color:#cfd6df; font-size:15px; }
+  .meta { font-family: system-ui, sans-serif; font-size:12.5px; color:#8b93a1; margin-top:18px; }
+  .foot { font-family: system-ui, sans-serif; font-size:12px; color:#6f7783; margin-top:26px; }
+  .err { color:#f0b3b3; }
+</style>
+</head>
+<body>
+<main class="card">
+  <p class="eyebrow">حكايات توتا · Hassan Labib Digital Services</p>
+  <h1 id="title">شهادة تقدير</h1>
+  <h2 id="sub">جاري التحقق…</h2>
+  <div id="seal" class="seal" hidden>شهادة مسجّلة</div>
+  <p id="body"></p>
+  <div class="meta" id="meta"></div>
+  <div class="foot">هذه الشهادة مسجّلة باسم الكتاب، واسم الطفل يُكتب بخط اليد في صفحة الشهادة داخل الكتاب.</div>
+</main>
+<script>
+(async function () {
+  const id = new URLSearchParams(location.search).get('id') || '';
+  const t = document.getElementById('title'), s = document.getElementById('sub');
+  const body = document.getElementById('body'), meta = document.getElementById('meta');
+  const seal = document.getElementById('seal');
+  if (!id) { s.textContent = 'مفيش رقم شهادة في اللينك.'; s.className = 'err'; return; }
+  try {
+    const res = await fetch('/certificates.json', { cache: 'no-store' });
+    const data = await res.json();
+    const rec = (data.certificates || []).find(x => x.id === id);
+    if (!rec) { s.textContent = 'الشهادة دي مش مسجّلة عندنا.'; s.className = 'err'; return; }
+    t.textContent = 'شهادة إتمام';
+    s.textContent = rec.title_ar || rec.title_en || '';
+    seal.hidden = false;
+    body.textContent = 'بتشهد إن صاحب الكتاب ده أتمّ كل الرسومات اللي جواه. اكتب اسمك في صفحة الشهادة جوه الكتاب، والتاريخ، وخُد الشهادة معاك.';
+    meta.textContent = 'رقم الشهادة: ' + rec.id + ' · عدد الرسومات: ' + (rec.drawings || '—') + ' · الناشر: ' + (data.issuer || '');
+  } catch (e) {
+    s.textContent = 'تعذّر التحقق دلوقتي. جرّب تاني بعد شوية.'; s.className = 'err';
+  }
+})();
+</script>
+</body>
+</html>
