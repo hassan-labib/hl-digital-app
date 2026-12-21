@@ -4,6 +4,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
+# Regenerate the books pages from books/catalog.json so a new catalog entry
+# shows up on the next push without hand-editing index.html.
+python3 build-books.py
+
 rm -rf _site
 for f in *.png.b64; do base64 -d "$f" > "${f%.b64}"; done
 mkdir -p _site
