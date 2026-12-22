@@ -7,13 +7,18 @@ cd "$(dirname "$0")/../.."
 # Regenerate the books pages from books/catalog.json so a new catalog entry
 # shows up on the next push without hand-editing index.html.
 python3 build-books.py
+python3 build-sitemap.py
 
 rm -rf _site
 for f in *.png.b64; do base64 -d "$f" > "${f%.b64}"; done
 mkdir -p _site
 
 for f in *.html *.svg *.png *.jpg *.js *.webmanifest robots.txt sitemap.xml sitemap-pages.xml CNAME; do
-  [ -e "$f" ] && cp "$f" _site/
+  [ -e "$f" ] || continue
+  case "$f" in
+    *.template.html|salla-concept.html) continue ;;   # internal templates / concept, not for the public site
+  esac
+  cp "$f" _site/
 done
 
 for sv in ai-video social-media website-development mobile-app-development design-branding marketing-automation; do
@@ -22,7 +27,7 @@ for sv in ai-video social-media website-development mobile-app-development desig
   cp "ar/services/$sv/index.html" "_site/ar/services/$sv/index.html"
 done
 
-for pg in about work quote gallery support contact privacy terms books; do
+for pg in about work quote gallery support contact privacy terms books shuayla; do
   mkdir -p "_site/$pg" "_site/ar/$pg"
   cp "$pg/index.html" "_site/$pg/index.html"
   cp "ar/$pg/index.html" "_site/ar/$pg/index.html"
@@ -42,6 +47,9 @@ cp certificates.json _site/certificates.json
 mkdir -p _site/admin _site/ar/admin
 cp admin/index.html _site/admin/index.html
 cp ar/admin/index.html _site/ar/admin/index.html
+
+mkdir -p _site/data
+cp data/*.json _site/data/ 2>/dev/null || true
 
 mkdir -p _site/assets/css _site/assets/js
 cp assets/css/site.css _site/assets/css/site.css

@@ -405,3 +405,29 @@ section[id],div[id="contact"]{scroll-margin-top:96px}
   *,*::before,*::after{transition:none !important;animation:none !important}
   .btn:hover,.card:hover{transform:none}
 }
+
+/* ---------- work filters ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.chip{border:1px solid var(--line-2);background:transparent;color:var(--ink-2);border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:border-color .18s ease,color .18s ease,background .18s ease}
+.chip:hover{border-color:var(--gold);color:var(--gold-2)}
+.chip--on{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.work-card[hidden]{display:none}
+
+/* ---------- numbered list (publishing page) ---------- */
+.steps-list{counter-reset:sl;display:grid;gap:14px;padding:0;margin:22px 0 0}
+.steps-list li{position:relative;padding-inline-start:40px;color:var(--ink-2);font-size:15px;line-height:1.6}
+.steps-list li::before{counter-increment:sl;content:counter(sl,decimal-leading-zero);position:absolute;inset-inline-start:0;top:.15em;width:26px;height:26px;border-radius:50%;background:rgba(231,182,74,.12);color:var(--gold);display:grid;place-items:center;font-size:11.5px;font-weight:700}
+
+/* ---------- client feedback (rendered only when real entries exist) ---------- */
+#feedback[hidden]{display:none}
+.feedback-grid{display:grid;gap:var(--gap);grid-template-columns:repeat(3,minmax(0,1fr))}
+.quote-card{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);padding:clamp(20px,2.2vw,28px);display:flex;flex-direction:column;gap:14px}
+.quote-card blockquote{margin:0;font-size:16px;line-height:1.65;color:var(--ink)}
+.quote-card figcaption{font-size:13.5px;color:var(--ink-3);margin-top:auto}
+@media (max-width:900px){.feedback-grid{grid-template-columns:1fr}}
+
+/* ---------- order tracking extras ---------- */
+.hl-time{font-size:11px;color:var(--ink-3);letter-spacing:.02em}
+.hl-meta{font-size:13px;color:var(--ink-3);margin:0 0 12px}
+.hl-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.hl-actions[hidden]{display:none}

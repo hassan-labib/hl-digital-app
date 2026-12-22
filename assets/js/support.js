@@ -39,7 +39,8 @@
       save: 'Save', saved: 'Saved', reply: 'Reply to the client', del: 'Delete order',
       delConfirm: 'Delete this order and its messages?',
       noOrders: 'No orders yet.', badLogin: 'Wrong email or password.',
-      copy: 'Copy code', copied: 'Copied', name: 'Name'
+      copy: 'Copy code', copied: 'Copied', name: 'Name',
+      lastUpdate: 'Last update', askWa: 'Ask about this order on WhatsApp', keepLink: 'Bookmark this page to come back to this order.'
     },
     ar: {
       title: 'تابع طلبك',
@@ -70,7 +71,8 @@
       save: 'حفظ', saved: 'اتحفظ', reply: 'رد على العميل', del: 'مسح الطلب',
       delConfirm: 'تمسح الطلب ده ورسايله؟',
       noOrders: 'مفيش طلبات لسه.', badLogin: 'الإيميل أو كلمة السر غلط.',
-      copy: 'نسخ الكود', copied: 'اتنسخ', name: 'الاسم'
+      copy: 'نسخ الكود', copied: 'اتنسخ', name: 'الاسم',
+      lastUpdate: 'آخر تحديث', askWa: 'اسأل عن الطلب ده على واتساب', keepLink: 'احفظ الصفحة دي عشان ترجع للطلب.'
     }
   }[L];
 
@@ -112,6 +114,12 @@
       var d = el('div', 'hl-b ' + (m.sender === 'admin' ? 'hl-b--admin' : 'hl-b--client'));
       d.appendChild(el('span', 'hl-who', m.sender === 'admin' ? 'Hassan Labib Digital' : (name || '')));
       d.appendChild(el('span', 'hl-body', m.body));
+      if (m.at) {
+        var t = new Date(m.at);
+        if (!isNaN(t.getTime())) {
+          d.appendChild(el('span', 'hl-time', t.toLocaleString(isAr ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })));
+        }
+      }
       box.appendChild(d);
     });
     box.scrollTop = box.scrollHeight;
@@ -124,6 +132,25 @@
     var steps = res.querySelectorAll('.hl-step');
     for (var i = 0; i < steps.length; i++) steps[i].setAttribute('data-on', i < idx ? '1' : '0');
     document.getElementById('hl-state').textContent = d ? T.steps[Math.max(0, idx - 1)] : T.notFound;
+    var meta = document.getElementById('hl-meta');
+    if (meta) {
+      var msgs = (d && d.messages) ? d.messages : [];
+      var last = null;
+      for (var k = msgs.length - 1; k >= 0; k--) { if (msgs[k].at) { last = msgs[k].at; break; } }
+      if (last) {
+        var dt = new Date(last);
+        meta.textContent = isNaN(dt.getTime()) ? '' : T.lastUpdate + ': ' +
+          dt.toLocaleString(isAr ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        meta.hidden = false;
+      } else { meta.hidden = true; }
+    }
+    var act = document.getElementById('hl-actions');
+    if (act) act.hidden = !d;
+    var waLink = document.getElementById('hl-wa');
+    if (waLink && d && curCode) {
+      waLink.href = 'https://wa.me/201222462332?text=' + encodeURIComponent(
+        (isAr ? 'أهلاً، بستفسر عن الطلب ' : 'Hello, I would like an update on order ') + curCode);
+    }
     var nt = document.getElementById('hl-note');
     nt.textContent = d && d.note ? d.note : '';
     nt.hidden = !(d && d.note);
@@ -194,6 +221,25 @@
     var state = el('p', 'hl-state');
     state.id = 'hl-state';
     res.appendChild(state);
+    var meta = el('p', 'hl-meta');
+    meta.id = 'hl-meta';
+    meta.hidden = true;
+    res.appendChild(meta);
+    var act = el('div', 'hl-actions');
+    act.id = 'hl-actions';
+    act.hidden = true;
+    var copyBtn = el('button', 'btn btn--sm hl-ghost', T.copy);
+    copyBtn.type = 'button';
+    copyBtn.onclick = function () {
+      try { navigator.clipboard.writeText(curCode); copyBtn.textContent = T.copied; } catch (e) {}
+    };
+    var waBtn = el('a', 'btn btn--sm hl-ghost', T.askWa);
+    waBtn.id = 'hl-wa';
+    waBtn.href = 'https://wa.me/201222462332';
+    waBtn.rel = 'noopener';
+    act.appendChild(copyBtn);
+    act.appendChild(waBtn);
+    res.appendChild(act);
     var note = el('p', 'hl-note');
     note.id = 'hl-note';
     note.hidden = true;
@@ -268,6 +314,7 @@
       var c = inp.value.trim().toUpperCase();
       if (!c) return;
       curCode = c;
+      if (history.replaceState) { try { history.replaceState(null, '', location.pathname + '?code=' + encodeURIComponent(c)); } catch (e) {} }
       state.textContent = T.loading;
       res.hidden = false;
       load();
@@ -311,8 +358,18 @@
         }).catch(function () { nh.textContent = T.netErr; });
     });
 
-    var saved = read('hl-chat');
-    if (saved) { curCode = saved; inp.value = saved; load(); startPoll(); }
+    var fromUrl = '';
+    try {
+      var qp = new URLSearchParams(location.search);
+      fromUrl = (qp.get('code') || '').trim().toUpperCase();
+      if (!fromUrl && location.hash && /^#HL-/i.test(location.hash)) fromUrl = location.hash.slice(1).toUpperCase();
+    } catch (e) {}
+    var saved = fromUrl || read('hl-chat');
+    if (saved) {
+      curCode = saved; inp.value = saved;
+      res.hidden = false;
+      load(); startPoll();
+    }
   }
 
   /* ---------- admin ---------- */
