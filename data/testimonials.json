@@ -1,4 +1,23 @@
 {
   "_note": "Real client feedback only. Every entry needs the client's permission and the words they actually sent. An empty list keeps the section hidden on the site; nothing is invented.",
-  "items": []
+  "items": [
+    {
+      "quote": "شكرًا أستاذ حسن، تسجيل واضح وتسليم سريع في نفس اليوم.",
+      "name": ".Mahmoud A",
+      "lang": "ar",
+      "rating": 5,
+      "date": "2026-12-21",
+      "service": {
+        "ar": "تعليق صوتي مصري بصوت رجالي للإعلانات والريلز",
+        "en": "Egyptian male voice-over for ads and reels"
+      },
+      "source": {
+        "url": "https://khamsat.com/audio/male-voice-over/4513614",
+        "label": {
+          "ar": "تقييم على خمسات",
+          "en": "Review on Khamsat"
+        }
+      }
+    }
+  ]
 }

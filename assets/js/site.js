@@ -27,23 +27,63 @@ if ('serviceWorker' in navigator) {
   var box = document.getElementById('feedback');
   if (!box) return;
   var list = document.getElementById('feedback-list');
+  if (!list) return;
+  var L = (document.documentElement.lang || 'en').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en';
   fetch('/data/testimonials.json', { cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
-      var items = (data && data.items) || [];
+      var items = ((data && data.items) || []).filter(function (it) { return it && it.quote; });
       if (!items.length) return;
       items.forEach(function (it) {
-        if (!it || !it.quote) return;
         var fig = document.createElement('figure');
         fig.className = 'quote-card';
+
         var q = document.createElement('blockquote');
         q.textContent = '\u201c' + it.quote + '\u201d';
-        var cap = document.createElement('figcaption');
-        cap.textContent = [it.name, it.project].filter(Boolean).join(' \u00b7 ');
+        if (it.lang) { q.setAttribute('lang', it.lang); q.setAttribute('dir', it.lang === 'ar' ? 'rtl' : 'ltr'); }
         fig.appendChild(q);
+
+        if (it.rating) {
+          var stars = document.createElement('p');
+          stars.className = 'quote-stars';
+          var full = new Array(Math.max(0, Math.min(5, it.rating)) + 1).join('\u2605');
+          stars.textContent = full;
+          var num = document.createElement('span');
+          num.textContent = it.rating + '/5';
+          stars.appendChild(num);
+          stars.setAttribute('aria-label', it.rating + ' / 5');
+          fig.appendChild(stars);
+        }
+
+        var cap = document.createElement('figcaption');
+        var who = document.createElement('b');
+        who.textContent = it.name || '';
+        cap.appendChild(who);
+        var svc = it.service && (it.service[L] || it.service.en || it.service.ar);
+        if (svc) cap.appendChild(document.createTextNode(' \u00b7 ' + svc));
+
+        var meta = document.createElement('span');
+        meta.className = 'quote-src';
+        if (it.source && it.source.url) {
+          var a = document.createElement('a');
+          a.href = it.source.url;
+          a.rel = 'noopener';
+          a.target = '_blank';
+          a.textContent = (it.source.label && (it.source.label[L] || it.source.label.en)) || it.source.url;
+          meta.appendChild(a);
+        }
+        if (it.date) {
+          var d = new Date(it.date + 'T12:00:00');
+          if (!isNaN(d.getTime())) {
+            if (meta.childNodes.length) meta.appendChild(document.createTextNode(' \u00b7 '));
+            meta.appendChild(document.createTextNode(d.toLocaleDateString(L === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })));
+          }
+        }
+        if (meta.childNodes.length) cap.appendChild(meta);
         fig.appendChild(cap);
         list.appendChild(fig);
       });
+      if (items.length === 1) list.classList.add('feedback-grid--single');
       box.hidden = false;
     })
     .catch(function () {});
