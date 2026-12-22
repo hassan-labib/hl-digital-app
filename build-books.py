@@ -37,12 +37,13 @@ CARD = (
     '<p class="muted" style="font-size:14px">{subtitle}</p>'
     '<span class="card__foot">{cta}</span></a>'
 )
-IMG = ('<img src="../books/covers/{slug}.jpg" alt="" loading="lazy" width="720" height="1018" '
+IMG = ('<img src="{prefix}books/covers/{slug}.jpg" alt="" loading="lazy" width="720" height="1018" '
        'style="display:block;width:100%;height:auto;aspect-ratio:720/1018;object-fit:contain;'
        'border-radius:10px;margin-bottom:10px">')
 
 LOCALES = {
     "en": {
+        "img": "../",
         "template": os.path.join(ROOT, "books-index.template.html"),
         "out": os.path.join(BOOKS, "index.html"),
         "cta": "Buy \u2192",
@@ -69,6 +70,7 @@ LOCALES = {
         ],
     },
     "ar": {
+        "img": "../../",
         "template": os.path.join(ROOT, "ar-books-index.template.html"),
         "out": os.path.join(ROOT, "ar", "books", "index.html"),
         "cta": "\u0627\u0634\u062a\u0631\u064a \u2192",
@@ -103,10 +105,10 @@ def slug_of(url):
     return path.rsplit("/", 1)[-1]
 
 
-def card(entry, cta):
+def card(entry, cta, prefix):
     url = html.escape(entry["url"], quote=True)
     slug = slug_of(entry["url"])
-    img = IMG.format(slug=html.escape(slug)) if os.path.exists(os.path.join(COVERS, slug + ".jpg")) else ""
+    img = IMG.format(slug=html.escape(slug), prefix=prefix) if os.path.exists(os.path.join(COVERS, slug + ".jpg")) else ""
     return CARD.format(
         url=url,
         img=img,
@@ -140,7 +142,7 @@ def build_sections(entries, locale):
         out.append(LEAD % html.escape(lead))
         if items:
             out.append(GRID_OPEN)
-            out.extend(card(e, conf["cta"]) for e in items)
+            out.extend(card(e, conf["cta"], conf["img"]) for e in items)
             out.append("</div>")
         else:
             out.append(EMPTY % html.escape(conf["empty"]))
@@ -149,7 +151,7 @@ def build_sections(entries, locale):
         out.append('<section class="section section--tight" id="more"><div class="wrap">')
         out.append(H2 % "More titles")
         out.append(GRID_OPEN)
-        out.extend(card(e, conf["cta"]) for e in unknown)
+        out.extend(card(e, conf["cta"], conf["img"]) for e in unknown)
         out.append("</div></div></section>")
     return "\n".join(out)
 
