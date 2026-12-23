@@ -142,7 +142,7 @@
     ns.textContent = NOT_SURE;
     sel.appendChild(ns);
     if(prev && [].some.call(sel.options, function(o){ return o.value === prev; })){ sel.value = prev; }
-    else if(prev){ sel.selectedIndex = 0; }
+    if(sel.selectedIndex < 0 && sel.options.length){ sel.selectedIndex = 0; }
   }
 
   var curSel = document.getElementById('q-cur');
