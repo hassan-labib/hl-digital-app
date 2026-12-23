@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شهادة تقدير — حسن لبيب للخدمات الرقمية</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:#0d0f12; color:#f2f2f2; font-family: Georgia, "Times New Roman", serif; padding:24px; }
+  .card { max-width:620px; width:100%; background:#14171c; border:1px solid #262b33;
+          border-radius:16px; padding:32px 26px; text-align:center; }
+  .eyebrow { font-family: system-ui, sans-serif; font-size:12px; letter-spacing:.18em;
+             text-transform:uppercase; color:#c9a227; margin:0 0 14px; }
+  h1 { font-size:26px; margin:0 0 6px; }
+  h2 { font-size:17px; font-weight:normal; color:#b9c0ca; margin:0 0 22px; }
+  .seal { display:inline-block; border:2px solid #c9a227; border-radius:999px; padding:10px 22px;
+          color:#c9a227; font-family: system-ui, sans-serif; font-size:13px; letter-spacing:.08em; }
+  p { line-height:1.7; color:#cfd6df; font-size:15px; }
+  .meta { font-family: system-ui, sans-serif; font-size:12.5px; color:#8b93a1; margin-top:18px; }
+  .foot { font-family: system-ui, sans-serif; font-size:12px; color:#6f7783; margin-top:26px; }
+  .err { color:#f0b3b3; }
+</style>
+</head>
+<body>
+<main class="card">
+  <p class="eyebrow">حكايات توتا · Hassan Labib Digital Services</p>
+  <h1 id="title">شهادة تقدير</h1>
+  <h2 id="title-en" style="font-size:15px;margin-top:-4px">Certificate of Achievement</h2>
+  <h2 id="sub">جاري التحقق…</h2>
+  <p id="sub-en" style="font-size:14px;color:#b9c0ca;direction:ltr;margin-top:-10px"></p>
+  <div id="seal" class="seal" hidden>شهادة مسجّلة</div>
+  <p id="body"></p>
+  <p id="body-en" style="direction:ltr;color:#b6bec9;font-size:14px"></p>
+  <div class="meta" id="meta"></div>
+  <div class="foot">هذه الشهادة مسجّلة باسم الكتاب، واسم الطفل يُكتب بخط اليد في صفحة الشهادة داخل الكتاب.<br>
+  <span style="direction:ltr;display:inline-block">This certificate is registered to the book; the child writes their name by hand on the certificate page inside the book.</span></div>
+</main>
+<script>
+(async function () {
+  const qs = new URLSearchParams(location.search);
+  const id = qs.get('id') || '';
+  const c = qs.get('c') || '';
+  const sig = qs.get('s') || '';
+  const t = document.getElementById('title'), s = document.getElementById('sub');
+  const body = document.getElementById('body'), meta = document.getElementById('meta');
+  const seal = document.getElementById('seal');
+  const bodyEn = document.getElementById('body-en'), subEn = document.getElementById('sub-en');
+  const SALT = 'shuayla-cert-v1';
+
+  const b64urlToBytes = (str) => {
+    const x = str.replace(/-/g, '+').replace(/_/g, '/');
+    const pad = x + '='.repeat((4 - x.length % 4) % 4);
+    const bin = atob(pad);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  };
+  const hex = (buf) => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+
+  async function loadBooks() {
+    const res = await fetch('/certificates.json', { cache: 'no-store' });
+    return await res.json();
+  }
+
+  // 1) Child certificate: /cert/?c=<payload>&s=<signature>
+  if (c) {
+    try {
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(c + SALT));
+      if (hex(digest).slice(0, 10) !== sig) {
+        s.textContent = 'لينك الشهادة مش سليم.';
+        s.className = 'err';
+        subEn.textContent = 'This certificate link is not valid.';
+        return;
+      }
+      const payload = JSON.parse(new TextDecoder().decode(b64urlToBytes(c)));
+      const data = await loadBooks();
+      const rec = (data.certificates || []).find(x => x.id === payload.b);
+      const bookAr = (rec && rec.title_ar) || payload.b || '';
+      const bookEn = (rec && rec.title_en) || payload.b || '';
+      t.textContent = 'شهادة تقدير';
+      s.textContent = payload.n || '';
+      subEn.textContent = payload.n || '';
+      seal.hidden = false;
+      body.textContent = 'شهادة مسجّلة باسم ' + (payload.n || '') + ' لإتمام كتاب «' + bookAr + '».';
+      bodyEn.textContent = 'Registered to ' + (payload.n || '') + ' for completing "' + bookEn + '".';
+      const foot = document.querySelector('.foot');
+      if (foot) { foot.textContent = 'شهادة مسجّلة برقم ' + (payload.i || '') + ' — Hassan Labib Digital Services'; }
+      meta.innerHTML = 'رقم الشهادة: ' + (payload.i || '') + ' · تاريخ الإصدار: ' + (payload.d || '') +
+        '<br><span style="direction:ltr;display:inline-block">Certificate ID: ' + (payload.i || '') + ' · Issued: ' + (payload.d || '') + '</span>';
+      return;
+    } catch (e) {
+      s.textContent = 'تعذّر قراءة الشهادة.';
+      s.className = 'err';
+      return;
+    }
+  }
+
+  // 2) Book certificate (older links): /cert/?id=<book-id>
+  if (!id) { s.textContent = 'مفيش رقم شهادة في اللينك.'; s.className = 'err'; return; }
+  try {
+    const data = await loadBooks();
+    const rec = (data.certificates || []).find(x => x.id === id);
+    if (!rec) { s.textContent = 'الشهادة دي مش مسجّلة عندنا.'; s.className = 'err'; return; }
+    t.textContent = 'شهادة إتمام';
+    s.textContent = rec.title_ar || rec.title_en || '';
+    subEn.textContent = rec.title_en || '';
+    seal.hidden = false;
+    body.textContent = 'بتشهد إن صاحب الكتاب ده أتمّ كل الرسومات اللي جواه. اكتب اسمك في صفحة الشهادة جوه الكتاب، والتاريخ، وخُد الشهادة معاك.';
+    bodyEn.textContent = 'This certifies that the owner of this book completed every drawing inside it. Write your name and the date on the certificate page in the book, and keep this certificate.';
+    meta.innerHTML = 'رقم الشهادة: ' + rec.id + ' · عدد الرسومات: ' + (rec.drawings || '—') + ' · الناشر: ' + (data.issuer || '') +
+      '<br><span style="direction:ltr;display:inline-block">Certificate ID: ' + rec.id + ' · Drawings: ' + (rec.drawings || '—') + ' · Publisher: ' + (data.issuer || '') + '</span>';
+  } catch (e) {
+    s.textContent = 'تعذّر التحقق دلوقتي. جرّب تاني بعد شوية.';
+    s.className = 'err';
+  }
+})();
+</script>
+</body>
+</html>
