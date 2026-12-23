@@ -37,9 +37,10 @@ CARD = (
     '<p class="muted" style="font-size:14px">{subtitle}</p>'
     '<span class="card__foot">{cta}</span></a>'
 )
-IMG = ('<img src="{prefix}books/covers/{slug}.jpg" alt="" loading="lazy" width="720" height="1018" '
-       'style="display:block;width:100%;height:auto;aspect-ratio:720/1018;object-fit:contain;'
-       'border-radius:10px;margin-bottom:10px">')
+IMG = ('<div class="book-cover-frame" style="display:block;width:100%;aspect-ratio:720/1018;overflow:hidden;'
+       'background:#111827;border-radius:10px;margin-bottom:10px">'
+       '<img src="{prefix}books/covers/{slug}.jpg" alt="" loading="lazy" width="720" height="1018" '
+       'style="display:block;width:100%;height:100%;object-fit:contain"></div>')
 
 LOCALES = {
     "en": {
@@ -168,9 +169,10 @@ HOME = {
     "ar": {"file": "ar/index.html", "img": "../books/covers/%s.jpg", "count": 6},
 }
 HOME_ORDER = ["tota-story", "stories", "tota-color", "color", "work"]
-HOME_IMG = ('<img src="{src}" alt="" loading="lazy" width="720" height="1018" '
-            'style="display:block;width:100%;height:auto;aspect-ratio:720/1018;object-fit:contain;'
-            'border-radius:10px;margin-bottom:10px">')
+HOME_IMG = ('<div class="book-cover-frame" style="display:block;width:100%;aspect-ratio:720/1018;overflow:hidden;'
+            'background:#111827;border-radius:10px;margin-bottom:10px">'
+            '<img src="{src}" alt="" loading="lazy" width="720" height="1018" '
+            'style="display:block;width:100%;height:100%;object-fit:contain"></div>')
 
 
 def home_cards(entries, locale):

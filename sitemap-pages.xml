@@ -73,6 +73,15 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://hassanlabibdigital.xyz/services/design-branding/"/>
   </url>
   <url>
+    <loc>https://hassanlabibdigital.xyz/services/coloring-book-design/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hassanlabibdigital.xyz/services/coloring-book-design/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://hassanlabibdigital.xyz/ar/services/coloring-book-design/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hassanlabibdigital.xyz/services/coloring-book-design/"/>
+  </url>
+  <url>
     <loc>https://hassanlabibdigital.xyz/services/marketing-automation/</loc>
     <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
@@ -230,6 +239,15 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://hassanlabibdigital.xyz/services/design-branding/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://hassanlabibdigital.xyz/ar/services/design-branding/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://hassanlabibdigital.xyz/services/design-branding/"/>
+  </url>
+  <url>
+    <loc>https://hassanlabibdigital.xyz/ar/services/coloring-book-design/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hassanlabibdigital.xyz/services/coloring-book-design/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://hassanlabibdigital.xyz/ar/services/coloring-book-design/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hassanlabibdigital.xyz/services/coloring-book-design/"/>
   </url>
   <url>
     <loc>https://hassanlabibdigital.xyz/ar/services/marketing-automation/</loc>
