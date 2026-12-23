@@ -141,7 +141,8 @@
     ns.value = NOT_SURE;
     ns.textContent = NOT_SURE;
     sel.appendChild(ns);
-    if(prev){ sel.value = prev; }
+    if(prev && [].some.call(sel.options, function(o){ return o.value === prev; })){ sel.value = prev; }
+    else if(prev){ sel.selectedIndex = 0; }
   }
 
   var curSel = document.getElementById('q-cur');
