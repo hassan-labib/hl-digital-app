@@ -24,7 +24,7 @@
 <link rel="alternate" hreflang="x-default" href="https://hassanlabibdigital.xyz/quote/">
 <link rel="alternate" hreflang="ar" href="https://hassanlabibdigital.xyz/ar/quote/">
 <link rel="icon" href="../../logo.svg">
-<link rel="stylesheet" href="../../assets/css/site.css?v=10">
+<link rel="stylesheet" href="../../assets/css/site.css?v=11">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "اطلب عرض سعر", "description": "قولنا محتاج إيه وخد خطة وسعر للشغل ده. الاسم والإيميل والخدمة والميزانية والتفاصيل.", "url": "https://hassanlabibdigital.xyz/ar/quote/", "inLanguage": "ar", "isPartOf": {"@id": "https://hassanlabibdigital.xyz/#org"}}]}</script>
 <link rel="manifest" href="../../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../../icon-192.png">
@@ -66,9 +66,10 @@
       <label for="q-company">Company</label><input id="q-company" name="company" tabindex="-1" autocomplete="off">
     </div>
     <div class="form__row">
-      <div class="field"><label for="q-svc">الخدمة</label><select id="q-svc" name="service"><option>إنتاج فيديو بالذكاء الاصطناعي</option><option>إدارة سوشيال ميديا</option><option>تصميم وتطوير المواقع</option><option>تطوير تطبيقات الموبايل</option><option>تصميم وهوية بصرية</option><option>التسويق والأتمتة</option></select></div>
-      <div class="field"><label for="q-budget">الميزانية (بالدولار)</label><select id="q-budget" name="budget"><option>أقل من ٥٠٠ دولار</option><option>٥٠٠ - ١٥٠٠ دولار</option><option>١٥٠٠ - ٥٠٠٠ دولار</option><option>٥٠٠٠ - ١٥٠٠٠ دولار</option><option>أكتر من ١٥٠٠٠ دولار</option><option>لسه مش محدد</option></select></div>
+      <div class="field"><label for="q-svc">الخدمة</label><select id="q-svc" name="service"><option>إنتاج الفيديو</option><option>إدارة سوشيال ميديا</option><option>تطوير المواقع</option><option>تطوير التطبيقات</option><option>التصميم والهوية</option><option>التسويق الرقمي</option></select></div>
+      <div class="field"><label for="q-cur">العملة</label><select id="q-cur" name="currency"><option value="EGP">دولار أمريكي (USD)</option><option value="USD">جنيه مصري (EGP)</option></select></div>
     </div>
+    <div class="field"><label for="q-budget">نطاق الميزانية</label><select id="q-budget" name="budget"></select><span class="note" style="margin-top:6px">اختار العملة اللي بتحسب بيها، والنطاقات بتتغير معاها.</span></div>
     <div class="field"><label for="q-details">تفاصيل المشروع</label><textarea id="q-details" name="details" required></textarea></div>
     <div class="field" id="q-turnstile" style="margin:2px 0 6px">
       <div class="cf-turnstile" data-sitekey="0x4AAAAAAG3rqjgFwbCtc6-g" data-theme="dark" data-language="ar" data-callback="qTsOk" data-expired-callback="qTsExpired" data-error-callback="qTsExpired"></div>
@@ -115,6 +116,35 @@
 
   window.qTsOk = function(t){ tsToken = t || ''; };
   window.qTsExpired = function(){ tsToken = ''; };
+
+  var BUDGETS = {
+    USD: [['Under $500','USD under 500'],['$500 - $1,500','USD 500 - 1,500'],['$1,500 - $5,000','USD 1,500 - 5,000'],['$5,000 - $15,000','USD 5,000 - 15,000'],['Over $15,000','USD over 15,000']],
+    EGP: [['أقل من ١٥ ألف جنيه','EGP under 15,000'],['١٥ - ٤٥ ألف جنيه','EGP 15,000 - 45,000'],['٤٥ - ١٥٠ ألف جنيه','EGP 45,000 - 150,000'],['١٥٠ - ٤٥٠ ألف جنيه','EGP 150,000 - 450,000'],['أكتر من ٤٥٠ ألف جنيه','EGP over 450,000']]
+  };
+  var NOT_SURE = 'لسه مش محدد';
+  function fillBudgets(cur){
+    var sel = document.getElementById('q-budget');
+    if(!sel) return;
+    var prev = sel.value;
+    sel.innerHTML = '';
+    (BUDGETS[cur] || BUDGETS.USD).forEach(function(pair){
+      var op = document.createElement('option');
+      op.value = pair[1];
+      op.textContent = pair[0];
+      sel.appendChild(op);
+    });
+    var ns = document.createElement('option');
+    ns.value = NOT_SURE;
+    ns.textContent = NOT_SURE;
+    sel.appendChild(ns);
+    if(prev){ sel.value = prev; }
+  }
+
+  var curSel = document.getElementById('q-cur');
+  if(curSel){
+    fillBudgets(curSel.value);
+    curSel.addEventListener('change', function(){ fillBudgets(curSel.value); });
+  }
 
   function g(id){ var el=document.getElementById(id); return el ? el.value.trim() : ''; }
   function setErr(msg){
@@ -219,7 +249,7 @@
         </a>
         <p class="muted" style="max-width:34ch">استوديو رقمي في القاهرة بيعمل فيديو ومحتوى ومواقع لعلامات عايزة تبان جدية.</p>
 </div>
-      <div><h4>الخدمات</h4><a href="../../services/ai-video/index.html">فيديو بالذكاء الاصطناعي</a><a href="../../services/social-media/index.html">إدارة سوشيال ميديا</a><a href="../../services/website-development/index.html">تصميم وتطوير المواقع</a><a href="../../services/mobile-app-development/index.html">تطوير تطبيقات</a><a href="../../services/design-branding/index.html">تصميم وهوية</a><a href="../../services/marketing-automation/index.html">تسويق وأتمتة</a></div>
+      <div><h4>الخدمات</h4><a href="../../services/ai-video/index.html">فيديو بالذكاء الاصطناعي</a><a href="../../services/social-media/index.html">إدارة سوشيال ميديا</a><a href="../../services/website-development/index.html">تطوير المواقع</a><a href="../../services/mobile-app-development/index.html">تطوير تطبيقات</a><a href="../../services/design-branding/index.html">تصميم وهوية</a><a href="../../services/marketing-automation/index.html">تسويق وأتمتة</a></div>
       <div><h4>الشركة</h4><a href="../../about/">من نحن</a><a href="../../work/">كل الأعمال</a><a href="../../index.html#process">طريقة العمل</a><a href="../../index.html#faq">أسئلة</a><a href="../../quote/">اطلب عرض سعر</a><a href="../../support/">متابعة الطلب والدعم</a><a href="../../shuayla/">دار شعيلة</a><a href="../../contact/">تواصل</a><a href="../../privacy/">الخصوصية</a><a href="../../terms/">الشروط</a></div>
       <div><h4>روابط</h4><a href="https://www.youtube.com/@HekayatElFawakih" rel="noopener">يوتيوب — مسلسل الكرتون</a><a href="https://www.facebook.com/share/19rsyhPfBF/" rel="noopener">فيسبوك</a><a href="https://www.linkedin.com/company/hassan-labib-digital-services/" rel="noopener">لينكدإن</a><a href="../../demo/lili/" rel="noopener">نماذج تجريبية</a></div>
     </div>
@@ -234,6 +264,6 @@
   <a href="../../work/index.html">أعمالنا</a>
   <a href="https://wa.me/201222462332?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%AC%D9%8A%D8%AA%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%B3%D8%B9%D8%B1.%20%D8%A7%D9%84%D9%84%D9%8A%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%D9%87%3A%20" rel="noopener">واتساب</a>
 </div>
-<script src="../../assets/js/site.js?v=8"></script>
+<script src="../../assets/js/site.js?v=9"></script>
 </body>
 </html>

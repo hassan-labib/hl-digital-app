@@ -105,9 +105,16 @@ def slug_of(url):
     return path.rsplit("/", 1)[-1]
 
 
+def cover_of(entry):
+    """Cover file stem: an explicit "cover" field wins, else the store slug."""
+    if entry.get("cover"):
+        return entry["cover"].rsplit(".", 1)[0]
+    return slug_of(entry["url"])
+
+
 def card(entry, cta, prefix):
     url = html.escape(entry["url"], quote=True)
-    slug = slug_of(entry["url"])
+    slug = cover_of(entry)
     img = IMG.format(slug=html.escape(slug), prefix=prefix) if os.path.exists(os.path.join(COVERS, slug + ".jpg")) else ""
     return CARD.format(
         url=url,
@@ -181,7 +188,7 @@ def home_cards(entries, locale):
             break
     out = [GRID_OPEN]
     for e in chosen:
-        slug = slug_of(e["url"])
+        slug = cover_of(e)
         img = ""
         if os.path.exists(os.path.join(COVERS, slug + ".jpg")):
             img = HOME_IMG.format(src=conf["img"] % html.escape(slug))

@@ -99,24 +99,14 @@
     "url": "https://hassanlabib.gumroad.com/l/tota-food-ar",
     "title": "كتاب تلوين للأطفال: فواكه وأكل — ٦٥ رسمة كبيرة وواضحة (من ٤ لـ ٨ سنين)",
     "subtitle": "٦٥ رسمة فواكه وأكل، ١٣٣ صفحة A4، ظهر فاضي لكل رسمة، وشهادة تقدير في آخر الكتاب",
-    "category": "tota-color"
+    "category": "tota-color",
+    "cover": "4ea66da2ec.jpg"
   },
   {
     "url": "https://hassanlabib.gumroad.com/l/tota-food-en",
     "title": "Coloring Book for Kids: Fruit and Food — 65 Big, Bold Drawings (Ages 4-8)",
     "subtitle": "65 fruit and food drawings, 133 A4 pages, a blank back on every page, and a certificate at the end",
-    "category": "tota-color"
-  },
-  {
-    "url": "https://payhip.com/b/Es8Vc",
-    "title": "Tota and the Lost Wallet — A Picture Book for Kids About Honesty (Story + Coloring Book)",
-    "subtitle": "A picture book about honesty with a coloring book inside",
-    "category": "tota-story"
-  },
-  {
-    "url": "https://payhip.com/b/lVwJ7",
-    "title": "توتا والمحفظة الضايعة — قصة مصورة للأطفال عن الأمانة والصدق (قصص أطفال قصيرة + كتاب تلوين)",
-    "subtitle": "قصة مصورة عن الأمانة والصدق مع كتاب تلوين",
-    "category": "tota-story"
+    "category": "tota-color",
+    "cover": "dcdd968c72.jpg"
   }
 ]
