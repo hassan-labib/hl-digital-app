@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Print the completion certificate that comes with a Dar Shuayla book, in Arabic or English.">
 <title>شهادة تقدير — حسن لبيب للخدمات الرقمية</title>
 <style>
   :root { color-scheme: dark; }
@@ -22,11 +21,6 @@
   .foot { font-family: system-ui, sans-serif; font-size:12px; color:#6f7783; margin-top:26px; }
   .err { color:#f0b3b3; }
 </style>
-<link rel="canonical" href="https://hassanlabibdigital.xyz/cert/">
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-P9CTQEC296"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-P9CTQEC296');</script>
-<meta name="google-site-verification" content="RZB0WWCZCblM7_p87HAwWiHXmnd0pJQuVet0aZgTwh4">
 </head>
 <body>
 <main class="card">
@@ -44,15 +38,66 @@
 </main>
 <script>
 (async function () {
-  const id = new URLSearchParams(location.search).get('id') || '';
+  const qs = new URLSearchParams(location.search);
+  const id = qs.get('id') || '';
+  const c = qs.get('c') || '';
+  const sig = qs.get('s') || '';
   const t = document.getElementById('title'), s = document.getElementById('sub');
   const body = document.getElementById('body'), meta = document.getElementById('meta');
   const seal = document.getElementById('seal');
   const bodyEn = document.getElementById('body-en'), subEn = document.getElementById('sub-en');
+  const SALT = 'shuayla-cert-v1';
+
+  const b64urlToBytes = (str) => {
+    const x = str.replace(/-/g, '+').replace(/_/g, '/');
+    const pad = x + '='.repeat((4 - x.length % 4) % 4);
+    const bin = atob(pad);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  };
+  const hex = (buf) => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+
+  async function loadBooks() {
+    const res = await fetch('/certificates.json', { cache: 'no-store' });
+    return await res.json();
+  }
+
+  // 1) Child certificate: /cert/?c=<payload>&s=<signature>
+  if (c) {
+    try {
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(c + SALT));
+      if (hex(digest).slice(0, 10) !== sig) {
+        s.textContent = 'لينك الشهادة مش سليم.';
+        s.className = 'err';
+        subEn.textContent = 'This certificate link is not valid.';
+        return;
+      }
+      const payload = JSON.parse(new TextDecoder().decode(b64urlToBytes(c)));
+      const data = await loadBooks();
+      const rec = (data.certificates || []).find(x => x.id === payload.b);
+      const bookAr = (rec && rec.title_ar) || payload.b || '';
+      const bookEn = (rec && rec.title_en) || payload.b || '';
+      t.textContent = 'شهادة تقدير';
+      s.textContent = payload.n || '';
+      subEn.textContent = payload.n || '';
+      seal.hidden = false;
+      body.textContent = 'شهادة مسجّلة باسم ' + (payload.n || '') + ' لإتمام كتاب «' + bookAr + '».';
+      bodyEn.textContent = 'Registered to ' + (payload.n || '') + ' for completing "' + bookEn + '".';
+      meta.innerHTML = 'رقم الشهادة: ' + (payload.i || '') + ' · تاريخ الإصدار: ' + (payload.d || '') +
+        '<br><span style="direction:ltr;display:inline-block">Certificate ID: ' + (payload.i || '') + ' · Issued: ' + (payload.d || '') + '</span>';
+      return;
+    } catch (e) {
+      s.textContent = 'تعذّر قراءة الشهادة.';
+      s.className = 'err';
+      return;
+    }
+  }
+
+  // 2) Book certificate (older links): /cert/?id=<book-id>
   if (!id) { s.textContent = 'مفيش رقم شهادة في اللينك.'; s.className = 'err'; return; }
   try {
-    const res = await fetch('/certificates.json', { cache: 'no-store' });
-    const data = await res.json();
+    const data = await loadBooks();
     const rec = (data.certificates || []).find(x => x.id === id);
     if (!rec) { s.textContent = 'الشهادة دي مش مسجّلة عندنا.'; s.className = 'err'; return; }
     t.textContent = 'شهادة إتمام';
@@ -64,7 +109,8 @@
     meta.innerHTML = 'رقم الشهادة: ' + rec.id + ' · عدد الرسومات: ' + (rec.drawings || '—') + ' · الناشر: ' + (data.issuer || '') +
       '<br><span style="direction:ltr;display:inline-block">Certificate ID: ' + rec.id + ' · Drawings: ' + (rec.drawings || '—') + ' · Publisher: ' + (data.issuer || '') + '</span>';
   } catch (e) {
-    s.textContent = 'تعذّر التحقق دلوقتي. جرّب تاني بعد شوية.'; s.className = 'err';
+    s.textContent = 'تعذّر التحقق دلوقتي. جرّب تاني بعد شوية.';
+    s.className = 'err';
   }
 })();
 </script>
