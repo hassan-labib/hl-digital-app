@@ -84,6 +84,8 @@
       seal.hidden = false;
       body.textContent = 'شهادة مسجّلة باسم ' + (payload.n || '') + ' لإتمام كتاب «' + bookAr + '».';
       bodyEn.textContent = 'Registered to ' + (payload.n || '') + ' for completing "' + bookEn + '".';
+      const foot = document.querySelector('.foot');
+      if (foot) { foot.textContent = 'شهادة مسجّلة برقم ' + (payload.i || '') + ' — Hassan Labib Digital Services'; }
       meta.innerHTML = 'رقم الشهادة: ' + (payload.i || '') + ' · تاريخ الإصدار: ' + (payload.d || '') +
         '<br><span style="direction:ltr;display:inline-block">Certificate ID: ' + (payload.i || '') + ' · Issued: ' + (payload.d || '') + '</span>';
       return;
