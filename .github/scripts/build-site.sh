@@ -3,6 +3,7 @@
 # Used by the Pages workflow and runnable locally so what is verified is what ships.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+python3 .github/scripts/seo-content.py
 
 # Regenerate the books pages from books/catalog.json so a new catalog entry
 # shows up on the next push without hand-editing index.html.
@@ -21,7 +22,7 @@ for f in *.html *.svg *.png *.jpg *.js *.webmanifest robots.txt sitemap.xml site
   cp "$f" _site/
 done
 
-for sv in ai-video social-media website-development mobile-app-development design-branding marketing-automation; do
+for sv in ai-video social-media website-development mobile-app-development design-branding coloring-book-design marketing-automation; do
   mkdir -p "_site/services/$sv" "_site/ar/services/$sv"
   cp "services/$sv/index.html" "_site/services/$sv/index.html"
   cp "ar/services/$sv/index.html" "_site/ar/services/$sv/index.html"
