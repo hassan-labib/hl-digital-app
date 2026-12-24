@@ -4,10 +4,30 @@ Every English page and its Arabic twin are paired so the hreflang alternates are
 correct: the English URL is declared as 'en' and the Arabic one as 'ar'.
 """
 import os, re, datetime
+import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE = 'https://hassanlabibdigital.xyz'
 TODAY = datetime.date.today().isoformat()
+SITEMAP_PATH = os.path.join(ROOT, 'sitemap-pages.xml')
+NS = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+
+# Keep existing lastmod values for pages that were not changed. New URLs get
+# today's date. This avoids marking every page as fresh on each sitemap build.
+PREVIOUS_LASTMOD = {}
+if os.path.exists(SITEMAP_PATH):
+    try:
+        old_root = ET.parse(SITEMAP_PATH).getroot()
+        for old_url in old_root.findall(f'{NS}url'):
+            loc = old_url.findtext(f'{NS}loc')
+            lastmod = old_url.findtext(f'{NS}lastmod')
+            if loc and lastmod:
+                PREVIOUS_LASTMOD[loc] = lastmod
+    except ET.ParseError:
+        pass
+
+def lastmod_for(url):
+    return PREVIOUS_LASTMOD.get(url, TODAY)
 
 # (path, changefreq, priority)
 EN_PAGES = [
@@ -86,7 +106,7 @@ lines = ['<?xml version="1.0" encoding="UTF-8"?>',
 
 def block(path, freq, prio, alt_path=None):
     url = SITE + path
-    out = ['  <url>', f'    <loc>{url}</loc>', f'    <lastmod>{TODAY}</lastmod>',
+    out = ['  <url>', f'    <loc>{url}</loc>', f'    <lastmod>{lastmod_for(url)}</lastmod>',
            f'    <changefreq>{freq}</changefreq>', f'    <priority>{prio}</priority>']
     if alt_path:
         out.append(f'    <xhtml:link rel="alternate" hreflang="en" href="{SITE}{path}"/>')
@@ -103,7 +123,7 @@ for path, freq, prio in AR_PAGES:
     # find the English twin for this Arabic page
     en = next((k for k, v in PAIR.items() if v == path), None)
     url = SITE + path
-    out = ['  <url>', f'    <loc>{url}</loc>', f'    <lastmod>{TODAY}</lastmod>',
+    out = ['  <url>', f'    <loc>{url}</loc>', f'    <lastmod>{lastmod_for(url)}</lastmod>',
            f'    <changefreq>{freq}</changefreq>', f'    <priority>{prio}</priority>']
     if en:
         out.append(f'    <xhtml:link rel="alternate" hreflang="en" href="{SITE}{en}"/>')
