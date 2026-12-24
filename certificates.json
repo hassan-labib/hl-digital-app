@@ -1,7 +1,7 @@
 {
   "issuer": "Hassan Labib Digital Services",
   "series": "حكايات توتا",
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "certificates": [
     {
       "id": "animals-100-en",
@@ -98,6 +98,28 @@
       "edition": "en",
       "drawings": 60,
       "pages": 64
+    },
+    {
+      "id": "food65-ar",
+      "title_ar": "كتاب تلوين للأطفال: فواكه وأكل — ٦٥ رسمة كبيرة وواضحة (من ٤ لـ ٨ سنين)",
+      "title_en": "Coloring Book for Kids: Fruit and Food — 65 Big, Bold Drawings (Ages 4-8)",
+      "edition": "ar",
+      "drawings": 65
+    },
+    {
+      "id": "food65-en",
+      "title_ar": "كتاب تلوين للأطفال: فواكه وأكل — ٦٥ رسمة كبيرة وواضحة (من ٤ لـ ٨ سنين)",
+      "title_en": "Coloring Book for Kids: Fruit and Food — 65 Big, Bold Drawings (Ages 4-8)",
+      "edition": "en",
+      "drawings": 65
+    },
+    {
+      "id": "sea-world",
+      "title_ar": "عَالَمُ الْبَحْر — كِتَابُ تَلْوِينٍ لِلْأَطْفَالِ (٢٨ صَفْحَة)",
+      "title_en": "The Sea — A Colouring Book for Children",
+      "edition": "en",
+      "drawings": 28,
+      "pages": 31
     }
   ]
 }
