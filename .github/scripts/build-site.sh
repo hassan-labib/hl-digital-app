@@ -28,7 +28,7 @@ for sv in ai-video social-media website-development mobile-app-development desig
   cp "ar/services/$sv/index.html" "_site/ar/services/$sv/index.html"
 done
 
-for pg in about work quote gallery support contact privacy terms books shuayla; do
+for pg in about work quote gallery support contact privacy terms books shuayla buy; do
   mkdir -p "_site/$pg" "_site/ar/$pg"
   cp "$pg/index.html" "_site/$pg/index.html"
   cp "ar/$pg/index.html" "_site/ar/$pg/index.html"
