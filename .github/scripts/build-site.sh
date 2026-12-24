@@ -28,6 +28,10 @@ for sv in ai-video social-media website-development mobile-app-development desig
   cp "ar/services/$sv/index.html" "_site/ar/services/$sv/index.html"
 done
 
+mkdir -p "_site/services" "_site/ar/services"
+cp "services/index.html" "_site/services/index.html"
+cp "ar/services/index.html" "_site/ar/services/index.html"
+
 for pg in about work quote gallery support contact privacy terms books shuayla buy; do
   mkdir -p "_site/$pg" "_site/ar/$pg"
   cp "$pg/index.html" "_site/$pg/index.html"
