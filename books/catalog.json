@@ -3,25 +3,29 @@
     "url": "https://payhip.com/b/Sm7Go",
     "title": "كُوبُ مَاءٍ صَغِير — قِصَّةُ أَطْفَالٍ عَنْ بِرِّ الْوَالِدَيْن",
     "subtitle": "قِصَّةٌ عَرَبِيَّةٌ جَدِيدَةٌ عَنْ نُور، بِنْتٌ عُمْرُهَا سِتَّةُ أَعْوَام",
-    "category": "stories"
+    "category": "stories",
+    "certificateId": "water-cup-ar"
   },
   {
     "url": "https://payhip.com/b/EHK3T",
     "title": "سَلَّةُ التَّمْر — قِصَّةُ أَطْفَال عَنْ صِدْقِ الأَمَانَة (١٦ صفحة مصورة)",
     "subtitle": "قصة أطفال عن الأمانة — ١٦ صفحة مصورة بالكامل",
-    "category": "stories"
+    "category": "stories",
+    "certificateId": "dates-basket-ar"
   },
   {
     "url": "https://payhip.com/b/uftCB",
     "title": "عَالَمُ الْبَحْر — كِتَابُ تَلْوِينٍ لِلْأَطْفَالِ (٢٨ صَفْحَة)",
     "subtitle": "كِتَابُ تَلْوِينٍ جَدِيدٌ لِلْأَطْفَالِ مِنْ ٣ إِلَى ٨ سِنِين",
-    "category": "color"
+    "category": "color",
+    "certificateId": "sea-ar"
   },
   {
     "url": "https://payhip.com/b/JuiSD",
     "title": "كِتَابُ التَّلْوِينِ الأَوَّل — مَسَاجِدُ وَحَيَوَانَاتُ القُرْآن (٢٨ صفحة تلوين للأطفال)",
     "subtitle": "٢٨ صفحة تلوين للأطفال من ٣ إلى ٨ سنين — رسومات أصلية بخطوط سميكة ومساحات كبيرة",
-    "category": "color"
+    "category": "color",
+    "certificateId": "first-coloring-ar"
   },
   {
     "url": "https://payhip.com/b/rNJe5",
@@ -69,13 +73,15 @@
     "url": "https://payhip.com/b/3X8MU",
     "title": "Noga the Brave — A Picture Book for Kids About Courage (English)",
     "subtitle": "A picture book about courage, 75 pages with original illustrations",
-    "category": "stories"
+    "category": "stories",
+    "certificateId": "noga-brave-en"
   },
   {
     "url": "https://payhip.com/b/tSMse",
     "title": "نُوجَةُ الشَّجَاعَة — قصة مصورة للأطفال عن الشجاعة (عربي)",
     "subtitle": "قصة مصورة للأطفال عن الشجاعة، ٧٥ صفحة برسومات أصلية",
-    "category": "stories"
+    "category": "stories",
+    "certificateId": "noga-shajaa-ar"
   },
   {
     "url": "https://payhip.com/b/iqcwT",
