@@ -52,49 +52,78 @@
     "size": 52,
     "closing": ""
   },
-  "https://payhip.com/b/uftCB": {
-    "title_ar": "عَالَمُ الْبَحْر — كِتَابُ تَلْوِينٍ لِلْأَطْفَالِ (٢٨ صَفْحَة)",
-    "title_en": "The Sea — A Colouring Book for Children",
-    "edition": "ar",
-    "drawings": 28,
-    "pages": 31
-  },
-  "https://payhip.com/b/JuiSD": {
-    "title_ar": "كِتَابُ التَّلْوِينِ الْأَوَّل — مَسَاجِدُ وَحَيَوَانَاتُ الْقُرْآن (٢٨ صفحة تلوين للأطفال)",
-    "title_en": "My First Colouring Book — Mosques and Quran Animals",
-    "edition": "ar",
-    "drawings": 28,
-    "pages": 32
-  },
   "https://payhip.com/b/ZXng0": {
-    "title_ar": "كتاب تلوين للأطفال: حيوانات — ٦٥ رسمة كبيرة وواضحة (من ٤ لـ ٨ سنين)",
-    "title_en": "Coloring Book for Kids: Animals — 65 Big, Bold Drawings (Ages 4-8)",
-    "edition": "ar",
-    "drawings": 65
+    "aliases": [
+      "حيوانات",
+      "كتاب تلوين حيوانات",
+      "حيوانات ٦٥",
+      "65 animals",
+      "Animals 65"
+    ],
+    "accent": "#273f33",
+    "background": "coloring",
+    "size": 52,
+    "closing": ""
   },
   "https://payhip.com/b/4rvmV": {
-    "title_ar": "كتاب تلوين للأطفال: حيوانات — ٦٥ رسمة كبيرة وواضحة (من ٤ لـ ٨ سنين)",
-    "title_en": "Coloring Book for Kids: Animals — 65 Big, Bold Drawings (Ages 4-8)",
-    "edition": "en",
-    "drawings": 65
+    "aliases": [
+      "Animals",
+      "Animals 65",
+      "65 animals",
+      "Coloring Book Animals"
+    ],
+    "accent": "#273f33",
+    "background": "coloring",
+    "size": 44,
+    "closing": ""
   },
   "https://hassanlabib.gumroad.com/l/tota-food-ar": {
-    "title_ar": "كتاب تلوين للأطفال: فواكه وأكل — ٦٥ رسمة كبيرة وواضحة (من ٤ لـ ٨ سنين)",
-    "title_en": "Coloring Book for Kids: Fruit and Food — 65 Big, Bold Drawings (Ages 4-8)",
-    "edition": "ar",
-    "drawings": 65
+    "aliases": [
+      "فواكه وأكل",
+      "فواكه",
+      "أكل",
+      "كتاب تلوين فواكه وأكل"
+    ],
+    "accent": "#273f33",
+    "background": "coloring",
+    "size": 52,
+    "closing": ""
   },
   "https://hassanlabib.gumroad.com/l/tota-food-en": {
-    "title_ar": "كتاب تلوين للأطفال: فواكه وأكل — ٦٥ رسمة كبيرة وواضحة (من ٤ لـ ٨ سنين)",
-    "title_en": "Coloring Book for Kids: Fruit and Food — 65 Big, Bold Drawings (Ages 4-8)",
-    "edition": "en",
-    "drawings": 65
+    "aliases": [
+      "Fruit and Food",
+      "Fruit & Food",
+      "Fruit",
+      "Food"
+    ],
+    "accent": "#273f33",
+    "background": "coloring",
+    "size": 44,
+    "closing": ""
   },
   "https://payhip.com/b/EPKcI": {
-    "title_ar": "وَسَائِلُ الْمُوَاصَلَاتِ مِنْ A إِلَى Z — كِتَابُ تَلْوِينٍ لِلْأَطْفَال",
-    "title_en": "Coloring Book for Kids: Vehicles from A to Z — Big, Bold Drawings (Ages 4-8)",
-    "edition": "en",
-    "drawings": 60,
-    "pages": 64
+    "aliases": [
+      "Vehicles",
+      "Vehicles from A to Z",
+      "Vehicles A to Z",
+      "عربيات",
+      "عربيات A to Z"
+    ],
+    "accent": "#273f33",
+    "background": "coloring",
+    "size": 44,
+    "closing": ""
+  },
+  "https://payhip.com/b/iqcwT": {
+    "aliases": [
+      "المحفظة الضايعة",
+      "توتا والمحفظة",
+      "Tota and the Lost Wallet",
+      "Lost Wallet"
+    ],
+    "accent": "#452a23",
+    "background": "honesty",
+    "size": 52,
+    "closing": ""
   }
 }
