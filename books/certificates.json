@@ -125,5 +125,18 @@
     "background": "honesty",
     "size": 52,
     "closing": ""
+  },
+  "https://hassanlabib.gumroad.com/l/xrucqv": {
+    "id": "animals-100-en",
+    "aliases": [
+      "Animals 100",
+      "100 Animals",
+      "Animals — 100",
+      "مئة حيوان"
+    ],
+    "accent": "#273f33",
+    "background": "coloring",
+    "size": 44,
+    "closing": ""
   }
 }
