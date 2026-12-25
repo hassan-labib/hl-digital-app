@@ -1,7 +1,7 @@
 {
   "issuer": "Hassan Labib Digital Services",
   "series": "حكايات توتا",
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "certificates": [
     {
       "id": "animals-100-en",
@@ -120,6 +120,20 @@
       "edition": "en",
       "drawings": 28,
       "pages": 31
+    },
+    {
+      "id": "nour-and-the-moon",
+      "title_ar": "نُورٌ وَالْقَمَر — قصة مصورة للأطفال عن الطمأنينة وحب المعرفة",
+      "title_en": "Nour and the Moon — A Picture Book for Kids About Wonder and Comfort",
+      "edition": "ar",
+      "pages": 65
+    },
+    {
+      "id": "nour-and-the-moon-en",
+      "title_ar": "نُورٌ وَالْقَمَر — قصة مصورة للأطفال عن الطمأنينة وحب المعرفة",
+      "title_en": "Nour and the Moon — A Picture Book for Kids About Wonder and Comfort",
+      "edition": "en",
+      "pages": 65
     }
   ]
 }
