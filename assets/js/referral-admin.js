@@ -68,6 +68,10 @@
   function load() {
     return rpc('admin_referral_overview').then(function (d) {
       data = d || {};
+      return rpc('admin_order_threads').then(function (t) {
+        data.threads = (t && t.orders) || [];
+      }).catch(function () { data.threads = []; });
+    }).then(function () {
       $('loginBox').hidden = true; $('app').hidden = false;
       draw();
     }).catch(function (x) {
@@ -150,6 +154,43 @@
       tdSave.appendChild(sv); tr.appendChild(tdSave);
       o.appendChild(tr);
     });
+
+    /* order threads */
+    var th = $('threadTable');
+    if (th) {
+      var STO = { received: 'جديد', progress: 'شغالين عليه', done: 'تم', cancelled: 'ملغي' };
+      th.innerHTML = '';
+      th.appendChild(row(['الطلب', 'العميل', 'الحالة', 'السعر', 'آخر رسالة', 'المحادثة', 'رد']));
+      var tls = data.threads || [];
+      if (!tls.length) { var trt = el('tr'); var tdt = el('td', 'ra-muted', 'مفيش طلبات.'); tdt.colSpan = 7; trt.appendChild(tdt); th.appendChild(trt); }
+      tls.forEach(function (o) {
+        var tr = el('tr');
+        tr.appendChild(el('td', null, o.code));
+        tr.appendChild(el('td', null, o.name || 'عميل'));
+        var stc = el('td'); stc.appendChild(pill(o.status === 'done' ? 'paid' : 'pending'));
+        stc.firstChild.textContent = STO[o.status] || o.status; tr.appendChild(stc);
+        tr.appendChild(el('td', null, o.price ? money(o.price) : '—'));
+        var th0 = o.thread || [];
+        var last = th0.length ? String(th0[th0.length - 1].body || '') : '';
+        var tdL = el('td', 'ra-muted', last.slice(0, 70)); tdL.style.maxWidth = '220px'; tr.appendChild(tdL);
+        var tdC = el('td'); var det = document.createElement('details');
+        var sum = document.createElement('summary'); sum.textContent = 'اعرض (' + th0.length + ')'; det.appendChild(sum);
+        th0.forEach(function (m) {
+          var dv = document.createElement('div');
+          dv.style.cssText = 'margin:6px 0;font-size:13px;white-space:pre-line';
+          dv.textContent = (m.sender === 'admin' ? 'الإدارة: ' : (m.sender === 'client' ? 'العميل: ' : 'المُحيل: ')) + (m.body || '');
+          det.appendChild(dv);
+        });
+        tdC.appendChild(det); tr.appendChild(tdC);
+        var tdR = el('td'); var inp3 = document.createElement('input');
+        inp3.type = 'text'; inp3.placeholder = 'اكتب رد';
+        inp3.style.cssText = 'width:170px;padding:7px 9px;border-radius:8px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);color:var(--ink);font:inherit';
+        var sb2 = el('button', 'btn btn--gold btn--sm', 'رد'); sb2.type = 'button'; sb2.style.marginInlineStart = '6px';
+        sb2.onclick = function () { sb2.disabled = true; rpc('admin_order_reply', { p_code: o.code, p_reply: inp3.value }).then(load).catch(function () { sb2.disabled = false; }); };
+        tdR.appendChild(inp3); tdR.appendChild(sb2); tr.appendChild(tdR);
+        th.appendChild(tr);
+      });
+    }
 
     /* tickets */
     var tk = $('ticketTable');
