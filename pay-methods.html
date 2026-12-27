@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طرق الدفع — Hassan Labib Digital Services</title>
+<style>
+:root{--bg:#0b0b0c;--card:#141416;--line:#26262a;--ink:#f4f4f5;--mut:#a1a1aa;--gold:#e3b341;--ok:#34d399}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,Segoe UI,Arial,sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:32px 18px 64px}
+.brand{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.brand b{font-size:15px;letter-spacing:.04em}
+.brand a{color:var(--mut);text-decoration:none;font-size:13px}
+h1{font-size:26px;margin:0 0 6px}
+p.lead{color:var(--mut);margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .val{direction:ltr;font-family:ui-monospace,monospace;color:var(--gold);font-size:15px;word-break:break-all}
+.card p{margin:6px 0 0;color:var(--mut);font-size:14px}
+.btn{display:inline-block;padding:12px 18px;border-radius:10px;background:var(--gold);color:#111;text-decoration:none;font-weight:700;margin-top:8px}
+.btn.wa{background:#25D366;color:#fff}
+.note{color:var(--mut);font-size:13px;margin-top:18px}
+.amt{color:var(--gold);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><b>HASSAN LABIB — DIGITAL SERVICES</b><a href="/">الموقع</a></div>
+  <h1>طرق الدفع</h1>
+  <p class="lead">تقدر تدفع المقدم بأي طريقة من دول. بعد التحويل، ابعتلنا صورة الإيصال من صفحة طلبك.</p>
+
+  <div class="card">
+    <h3>فودافون كاش</h3>
+    <div class="val" id="m-vod">—</div>
+    <p>حوّل على الرقم ده من محفظتك، واحتفظ برقم العملية.</p>
+  </div>
+
+  <div class="card">
+    <h3>إنستاباي</h3>
+    <div class="val" id="m-inst">—</div>
+    <p>تحويل فوري من أي بنك مصري.</p>
+  </div>
+
+  <div class="card">
+    <h3>تحويل بنكي</h3>
+    <div class="val" id="m-bank">—</div>
+    <p>حوّل من فرعك أو من تطبيق البنك.</p>
+  </div>
+
+  <div class="card">
+    <h3>PayPal</h3>
+    <div class="val" id="m-paypal">—</div>
+    <p>للدفع من خارج مصر.</p>
+  </div>
+
+  <div class="card">
+    <h3>Payoneer</h3>
+    <div class="val" id="m-payoneer">—</div>
+    <p>تحويل من حساب Payoneer.</p>
+  </div>
+
+  <div class="card">
+    <h3>Western Union</h3>
+    <div class="val" id="m-western">—</div>
+    <p>حوّل من أي فرع ويسترن يونيون باسم المستلم.</p>
+  </div>
+
+  <div class="card">
+    <h3>محتاج مساعدة؟</h3>
+    <p>لو محتاج تعرف المبلغ المطلوب أو طريقة تانية، كلّمنا على واتساب.</p>
+    <a class="btn wa" id="wa" href="https://wa.me/201222462332">كلّمنا على واتساب</a>
+    <a class="btn" id="paylink" href="/pay.html">ادفع وارفع الإيصال</a>
+  </div>
+
+  <p class="note">بعد التحويل، افتح صفحة الدفع واكتب رقم طلبك وارفع صورة التحويل — أو ابعت الصورة في محادثة الطلب.</p>
+</div>
+<script>
+(function(){
+  var SB='https://kvlrbnmquhufyeqswflz.supabase.co';
+  var KEY='sb_publishable_y7lwQT0dVgXr_h2LGcKhAQ_DuuJavvo';
+  fetch(SB+'/rest/v1/rpc/pay_methods',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},body:'{}'})
+    .then(function(r){return r.json()}).then(function(d){
+      if(!d||!d.ok) return;
+      var map={vodafone:'m-vod',instapay:'m-inst',bank:'m-bank',paypal:'m-paypal',payoneer:'m-payoneer',western:'m-western'};
+      Object.keys(map).forEach(function(k){
+        var e=document.getElementById(map[k]);
+        if(e) e.textContent=d[k]||'كلّمنا على واتساب';
+      });
+      try{
+        var q=new URLSearchParams(location.search).get('code');
+        if(q){ document.getElementById('paylink').href='/pay.html?code='+encodeURIComponent(q);
+               document.getElementById('wa').href='https://wa.me/201222462332?text='+encodeURIComponent('طلب رقم '+q+' — عايز أدفع المقدم'); }
+      }catch(e){}
+    }).catch(function(){});
+})();
+</script>
+</body>
+</html>
