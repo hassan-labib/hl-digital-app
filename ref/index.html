@@ -94,12 +94,45 @@
         <div class="field" id="l-passBox"><label for="l-pass">الباسورد</label><input id="l-pass" type="password" autocomplete="current-password" maxlength="60"></div>
         <div class="field" id="l-keyBox" hidden><label for="l-key">الكود القديم</label><input id="l-key" dir="ltr" maxlength="12" style="text-transform:uppercase"></div>
       </div>
-      <p class="note" style="margin:-4px 0 10px"><a href="#" id="l-toggle">معايا الكود القديم بدل الباسورد</a></p>
+      <p class="note" style="margin:-4px 0 10px"><a href="#" id="l-toggle">معايا الكود القديم بدل الباسورد</a> &middot; <a href="#" id="l-forgot">نسيت كلمة السر؟</a></p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn btn--gold" type="submit">دخول</button>
         <button class="btn btn--ghost" type="button" id="toReg">حساب جديد</button>
       </div>
       <p class="rf-msg" id="loginMsg"></p>
+    </form>
+  </div>
+
+  <div class="card" id="forgotCard" hidden>
+    <h2 style="font-size:22px;margin-bottom:8px">نسيت كلمة السر</h2>
+    <p class="muted" style="margin-bottom:16px">اكتب اسم اللينك والرقم اللي سجلت بيه، وهنبعتلك لينك على إيميلك تختار منه باسورد جديد. لو مفيش إيميل على حسابك، <a href="https://wa.me/201222462332?text=%D9%86%D8%B3%D9%8A%D8%AA%20%D8%A8%D8%A7%D8%B3%D9%88%D8%B1%D8%AF%20%D8%B5%D9%81%D8%AD%D8%A9%20%D8%A7%D9%84%D9%85%D8%AD%D9%8A%D9%84%D9%8A%D9%86" rel="noopener">كلّمنا على واتساب</a>.</p>
+    <form id="forgotForm" class="form" novalidate>
+      <div class="rf-row">
+        <div class="field"><label for="f-user">اسم اللينك</label><input id="f-user" dir="ltr" maxlength="20" required></div>
+        <div class="field"><label for="f-phone">رقم الموبايل</label><input id="f-phone" dir="ltr" inputmode="tel" maxlength="20" required></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn--gold" type="submit" id="f-btn">ابعتلي لينك</button>
+        <button class="btn btn--ghost" type="button" id="forgotBack">رجوع</button>
+      </div>
+      <p class="rf-msg" id="forgotMsg"></p>
+    </form>
+  </div>
+
+  <div class="card" id="resetCard" hidden>
+    <h2 style="font-size:22px;margin-bottom:8px">اختار كلمة سر جديدة</h2>
+    <p class="muted" style="margin-bottom:16px">اكتب الباسورد الجديد مرتين. بعد الحفظ هنبعتلك إيميل تأكيد.</p>
+    <form id="resetForm" class="form" novalidate>
+      <input type="hidden" id="resetToken">
+      <div class="rf-row">
+        <div class="field"><label for="r-new">الباسورد الجديد</label><input id="r-new" type="password" autocomplete="new-password" maxlength="60"></div>
+        <div class="field"><label for="r-new2">الجديد تاني</label><input id="r-new2" type="password" autocomplete="new-password" maxlength="60"></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn--gold" type="submit" id="r-btn">حفظ الباسورد</button>
+        <button class="btn btn--ghost" type="button" id="resetBack">رجوع للدخول</button>
+      </div>
+      <p class="rf-msg" id="resetMsg"></p>
     </form>
   </div>
 
@@ -170,6 +203,20 @@
     </div>
 
     <div class="card" style="margin-bottom:16px">
+      <h3 style="font-size:19px;margin-bottom:10px">كلمة السر</h3>
+      <p class="note" id="pwNoEmail" hidden style="margin-bottom:10px;color:#b00020"><b>احفظ باسوردك كويس:</b> مفيش استرجاع أوتوماتيك لحسابك (مفيش إيميل مسجل) — لو ضاع، <a href="https://wa.me/201222462332?text=%D9%86%D8%B3%D9%8A%D8%AA%20%D8%A8%D8%A7%D8%B3%D9%88%D8%B1%D8%AF%20%D8%B5%D9%81%D8%AD%D8%A9%20%D8%A7%D9%84%D9%85%D8%AD%D9%8A%D9%84%D9%8A%D9%86" rel="noopener">كلّمنا على واتساب</a>.</p>
+      <form id="pwForm" class="form" novalidate>
+        <div class="rf-row">
+          <div class="field"><label for="pw-old">الباسورد الحالي</label><input id="pw-old" type="password" autocomplete="current-password" maxlength="60"></div>
+          <div class="field"><label for="pw-new">الباسورد الجديد</label><input id="pw-new" type="password" autocomplete="new-password" maxlength="60"></div>
+          <div class="field"><label for="pw-new2">الجديد تاني</label><input id="pw-new2" type="password" autocomplete="new-password" maxlength="60"></div>
+        </div>
+        <button class="btn btn--ghost btn--sm" type="submit" id="pw-btn">غيّر الباسورد</button>
+        <p class="rf-msg" id="pw-msg"></p>
+      </form>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
       <h3 style="font-size:19px;margin-bottom:6px">عملاء جايين من لينكك</h3>
       <p class="muted" style="font-size:14px;margin-bottom:8px">كل طلب جاي من لينكك وحالته دلوقتي، من أول ما دخل لحد ما خلّص.</p>
       <ul class="rf-list" id="d-clients"><li><span class="muted">لسه مفيش حد دخل من لينكك.</span></li></ul>
@@ -235,7 +282,7 @@
   function linkFor(u) { return R.root.replace(/\/$/, '') + '/r/' + u; }
 
   function show(which) {
-    ['regCard', 'loginCard', 'dashCard'].forEach(function (id) { $(id).hidden = (id !== which); });
+    ['regCard', 'loginCard', 'dashCard', 'forgotCard', 'resetCard'].forEach(function (id) { $(id).hidden = (id !== which); });
     $('loading').hidden = true;
   }
 
@@ -354,11 +401,68 @@
     user = u; key = k;
     R.store('hl-ref-user', u);
     if (k) R.store('hl-ref-key', k); else R.store('hl-ref-key', '');
-    loadStats().then(loadPayout).then(loadTickets).then(loadClients).catch(function () { show('regCard'); });
+    loadStats().then(loadPayout).then(loadTickets).then(loadClients).then(loadEmailState).catch(function () { show('regCard'); });
   }
 
   /* ---- register ---- */
   $('toLogin').onclick = function () { show('loginCard'); };
+
+  function loadEmailState() {
+    if (!user) return;
+    api('referral_email_state', { p_username: user }).then(function (d) {
+      var el = $('pwNoEmail');
+      if (el) el.hidden = !(d && d.ok && !d.has_email);
+    }).catch(function () {});
+  }
+
+  $('l-forgot').onclick = function (e) { e.preventDefault(); show('forgotCard'); };
+  $('forgotBack').onclick = function (e) { e.preventDefault(); show('loginCard'); };
+  $('resetBack').onclick = function (e) { e.preventDefault(); location.href = 'index.html'; };
+
+  $('forgotForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var u = ($('f-user').value || '').trim().toLowerCase(), ph = ($('f-phone').value || '').trim();
+    if (!u || !ph) { msg($('forgotMsg'), 'اكتب اسم اللينك ورقم الموبايل.'); return; }
+    $('f-btn').disabled = true;
+    api('referral_reset_request', { p_username: u, p_phone: ph }).then(function (d) {
+      $('f-btn').disabled = false;
+      if (d && d.ok) msg($('forgotMsg'), 'بعتنالك لينك على إيميلك. افتحه واختار باسورد جديد (صالح ساعتين).', true);
+      else if (d && d.error === 'noemail') msg($('forgotMsg'), 'مفيش إيميل مسجل على الحساب ده — كلمنا على واتساب ونظبطها معاك.', true);
+      else if (d && d.error === 'phone') msg($('forgotMsg'), 'الرقم مش مطابق للرقم اللي اتسجل بيه.');
+      else msg($('forgotMsg'), 'مفيش حساب بالاسم ده.');
+    }).catch(function () { $('f-btn').disabled = false; msg($('forgotMsg'), 'مشكلة في الاتصال، جرّب تاني.'); });
+  });
+
+  $('resetForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var t = ($('resetToken').value || '').trim(), n = $('r-new').value, n2 = $('r-new2').value;
+    if (n.length < 6) { msg($('resetMsg'), 'الباسورد لازم ٦ حروف على الأقل.'); return; }
+    if (n !== n2) { msg($('resetMsg'), 'الباسوردين مش زي بعض.'); return; }
+    $('r-btn').disabled = true;
+    api('referral_reset_confirm', { p_token: t, p_password: n }).then(function (d) {
+      $('r-btn').disabled = false;
+      if (d && d.ok) { msg($('resetMsg'), 'تم. تقدر تدخل بالباسورد الجديد دلوقتي.', true); setTimeout(function () { location.href = 'index.html'; }, 1600); }
+      else if (d && d.error === 'token') msg($('resetMsg'), 'الرابط انتهت صلاحيته أو اتستخدم قبل كده. اطلب لينك جديد.');
+      else msg($('resetMsg'), 'مش عارف أغيّر، جرّب تاني.');
+    }).catch(function () { $('r-btn').disabled = false; msg($('resetMsg'), 'مشكلة في الاتصال.'); });
+  });
+
+  $('pwForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var o = $('pw-old').value, n = $('pw-new').value, n2 = $('pw-new2').value;
+    if (n.length < 6) { msg($('pw-msg'), 'الباسورد لازم ٦ حروف على الأقل.'); return; }
+    if (n !== n2) { msg($('pw-msg'), 'الباسوردين مش زي بعض.'); return; }
+    $('pw-btn').disabled = true;
+    api('referral_change_password', { p_username: user, p_old: o, p_new: n }).then(function (d) {
+      $('pw-btn').disabled = false;
+      if (d && d.ok) {
+        msg($('pw-msg'), d.mailed ? 'تم التغيير، وبعتنا تأكيد على إيميلك.' : 'تم التغيير. احفظ الباسورد الجديد — مفيش استرجاع أوتوماتيك.', true);
+        $('pw-old').value = ''; $('pw-new').value = ''; $('pw-new2').value = '';
+        loadEmailState();
+      } else if (d && d.error === 'old') msg($('pw-msg'), 'الباسورد الحالي غلط.');
+      else msg($('pw-msg'), 'مش عارف أغيّر، جرّب تاني.');
+    }).catch(function () { $('pw-btn').disabled = false; msg($('pw-msg'), 'مشكلة في الاتصال.'); });
+  });
   $('toReg').onclick = function () { show('regCard'); };
 
   $('regForm').addEventListener('submit', function (e) {
@@ -508,9 +612,20 @@
 
   /* ---- boot ---- */
   try {
+  var _mode = '';
+  try { var _q = new URLSearchParams(location.search); _mode = _q.get('reset') ? 'reset' : (_q.get('forgot') ? 'forgot' : ''); } catch (e) {}
+  if (_mode === 'reset') {
+    $('loading').hidden = true;
+    var _t = ''; try { _t = new URLSearchParams(location.search).get('reset') || ''; } catch (e) {}
+    $('resetToken').value = _t;
+    show('resetCard');
+  } else if (_mode === 'forgot') {
+    $('loading').hidden = true;
+    show('forgotCard');
+  }
   var jn = '';
   try { jn = (new URLSearchParams(location.search).get('join') || '').toLowerCase(); } catch (e) {}
-  if (/^[a-z0-9][a-z0-9_-]{2,19}$/.test(jn)) {
+  if (_mode) { /* reset / forgot screen already shown */ } else if (/^[a-z0-9][a-z0-9_-]{2,19}$/.test(jn)) {
     joinUser = jn;
     api('referral_stats', { p_username: jn }).then(function (d) {
       if (d && d.ok) {
@@ -537,7 +652,7 @@
   } catch (e) { show('regCard'); }
   /* Safety net: whatever happens above, a visitor never sees an empty page. */
   setTimeout(function () {
-    var any = ['regCard', 'loginCard', 'dashCard'].some(function (id) { var el = $(id); return el && !el.hidden; });
+    var any = ['regCard', 'loginCard', 'dashCard', 'forgotCard', 'resetCard'].some(function (id) { var el = $(id); return el && !el.hidden; });
     if (!any) show('regCard');
   }, 5000);
 })();
