@@ -74,12 +74,44 @@
     cookie('hl_ref', u, 60);
   }
 
+  /* Count the click without losing it to the redirect that follows. */
+  function click(u) {
+    try {
+      fetch(SB + '/rest/v1/rpc/referral_click', {
+        method: 'POST', keepalive: true,
+        headers: { apikey: KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_username: u, p_device: device() })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  /* A quote request sent from a browser that came through a referral link is
+     recorded silently, so the studio can match the order to the referrer.
+     Nothing about the referral is shown to the client. */
+  function captureLead() {
+    var ref = getRef();
+    if (!ref) return;
+    var f = document.getElementById('quoteForm');
+    if (!f) return;
+    f.addEventListener('submit', function () {
+      var g = function (id) { var el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
+      try {
+        fetch(SB + '/rest/v1/rpc/referral_lead', {
+          method: 'POST', keepalive: true,
+          headers: { apikey: KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_ref: ref, p_name: g('q-name'), p_phone: g('q-phone'), p_email: g('q-email') })
+        }).catch(function () {});
+      } catch (e) {}
+    }, true);
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', captureLead); } else { captureLead(); }
+
   function waLink(text) {
     return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text || '');
   }
 
   window.HLRef = {
-    api: api, device: device, root: ROOT, getRef: getRef, setRef: setRef,
+    api: api, device: device, root: ROOT, getRef: getRef, setRef: setRef, click: click,
     wa: waLink, store: ls, read: lr
   };
 })();
