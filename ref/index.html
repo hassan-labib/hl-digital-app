@@ -170,6 +170,12 @@
     </div>
 
     <div class="card" style="margin-bottom:16px">
+      <h3 style="font-size:19px;margin-bottom:6px">عملاء جايين من لينكك</h3>
+      <p class="muted" style="font-size:14px;margin-bottom:8px">كل طلب جاي من لينكك وحالته دلوقتي، من أول ما دخل لحد ما خلّص.</p>
+      <ul class="rf-list" id="d-clients"><li><span class="muted">لسه مفيش حد دخل من لينكك.</span></li></ul>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
       <h3 style="font-size:19px;margin-bottom:6px">فريقك</h3>
       <p class="muted" style="font-size:14px;margin-bottom:6px">اللي جبتهم بنفسك: <b>٢٪</b> من شغلهم. اللي جابهم غيرك: <b>١٪</b>. واللي بعدهم: <b>٠.٥٪</b>.</p>
       <ul class="rf-list" id="d-team"><li><span class="muted">لسه مفيش حد في فريقك.</span></li></ul>
@@ -315,11 +321,40 @@
     }).catch(function () { $('payoutBox').hidden = true; });
   }
 
+  var CLIENT_STATE = {
+    received: 'طلب عرض سعر', progress: 'شغالين عليه', done: 'خلّص', cancelled: 'ملغي',
+    lead: 'دخل من لينكك', paid: 'خلّص ودفع'
+  };
+  function loadClients() {
+    if (!user || !key) return Promise.resolve();
+    return api('referral_order_timeline', { p_username: user, p_key: key }).then(function (d) {
+      var box = $('d-clients');
+      if (!box) return;
+      box.innerHTML = '';
+      var rows = (d && d.ok && d.orders) || [];
+      if (!rows.length) {
+        box.innerHTML = '<li><span class="muted">لسه مفيش حد دخل من لينكك.</span></li>';
+        return;
+      }
+      rows.forEach(function (x) {
+        var li = document.createElement('li');
+        var when = '';
+        try { when = new Date(x.at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }); } catch (e) {}
+        var st = CLIENT_STATE[x.status] || x.status;
+        var amt = (x.price !== null && x.price !== undefined && Number(x.price) > 0)
+          ? ' · ' + Number(x.price).toLocaleString('ar-EG') + ' جنيه' : '';
+        li.innerHTML = '<span>' + (x.name || 'عميل') + ' <span class="rf-badge" dir="ltr">' + x.code + '</span></span>' +
+          '<span>' + st + amt + ' · ' + when + '</span>';
+        box.appendChild(li);
+      });
+    }).catch(function () {});
+  }
+
   function enter(u, k) {
     user = u; key = k;
     R.store('hl-ref-user', u);
     if (k) R.store('hl-ref-key', k); else R.store('hl-ref-key', '');
-    loadStats().then(loadPayout).then(loadTickets).catch(function () { show('regCard'); });
+    loadStats().then(loadPayout).then(loadTickets).then(loadClients).catch(function () { show('regCard'); });
   }
 
   /* ---- register ---- */
@@ -486,7 +521,7 @@
     $('loading').hidden = true;
     show('regCard');
   } else if (user) {
-    loadStats().then(loadPayout).then(loadTickets).catch(function () {
+    loadStats().then(loadPayout).then(loadTickets).then(loadClients).catch(function () {
       R.store('hl-ref-user', null); R.store('hl-ref-key', null); user = ''; key = '';
       show('regCard');
     });
