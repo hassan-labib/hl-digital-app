@@ -388,8 +388,8 @@
         var when = '';
         try { when = new Date(x.at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }); } catch (e) {}
         var st = CLIENT_STATE[x.status] || x.status;
-        var amt = (x.price !== null && x.price !== undefined && Number(x.price) > 0)
-          ? ' · ' + Number(x.price).toLocaleString('ar-EG') + ' جنيه' : '';
+        var amt = (x.amount !== null && x.amount !== undefined && Number(x.amount) > 0)
+          ? ' · عمولة ' + Number(x.amount).toLocaleString('ar-EG') + ' جنيه' : '';
         li.innerHTML = '<span>' + (x.name || 'عميل') + ' <span class="rf-badge" dir="ltr">' + x.code + '</span></span>' +
           '<span>' + st + amt + ' · ' + when + '</span>';
         box.appendChild(li);
