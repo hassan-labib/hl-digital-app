@@ -53,6 +53,12 @@ mkdir -p _site/admin _site/ar/admin
 cp admin/index.html _site/admin/index.html
 cp ar/admin/index.html _site/ar/admin/index.html
 
+mkdir -p _site/r _site/ref _site/ref/terms _site/admin/referrals
+cp r/index.html _site/r/index.html
+cp ref/index.html _site/ref/index.html
+cp ref/terms/index.html _site/ref/terms/index.html
+cp admin/referrals/index.html _site/admin/referrals/index.html
+
 mkdir -p _site/data
 cp data/*.json _site/data/ 2>/dev/null || true
 
