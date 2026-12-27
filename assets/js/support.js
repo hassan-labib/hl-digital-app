@@ -143,13 +143,41 @@
   var root = document.getElementById('hl-support');
   var curCode = '', curName = '', poll = null;
 
+  function uploadReceipt(file, code) {
+    var ext = ((file.name || 'jpg').split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    var path = (code || 'chat') + '-' + Date.now() + '.' + ext;
+    return fetch(SB + '/storage/v1/object/receipts/' + encodeURIComponent(path), {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': file.type || 'image/jpeg', 'x-upsert': 'true' },
+      body: file
+    }).then(function (r) { if (!r.ok) throw new Error('upload'); return path; });
+  }
+
+  function showImg(box, path) {
+    var img = document.createElement('img');
+    img.style.cssText = 'max-width:240px;border-radius:10px;margin-top:6px;display:block;cursor:pointer';
+    img.alt = 'صورة';
+    fetch(SB + '/storage/v1/object/receipts/' + encodeURIComponent(path), {
+      headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY }
+    }).then(function (r) { return r.ok ? r.blob() : null; })
+      .then(function (b) { if (b) img.src = URL.createObjectURL(b); })
+      .catch(function () {});
+    img.onclick = function () { if (img.src) window.open(img.src, '_blank'); };
+    box.appendChild(img);
+  }
+
   function bubbles(box, msgs, name) {
     box.innerHTML = '';
     if (!msgs || !msgs.length) { box.appendChild(el('p', 'hl-empty', T.thread + ' —')); return; }
     msgs.forEach(function (m) {
       var d = el('div', 'hl-b ' + (m.sender === 'admin' ? 'hl-b--admin' : 'hl-b--client'));
       d.appendChild(el('span', 'hl-who', m.sender === 'admin' ? 'Hassan Labib Digital' : (name || '')));
-      d.appendChild(el('span', 'hl-body', m.body));
+      var bodyTxt = String(m.body || '');
+      var imgRe = /\[\[img:([^\]]+)\]\]/g, mm, cleaned = bodyTxt, found = [];
+      while ((mm = imgRe.exec(bodyTxt)) !== null) { found.push(mm[1]); }
+      cleaned = bodyTxt.replace(imgRe, '').trim();
+      if (cleaned) d.appendChild(el('span', 'hl-body', cleaned));
+      found.forEach(function (pp) { showImg(d, pp); });
       if (m.at) {
         var t = new Date(m.at);
         if (!isNaN(t.getTime())) {
@@ -306,6 +334,12 @@
     msg.maxLength = 1000;
     msg.placeholder = T.yourMsg;
     sw.appendChild(msg);
+    var fileIn = document.createElement('input');
+    fileIn.type = 'file';
+    fileIn.accept = 'image/*';
+    fileIn.id = 'hl-file';
+    fileIn.style.cssText = 'margin:8px 0;font-size:13px;color:var(--ink)';
+    sw.appendChild(fileIn);
     var snd = el('button', 'btn btn--gold hl-btn', T.send);
     snd.type = 'submit';
     sw.appendChild(snd);
@@ -360,17 +394,28 @@
     sw.addEventListener('submit', function (e) {
       e.preventDefault();
       var body = msg.value.trim();
-      if (!body || !curCode) return;
+      var fsel = fileIn.files && fileIn.files[0];
+      if ((!body && !fsel) || !curCode) return;
       var nm = curName || nameIn.value.trim();
       if (!nm) { ok.textContent = T.needName; nameIn.focus(); return; }
-      var first = curName ? Promise.resolve(true)
-        : api('/rest/v1/rpc/set_client_name', { method: 'POST', body: { p_code: curCode, p_name: nm } })
-            .then(function () { store('hl-name', nm); return true; });
-      first.then(function () {
-        return api('/rest/v1/rpc/send_client_message', { method: 'POST', body: { p_code: curCode, p_body: body } });
-      }).then(function (good) {
-        if (good) { msg.value = ''; ok.textContent = T.sent; load(); }
-        else ok.textContent = T.netErr;
+      var prep = Promise.resolve(body);
+      if (fsel) {
+        ok.textContent = '...';
+        prep = uploadReceipt(fsel, curCode).then(function (path) {
+          return (body ? body + '\n' : '') + '[[img:' + path + ']]';
+        }).catch(function () { ok.textContent = T.netErr; return null; });
+      }
+      prep.then(function (finalBody) {
+        if (!finalBody) return;
+        var first = curName ? Promise.resolve(true)
+          : api('/rest/v1/rpc/set_client_name', { method: 'POST', body: { p_code: curCode, p_name: nm } })
+              .then(function () { store('hl-name', nm); return true; });
+        return first.then(function () {
+          return api('/rest/v1/rpc/send_client_message', { method: 'POST', body: { p_code: curCode, p_body: finalBody } });
+        }).then(function (good) {
+          if (good) { msg.value = ''; try { fileIn.value = ''; } catch (e) {} ok.textContent = T.sent; load(); }
+          else ok.textContent = T.netErr;
+        });
       }).catch(function () { ok.textContent = T.netErr; });
     });
 
