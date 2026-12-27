@@ -12,6 +12,14 @@
   var KEY = 'sb_publishable_y7lwQT0dVgXr_h2LGcKhAQ_DuuJavvo';
   var ADMIN_EMAIL = 'hassanahmedh45321@gmail.com';
   var isAr = (document.documentElement.lang || 'en').toLowerCase().indexOf('ar') === 0;
+  /* The studio's admin screen is Arabic: force the Arabic labels and RTL there. */
+  try {
+    if (document.body && document.body.getAttribute('data-admin') === '1') {
+      isAr = true;
+      document.documentElement.lang = 'ar';
+      document.documentElement.dir = 'rtl';
+    }
+  } catch (e) {}
   var SELF = (document.currentScript && document.currentScript.src) || '';
   var ROOT = SELF.replace(/assets\/js\/support\.js.*$/, '');
   function lsRead(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
