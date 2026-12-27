@@ -3,6 +3,12 @@
    Loaded on /support/ and /ar/support/ only. */
 (function () {
   'use strict';
+  /* Order notes and chat messages can be multi-line: keep their line breaks. */
+  try {
+    var st = document.createElement('style');
+    st.textContent = '.hl-body,.hl-adm-item small{white-space:pre-line}';
+    document.head.appendChild(st);
+  } catch (e) {}
   var SB = 'https://kvlrbnmquhufyeqswflz.supabase.co';
   var KEY = 'sb_publishable_y7lwQT0dVgXr_h2LGcKhAQ_DuuJavvo';
   var ADMIN_EMAIL = 'hassanahmedh45321@gmail.com';
