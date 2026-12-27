@@ -165,8 +165,6 @@
   function msgText(o){
     var L = ['طلب عرض سعر من الموقع','','الاسم: '+o.name,'الإيميل: '+o.email,'تليفون/واتساب: '+o.phone,'الخدمة: '+o.service,'الميزانية: '+o.budget];
     if(o.when){ L.push('محتاجه امتى: '+o.when); }
-    var rf = (window.HLRef && HLRef.getRef()) || '';
-    if(rf){ L.push('كود الإحالة: '+rf); }
     L.push('','التفاصيل: '+o.details);
     return L.join(String.fromCharCode(10));
   }
