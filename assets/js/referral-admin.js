@@ -70,7 +70,12 @@
       data = d || {};
       return rpc('admin_order_threads').then(function (t) {
         data.threads = (t && t.orders) || [];
-      }).catch(function () { data.threads = []; });
+        return rpc('admin_referrer_emails').then(function (e) {
+          var m = {};
+          ((e && e.emails) || []).forEach(function (x) { m[x.username] = x.email; });
+          data.refEmails = m;
+        }).catch(function () { data.refEmails = {}; });
+      }).catch(function () { data.threads = []; data.refEmails = {}; });
     }).then(function () {
       $('loginBox').hidden = true; $('app').hidden = false;
       draw();
@@ -182,7 +187,15 @@
           det.appendChild(dv);
         });
         tdC.appendChild(det); tr.appendChild(tdC);
-        var tdR = el('td'); var inp3 = document.createElement('input');
+        var tdR = el('td');
+        var noEm = !(o.email && o.email !== '-' && o.email !== '');
+        if (noEm) {
+          var warn = document.createElement('div');
+          warn.style.cssText = 'font-size:11px;color:#e0a800;margin-bottom:4px';
+          warn.textContent = 'مفيش إيميل — الرد مش هيوصله';
+          tdR.appendChild(warn);
+        }
+        var inp3 = document.createElement('input');
         inp3.type = 'text'; inp3.placeholder = 'اكتب رد';
         inp3.style.cssText = 'width:170px;padding:7px 9px;border-radius:8px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);color:var(--ink);font:inherit';
         var sb2 = el('button', 'btn btn--gold btn--sm', 'رد'); sb2.type = 'button'; sb2.style.marginInlineStart = '6px';
@@ -209,7 +222,15 @@
         var st = el('td'); st.appendChild(pill(k.status === 'answered' ? 'paid' : 'pending')); 
         st.firstChild.textContent = k.status === 'answered' ? 'اترد عليها' : 'مفتوحة';
         tr.appendChild(st);
-        var rp = el('td'); var inp2 = document.createElement('input');
+        var rp = el('td');
+        var em2 = (data.refEmails || {})[k.username] || '';
+        if (!em2) {
+          var w2 = document.createElement('div');
+          w2.style.cssText = 'font-size:11px;color:#e0a800;margin-bottom:4px';
+          w2.textContent = 'مفيش إيميل — الرد مش هيوصله';
+          rp.appendChild(w2);
+        }
+        var inp2 = document.createElement('input');
         inp2.type = 'text'; inp2.value = k.reply || ''; inp2.placeholder = 'اكتب الرد';
         inp2.style.width = '220px'; inp2.style.padding = '7px 9px'; inp2.style.borderRadius = '8px';
         inp2.style.border = '1px solid var(--line-2)'; inp2.style.background = 'rgba(255,255,255,.03)';
