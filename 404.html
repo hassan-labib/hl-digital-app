@@ -14,6 +14,20 @@
 <meta name="google-site-verification" content="RZB0WWCZCblM7_p87HAwWiHXmnd0pJQuVet0aZgTwh4">
 </head>
 <body>
+<script>
+(function(){
+  var p = location.pathname.replace(/\/+$/, '');
+  var m = p.match(/\/r\/([A-Za-z0-9_-]{3,20})$/);
+  if (m) {
+    location.replace(p.replace(/\/r\/[A-Za-z0-9_-]{3,20}$/, '') + '/r/?u=' + m[1].toLowerCase());
+    return;
+  }
+  var j = p.match(/\/j\/([A-Za-z0-9_-]{3,20})$/);
+  if (j) {
+    location.replace(p.replace(/\/j\/[A-Za-z0-9_-]{3,20}$/, '') + '/ref/?join=' + j[1].toLowerCase());
+  }
+})();
+</script>
 <header class="site-header">
   <div class="wrap site-header__in">
     <a class="brand" href="/index.html">
