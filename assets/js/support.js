@@ -3,6 +3,11 @@
    Loaded on /support/ and /ar/support/ only. */
 (function () {
   'use strict';
+  try {
+    var stl = document.createElement('style');
+    stl.textContent = '.hl-body,.hl-adm-item small{white-space:pre-line}';
+    document.head.appendChild(stl);
+  } catch (e) {}
   var SB = 'https://kvlrbnmquhufyeqswflz.supabase.co';
   var KEY = 'sb_publishable_y7lwQT0dVgXr_h2LGcKhAQ_DuuJavvo';
   var ADMIN_EMAIL = 'hassanahmedh45321@gmail.com';
@@ -536,7 +541,7 @@
         list.appendChild(it);
       });
     }).catch(function (x) {
-      if (x.status === 401) { ses = null; loginView(); } else list.appendChild(el('p', 'hl-err', T.netErr));
+      if (!x.status || x.status === 400 || x.status === 401 || x.status === 403) { ses = null; try { localStorage.removeItem('hl-adm'); } catch (e) {} loginView(); } else list.appendChild(el('p', 'hl-err', T.netErr));
     });
   }
   function orderView() {
@@ -650,7 +655,7 @@
         method: 'PATCH', body: { seen: true }, prefer: 'return=minimal'
       }).catch(function () {});
     }).catch(function (x) {
-      if (x.status === 401) { ses = null; loginView(); } else body.appendChild(el('p', 'hl-err', T.netErr));
+      if (!x.status || x.status === 400 || x.status === 401 || x.status === 403) { ses = null; try { localStorage.removeItem('hl-adm'); } catch (e) {} loginView(); } else body.appendChild(el('p', 'hl-err', T.netErr));
     });
   }
 
