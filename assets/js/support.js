@@ -7,6 +7,29 @@
   var KEY = 'sb_publishable_y7lwQT0dVgXr_h2LGcKhAQ_DuuJavvo';
   var ADMIN_EMAIL = 'hassanahmedh45321@gmail.com';
   var isAr = (document.documentElement.lang || 'en').toLowerCase().indexOf('ar') === 0;
+  var SELF = (document.currentScript && document.currentScript.src) || '';
+  var ROOT = SELF.replace(/assets\/js\/support\.js.*$/, '');
+  function lsRead(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function devId() {
+    var salt = lsRead('hl-dev');
+    if (!salt) {
+      var u = new Uint8Array(8);
+      if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(u);
+      salt = Array.prototype.map.call(u, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      try { localStorage.setItem('hl-dev', salt); } catch (e) {}
+    }
+    var s2 = [salt, navigator.userAgent, navigator.language, screen.width + 'x' + screen.height,
+              screen.colorDepth, new Date().getTimezoneOffset(), navigator.hardwareConcurrency || 0].join('|');
+    var h = 5381;
+    for (var i = 0; i < s2.length; i++) { h = ((h << 5) + h + s2.charCodeAt(i)) | 0; }
+    return 'd' + (h >>> 0).toString(36);
+  }
+  function refCode() {
+    var q = '';
+    try { q = (new URLSearchParams(location.search).get('ref') || '').toLowerCase(); } catch (e) {}
+    var v = q || lsRead('hl-ref');
+    return /^[a-z0-9][a-z0-9_-]{2,19}$/.test(v) ? v : '';
+  }
   var L = isAr ? 'ar' : 'en';
 
   var T = {
@@ -31,7 +54,7 @@
       start: 'Start the chat',
       started: 'Chat started. Your code: ',
       keepCode: 'Keep this code to come back and see the reply.',
-      admin: 'Admin',
+      admin: 'Admin', refs: 'Referrals', refFrom: 'Came from', refNone: 'No referrer on this order', refPaid: 'credited',
       email: 'Email', pw: 'Password', signIn: 'Sign in', signOut: 'Sign out',
       newOrder: 'New order', refresh: 'Refresh', back: 'Back', close: 'Close',
       status: 'Status', adminNote: 'Note shown to the client',
@@ -63,7 +86,7 @@
       start: 'ابدأ المحادثة',
       started: 'بدأت المحادثة. كودك: ',
       keepCode: 'احتفظ بالكود ده عشان ترجع تشوف الرد.',
-      admin: 'الإدارة',
+      admin: 'الإدارة', refs: 'الإحالات', refFrom: 'جاي من', refNone: 'مفيش مُحيل على الطلب ده', refPaid: 'محسوب',
       email: 'الإيميل', pw: 'كلمة السر', signIn: 'دخول', signOut: 'خروج',
       newOrder: 'طلب جديد', refresh: 'تحديث', back: 'رجوع', close: 'إغلاق',
       status: 'الحالة', adminNote: 'ملاحظة بتظهر للعميل',
@@ -343,7 +366,8 @@
       var nm = ni.value.trim(), body = mi.value.trim();
       if (!nm) { nh.textContent = T.needName; ni.focus(); return; }
       if (!body) { mi.focus(); return; }
-      api('/rest/v1/rpc/start_chat', { method: 'POST', body: { p_name: nm, p_body: body } })
+      api('/rest/v1/rpc/start_chat_ref', { method: 'POST', body: { p_name: nm, p_body: body, p_ref: refCode(), p_device: devId() } })
+        .catch(function () { return api('/rest/v1/rpc/start_chat', { method: 'POST', body: { p_name: nm, p_body: body } }); })
         .then(function (code) {
           if (!code) { nh.textContent = T.netErr; return; }
           store('hl-name', nm);
@@ -471,6 +495,9 @@
     var lo = el('button', 'btn btn--sm hl-ghost', T.signOut);
     nb.type = rb.type = lo.type = 'button';
     [nb, rb, lo].forEach(function (n) { bar.appendChild(n); });
+    var rfl = el('a', 'btn btn--sm hl-ghost', T.refs);
+    rfl.href = ROOT + 'admin/referrals/';
+    bar.appendChild(rfl);
     box.appendChild(bar);
     var list = el('div', 'hl-adm-list');
     box.appendChild(list);
@@ -530,6 +557,19 @@
       cp.type = 'button';
       cp.onclick = function () { try { navigator.clipboard.writeText(openCode); cp.textContent = T.copied; } catch (e) {} };
       body.appendChild(cp);
+
+      var refLine = el('p', 'hl-hint');
+      body.appendChild(refLine);
+      authed('/rest/v1/referral_deals?select=username,value,paid,reward,flag&code=eq.' + encodeURIComponent(openCode))
+        .then(function (rr) {
+          var d = rr && rr[0];
+          if (!d) { refLine.textContent = T.refNone; return; }
+          var s2 = T.refFrom + ': ' + d.username;
+          if (Number(d.value)) s2 += ' — ' + Number(d.value) + ' EGP';
+          if (d.paid) s2 += ' — ' + T.refPaid + ' ' + Number(d.reward) + ' EGP';
+          if (d.flag === 'self') s2 += ' ⚠ same device';
+          refLine.textContent = s2;
+        }).catch(function () { refLine.textContent = T.refNone; });
 
       var nl = el('label', 'hl-lab', T.name);
       var ni = el('input', 'hl-input');
