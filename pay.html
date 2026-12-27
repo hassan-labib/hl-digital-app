@@ -124,7 +124,7 @@ input[type=file]{padding:10px}
     b.disabled=true; m.className='msg'; m.textContent='بنرفع الصورة...';
     var ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
     var path=code+'-'+Date.now()+'.'+ext;
-    fetch(SB+'/storage/v1/object/receipts/'+encodeURIComponent(path),{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':f.type||'image/jpeg','x-upsert':'true'},body:f})
+    fetch(SB+'/storage/v1/object/receipts/'+encodeURIComponent(path),{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':f.type||'image/jpeg'},body:f})
       .then(function(r){ if(!r.ok) throw new Error('upload'); return rpc('pay_submit',{p_code:code,p_sender:sender,p_receipt:path}); })
       .then(function(d){
         b.disabled=false;
