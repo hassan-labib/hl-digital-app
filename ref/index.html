@@ -54,7 +54,7 @@
   <p id="loading" class="muted">جاري التحميل…</p>
 
   <!-- ---------- register ---------- -->
-  <div class="card" id="regCard" hidden>
+  <div class="card" id="regCard">
     <div id="joinNote" class="alert" hidden style="margin-bottom:14px">هتسجل تحت <b id="joinName">—</b>. لما تجيب عملاء، هو بياخد ٢٪ من شغلهم، وأنت بتاخد ١٠٪ من شغلك.</div>
     <h2 style="font-size:22px;margin-bottom:8px">سجّل كمُحيل</h2>
     <p class="muted" style="margin-bottom:16px">دقيقة واحدة. بعدها بتاخد لينك العميل ولينك الفريق على طول، وتقدر تعدّل بيانات الاستلام في أي وقت.</p>
@@ -67,6 +67,7 @@
         <div class="field"><label for="f-phone">رقم الموبايل (نفس رقم المحفظة/الإنستاباي)</label><input id="f-phone" type="tel" dir="ltr" inputmode="numeric" placeholder="01xxxxxxxxx" maxlength="11" required><span class="note" style="margin-top:4px">بنستخدمه للاستلام افتراضيًا، وتقدر تغيّره بعدين من صفحتك.</span></div>
         <div class="field"><label for="f-email">الإيميل (اختياري — للتواصل)</label><input id="f-email" type="email" dir="ltr" maxlength="80" autocomplete="email"></div>
       </div>
+      <div class="field"><label for="f-pass">باسورد للحساب (٦ حروف أو أرقام على الأقل)</label><input id="f-pass" type="password" autocomplete="new-password" minlength="6" maxlength="60" required><span class="note" style="margin-top:4px">بيه تدخل صفحتك وتطلب تحويل فلوسك. محدش يقدر يشوفه — بنحفظ نسخة مشفّرة بس.</span></div>
       <div class="field"><label for="f-method">طريقة الاستلام</label><select id="f-method"><option value="vodafone">فودافون كاش</option><option value="instapay">إنستاباي</option></select></div>
       <label class="note" style="display:flex;gap:8px;align-items:flex-start;margin:6px 0 4px">
         <input type="checkbox" id="f-agree" style="margin-top:3px">
@@ -87,8 +88,10 @@
     <form id="loginForm" class="form" novalidate>
       <div class="rf-row">
         <div class="field"><label for="l-user">اسم اللينك</label><input id="l-user" dir="ltr" maxlength="20" required></div>
-        <div class="field"><label for="l-key">الكود</label><input id="l-key" dir="ltr" maxlength="12" style="text-transform:uppercase" required></div>
+        <div class="field" id="l-passBox"><label for="l-pass">الباسورد</label><input id="l-pass" type="password" autocomplete="current-password" maxlength="60"></div>
+        <div class="field" id="l-keyBox" hidden><label for="l-key">الكود القديم</label><input id="l-key" dir="ltr" maxlength="12" style="text-transform:uppercase"></div>
       </div>
+      <p class="note" style="margin:-4px 0 10px"><a href="#" id="l-toggle">معايا الكود القديم بدل الباسورد</a></p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn btn--gold" type="submit">دخول</button>
         <button class="btn btn--ghost" type="button" id="toReg">حساب جديد</button>
@@ -325,11 +328,13 @@
     var name = $('f-name').value.trim(), u = '';
     var phone = $('f-phone').value.replace(/\D/g, ''), method = $('f-method').value;
     var em = ($('f-email') ? $('f-email').value.trim() : '');
+    var pw = ($('f-pass') ? $('f-pass').value : '');
     if (name.length < 2) return msg($('regMsg'), 'اكتب اسمك.');
+    if (pw.length < 6) return msg($('regMsg'), 'الباسورد لازم ٦ حروف أو أرقام على الأقل.');
     if (!/^01[0-9]{9}$/.test(phone)) return msg($('regMsg'), 'رقم الموبايل لازم يبقى ١١ رقم ويبدأ بـ 01.');
     if (!$('f-agree').checked) return msg($('regMsg'), 'لازم توافق على الشروط الأول.');
     $('regBtn').disabled = true;
-    api('referral_register', { p_name: name, p_username: u, p_phone: phone, p_method: method, p_payout: '', p_device: R.device(), p_referred_by: joinUser, p_email: em })
+    api('referral_register', { p_name: name, p_username: u, p_phone: phone, p_method: method, p_payout: '', p_device: R.device(), p_referred_by: joinUser, p_email: em, p_password: pw })
       .then(function (d) {
         $('regBtn').disabled = false;
         if (!d || !d.ok) {
@@ -338,7 +343,7 @@
             phone: 'رقم الموبايل مش مظبوط.', phone_taken: 'الرقم ده مسجّل بالفعل — حساب واحد لكل شخص.',
             device_taken: 'الجهاز ده مسجّل بالفعل باسم تاني — حساب واحد لكل شخص.',
             self: 'الرقم ده رقم الاستوديو نفسه.',
-            payout: 'رقم الاستلام مش مظبوط.', name: 'اكتب اسمك.', email: 'الإيميل مش مظبوط.', email_taken: 'الإيميل ده مسجّل بالفعل.', taken: 'البيانات دي مسجّلة بالفعل.'
+            payout: 'رقم الاستلام مش مظبوط.', password: 'الباسورد لازم ٦ حروف أو أرقام على الأقل.', name: 'اكتب اسمك.', email: 'الإيميل مش مظبوط.', email_taken: 'الإيميل ده مسجّل بالفعل.', taken: 'البيانات دي مسجّلة بالفعل.'
           };
           return msg($('regMsg'), E[d && d.error] || 'حصلت مشكلة، جرّب تاني.');
         }
@@ -349,12 +354,36 @@
   });
 
   /* ---- login ---- */
+  var keyMode = false;
+  $('l-toggle').onclick = function (e) {
+    e.preventDefault();
+    keyMode = !keyMode;
+    $('l-keyBox').hidden = !keyMode;
+    $('l-passBox').hidden = keyMode;
+    this.textContent = keyMode ? 'الدخول بالباسورد' : 'معايا الكود القديم بدل الباسورد';
+    msg($('loginMsg'), '');
+  };
   $('loginForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    var u = $('l-user').value.trim().toLowerCase(), k = $('l-key').value.trim().toUpperCase();
-    api('referral_me', { p_username: u, p_key: k }).then(function (d) {
-      if (!d || !d.ok) return msg($('loginMsg'), 'الاسم أو الكود مش مظبوط.');
-      enter(u, k);
+    var u = $('l-user').value.trim().toLowerCase();
+    if (!/^[a-z0-9][a-z0-9_-]{2,19}$/.test(u)) return msg($('loginMsg'), 'اكتب اسم اللينك.');
+    if (keyMode) {
+      var k = $('l-key').value.trim().toUpperCase();
+      api('referral_me', { p_username: u, p_key: k }).then(function (d) {
+        if (!d || !d.ok) return msg($('loginMsg'), 'الاسم أو الكود مش مظبوط.');
+        enter(u, k);
+      }).catch(function () { msg($('loginMsg'), 'مشكلة في الاتصال، جرّب تاني.'); });
+      return;
+    }
+    var pw = $('l-pass').value;
+    if (pw.length < 6) return msg($('loginMsg'), 'اكتب الباسورد (٦ حروف على الأقل).');
+    api('referral_login', { p_username: u, p_password: pw }).then(function (d) {
+      if (!d || !d.ok) {
+        if (d && d.error === 'nopwd') return msg($('loginMsg'), 'الحساب ده مش عليه باسورد — دخل بالكود القديم.');
+        if (d && d.error === 'nouser') return msg($('loginMsg'), 'مفيش حساب بالاسم ده.');
+        return msg($('loginMsg'), 'الباسورد غلط.');
+      }
+      enter(d.username || u, d.key);
     }).catch(function () { msg($('loginMsg'), 'مشكلة في الاتصال، جرّب تاني.'); });
   });
 
@@ -370,6 +399,8 @@
   $('btnOut').onclick = function () {
     R.store('hl-ref-user', null); R.store('hl-ref-key', null); user = ''; key = ''; stats = null;
     $('f-name').value = ''; $('f-phone').value = ''; $('f-payout').value = '';
+    if ($('f-pass')) { $('f-pass').value = ''; }
+    if ($('l-pass')) { $('l-pass').value = ''; }
     show('regCard');
   };
   $('btnSavePayout').onclick = function () {
@@ -437,6 +468,7 @@
   });
 
   /* ---- boot ---- */
+  try {
   var jn = '';
   try { jn = (new URLSearchParams(location.search).get('join') || '').toLowerCase(); } catch (e) {}
   if (/^[a-z0-9][a-z0-9_-]{2,19}$/.test(jn)) {
@@ -463,6 +495,12 @@
       show('regCard');
     }
   }
+  } catch (e) { show('regCard'); }
+  /* Safety net: whatever happens above, a visitor never sees an empty page. */
+  setTimeout(function () {
+    var any = ['regCard', 'loginCard', 'dashCard'].some(function (id) { var el = $(id); return el && !el.hidden; });
+    if (!any) show('regCard');
+  }, 5000);
 })();
 </script>
 </body>
