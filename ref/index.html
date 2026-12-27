@@ -644,7 +644,7 @@
     var q = '';
     try { q = (new URLSearchParams(location.search).get('u') || '').toLowerCase(); } catch (e) {}
     if (/^[a-z0-9][a-z0-9_-]{2,19}$/.test(q)) {
-      user = q; loadStats().then(loadPayout).catch(function () { user = ''; show('regCard'); });
+      user = q; loadStats().then(loadPayout).then(loadEmailState).catch(function () { user = ''; show('regCard'); });
     } else {
       show('regCard');
     }
