@@ -561,7 +561,7 @@
     box.appendChild(body);
     a.appendChild(box);
     Promise.all([
-      authed('/rest/v1/orders?select=code,name,status,note,price,eta&code=eq.' + encodeURIComponent(openCode)),
+      authed('/rest/v1/orders?select=code,name,status,note,price,eta,pay_status,pay_sender,pay_receipt&code=eq.' + encodeURIComponent(openCode)),
       authed('/rest/v1/messages?select=id,sender,body,seen&code=eq.' + encodeURIComponent(openCode) + '&order=id.asc')
     ]).then(function (r) {
       var o = r[0][0];
@@ -624,6 +624,42 @@
       et.placeholder = 'مثال: ٣ أيام — أو تاريخ التسليم';
       el2.appendChild(et);
       body.appendChild(el2);
+
+      var payBox = el('div');
+      payBox.style.cssText = 'margin:10px 0;padding:12px;border:1px solid var(--line-2);border-radius:10px';
+      var PAYT = { none: 'مستني', received: 'مستلم — محتاج تأكيد', confirmed: 'متأكد' };
+      var ps = el('div');
+      ps.innerHTML = '<b>الدفع:</b> ' + (PAYT[o.pay_status] || 'مستني') +
+        (o.pay_sender ? ' · <span dir="ltr">' + o.pay_sender + '</span>' : '');
+      ps.style.cssText = 'font-size:14px;margin-bottom:8px';
+      payBox.appendChild(ps);
+      if (o.pay_receipt) {
+        var rb = el('button', 'btn btn--ghost btn--sm', 'افتح الإيصال');
+        rb.type = 'button';
+        rb.onclick = function () {
+          rb.disabled = true;
+          authed('/storage/v1/object/sign/receipts/' + encodeURIComponent(o.pay_receipt), {
+            method: 'POST', body: { expiresIn: 600 }
+          }).then(function (d) {
+            rb.disabled = false;
+            if (d && d.signedURL) window.open('https://kvlrbnmquhufyeqswflz.supabase.co/storage/v1' + d.signedURL, '_blank');
+            else rb.textContent = 'مش قادر يفتح';
+          }).catch(function () { rb.disabled = false; rb.textContent = 'مش قادر يفتح'; });
+        };
+        payBox.appendChild(rb);
+      }
+      if (o.pay_status !== 'confirmed') {
+        var cb = el('button', 'btn btn--gold btn--sm', 'اتأكد من الدفع');
+        cb.type = 'button'; cb.style.marginInlineStart = '8px';
+        cb.onclick = function () {
+          cb.disabled = true;
+          authed('/rest/v1/rpc/admin_confirm_payment', { method: 'POST', body: { p_code: openCode } })
+            .then(function () { cb.textContent = 'تم'; openOrder(openCode); })
+            .catch(function () { cb.disabled = false; });
+        };
+        payBox.appendChild(cb);
+      }
+      body.appendChild(payBox);
 
       var row = el('div', 'hl-adm-actions');
       var sv = el('button', 'btn btn--gold btn--sm', T.save);
