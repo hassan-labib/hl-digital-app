@@ -46,7 +46,7 @@
       loading: 'Looking it up…',
       notFound: 'No order with this code. Check the code, or message us on WhatsApp.',
       netErr: 'Connection problem. Try again.',
-      steps: ['Received', 'In progress', 'Delivered'],
+      steps: ['Received', 'In progress', 'Done', 'Cancelled'],
       note: 'Note from the studio',
       thread: 'Conversation',
       yourName: 'Your name',
@@ -62,7 +62,7 @@
       admin: 'Admin', refs: 'Referrals', refFrom: 'Came from', refNone: 'No referrer on this order', refPaid: 'credited',
       email: 'Email', pw: 'Password', signIn: 'Sign in', signOut: 'Sign out',
       newOrder: 'New order', refresh: 'Refresh', back: 'Back', close: 'Close',
-      status: 'Status', adminNote: 'Note shown to the client',
+      status: 'Status', price: 'Price (EGP)', adminNote: 'Note shown to the client',
       noteHint: 'Notes here are visible to the client. No personal data.',
       save: 'Save', saved: 'Saved', reply: 'Reply to the client', del: 'Delete order',
       delConfirm: 'Delete this order and its messages?',
@@ -78,7 +78,7 @@
       loading: 'بندوّر…',
       notFound: 'مفيش طلب بالكود ده. راجع الكود أو كلمنا على واتساب.',
       netErr: 'في مشكلة في الاتصال. جرب تاني.',
-      steps: ['تم الاستلام', 'جاري التنفيذ', 'تم التسليم'],
+      steps: ['وصل', 'شغالين عليه', 'مكتمل', 'ملغي'],
       note: 'ملاحظة من الاستوديو',
       thread: 'المحادثة',
       yourName: 'اسمك',
@@ -94,7 +94,7 @@
       admin: 'الإدارة', refs: 'الإحالات', refFrom: 'جاي من', refNone: 'مفيش مُحيل على الطلب ده', refPaid: 'محسوب',
       email: 'الإيميل', pw: 'كلمة السر', signIn: 'دخول', signOut: 'خروج',
       newOrder: 'طلب جديد', refresh: 'تحديث', back: 'رجوع', close: 'إغلاق',
-      status: 'الحالة', adminNote: 'ملاحظة بتظهر للعميل',
+      status: 'الحالة', price: 'السعر (جنيه)', adminNote: 'ملاحظة بتظهر للعميل',
       noteHint: 'الملاحظات هنا بتظهر للعميل. بدون بيانات شخصية.',
       save: 'حفظ', saved: 'اتحفظ', reply: 'رد على العميل', del: 'مسح الطلب',
       delConfirm: 'تمسح الطلب ده ورسايله؟',
@@ -104,7 +104,7 @@
     }
   }[L];
 
-  var STEPS = ['received', 'progress', 'delivered'];
+  var STEPS = ['received', 'progress', 'done', 'cancelled'];
 
   function el(tag, cls, txt) {
     var e = document.createElement(tag);
@@ -522,7 +522,7 @@
         .catch(function () { loginView(T.netErr); });
     };
     Promise.all([
-      authed('/rest/v1/orders?select=code,name,status,note,updated_at&order=updated_at.desc'),
+      authed('/rest/v1/orders?select=code,name,status,note,price,updated_at&order=updated_at.desc'),
       authed('/rest/v1/messages?select=code&sender=eq.client&seen=eq.false')
     ]).then(function (r) {
       var unread = {};
@@ -553,7 +553,7 @@
     box.appendChild(body);
     a.appendChild(box);
     Promise.all([
-      authed('/rest/v1/orders?select=code,name,status,note&code=eq.' + encodeURIComponent(openCode)),
+      authed('/rest/v1/orders?select=code,name,status,note,price&code=eq.' + encodeURIComponent(openCode)),
       authed('/rest/v1/messages?select=id,sender,body,seen&code=eq.' + encodeURIComponent(openCode) + '&order=id.asc')
     ]).then(function (r) {
       var o = r[0][0];
@@ -602,6 +602,13 @@
       body.appendChild(ntl);
       body.appendChild(el('p', 'hl-hint', T.noteHint));
 
+      var pl = el('label', 'hl-lab', T.price);
+      var pr = el('input', 'hl-input');
+      pr.type = 'number'; pr.min = '0'; pr.step = '50'; pr.dir = 'ltr';
+      pr.value = (o.price === null || o.price === undefined) ? '' : String(o.price);
+      pl.appendChild(pr);
+      body.appendChild(pl);
+
       var row = el('div', 'hl-adm-actions');
       var sv = el('button', 'btn btn--gold btn--sm', T.save);
       sv.type = 'button';
@@ -610,10 +617,16 @@
       row.appendChild(ok);
       body.appendChild(row);
       sv.onclick = function () {
+        ok.textContent = '...';
         authed('/rest/v1/orders?code=eq.' + encodeURIComponent(openCode), {
           method: 'PATCH',
-          body: { name: ni.value.trim(), status: sel.value, note: nt.value.trim(), updated_at: new Date().toISOString() },
+          body: { name: ni.value.trim(), note: nt.value.trim(), updated_at: new Date().toISOString() },
           prefer: 'return=minimal'
+        }).then(function () {
+          return authed('/rest/v1/rpc/admin_order_set', {
+            method: 'POST',
+            body: { p_code: openCode, p_status: sel.value, p_price: pr.value === '' ? null : Number(pr.value) }
+          });
         }).then(function () { ok.textContent = T.saved; }).catch(function () { ok.textContent = T.netErr; });
       };
 
