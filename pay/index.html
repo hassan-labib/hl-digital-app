@@ -1,1 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دفع المقدم — Hassan Labib Digital Services</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#0b0b0c;--card:#141416;--line:#26262a;--ink:#f4f4f5;--mut:#a1a1aa;--gold:#e3b341;--ok:#34d399}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,Segoe UI,Arial,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:32px 18px 64px}
+.brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.brand b{font-size:15px;letter-spacing:.04em}
+.brand a{color:var(--mut);text-decoration:none;font-size:13px}
+h1{font-size:26px;margin:0 0 6px}
+p.lead{color:var(--mut);margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+label{display:block;font-size:13px;color:var(--mut);margin:0 0 6px}
+input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0f0f11;color:var(--ink);font:inherit}
+input[type=file]{padding:10px}
+.row{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.btn{display:inline-block;width:100%;padding:14px 18px;border:0;border-radius:10px;background:var(--gold);color:#111;font:inherit;font-weight:700;cursor:pointer;margin-top:6px}
+.btn:disabled{opacity:.6;cursor:default}
+.pay{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.pay:last-child{border:0}
+.pay span{direction:ltr;color:var(--ink);font-family:ui-monospace,monospace}
+.msg{margin-top:12px;font-size:14px}
+.msg.ok{color:var(--ok)}
+.msg.err{color:#f87171}
+.note{color:var(--mut);font-size:13px;margin-top:10px}
+.amt{font-size:22px;font-weight:800;color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><b>HASSAN LABIB — DIGITAL SERVICES</b><a href="/">الموقع</a></div>
+  <h1>دفع المقدم</h1>
+  <p class="lead">اكتب رقم طلبك، حوّل المقدم على أي وسيلة من اللي تحت، وارفع صورة التحويل.</p>
 
+  <div class="card" id="codeCard">
+    <label for="code">رقم الطلب</label>
+    <input id="code" placeholder="Q-000000-XXXX" dir="ltr" autocomplete="off">
+    <button class="btn" id="findBtn" type="button">اعرض بيانات الدفع</button>
+    <p class="msg" id="findMsg"></p>
+  </div>
+
+  <div id="payBox" hidden>
+    <div class="card">
+      <div class="pay"><b>الطلب</b><span id="p-code">—</span></div>
+      <div class="pay"><b>الخدمة</b><span id="p-name">—</span></div>
+      <div class="pay"><b>قيمة الشغل</b><span id="p-price">—</span></div>
+      <div class="pay"><b>المقدم المطلوب</b><span class="amt" id="p-adv">—</span></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 10px;font-size:17px">وسائل الدفع</h3>
+      <div class="pay"><b>فودافون كاش</b><span id="p-vod">—</span></div>
+      <div class="pay"><b>إنستاباي</b><span id="p-inst">—</span></div>
+      <div class="pay"><b>تحويل بنكي</b><span id="p-bank">—</span></div>
+      <p class="note">حوّل المقدم بالمبلغ الظاهر فوق، وبعدها ارفع صورة التحويل هنا.</p>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <label for="sender">الرقم اللي حوّلت منه</label>
+          <input id="sender" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx">
+        </div>
+        <div>
+          <label for="file">صورة التحويل (سكرين شوت)</label>
+          <input id="file" type="file" accept="image/*">
+        </div>
+      </div>
+      <button class="btn" id="sendBtn" type="button">تم التحويل — ارفع الإيصال</button>
+      <p class="msg" id="sendMsg"></p>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var SB='https://kvlrbnmquhufyeqswflz.supabase.co';
+  var KEY='sb_publishable_y7lwQT0dVgXr_h2LGcKhAQ_DuuJavvo';
+  var $=function(i){return document.getElementById(i)};
+  var code='';
+  function rpc(fn,body){
+    return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},body:JSON.stringify(body||{})}).then(function(r){return r.json()});
+  }
+  try{ var q=new URLSearchParams(location.search).get('code'); if(q){ $('code').value=q; find(); } }catch(e){}
+
+  function find(){
+    var c=($('code').value||'').trim().toUpperCase();
+    if(!c){ $('findMsg').className='msg err'; $('findMsg').textContent='اكتب رقم الطلب.'; return; }
+    $('findMsg').className='msg'; $('findMsg').textContent='...';
+    rpc('pay_info',{p_code:c}).then(function(d){
+      if(!d||!d.ok){ $('findMsg').className='msg err'; $('findMsg').textContent='مفيش طلب بالرقم ده.'; $('payBox').hidden=true; return; }
+      code=d.code;
+      $('p-code').textContent=d.code;
+      $('p-name').textContent=d.name||'—';
+      $('p-price').textContent=d.price?Number(d.price).toLocaleString('ar-EG')+' جنيه':'لسه متسعرش';
+      $('p-adv').textContent=d.advance?Number(d.advance).toLocaleString('ar-EG')+' جنيه ('+d.pct+'٪)':'يتحدد بعد التسعير';
+      $('p-vod').textContent=d.vodafone||'—';
+      $('p-inst').textContent=d.instapay||'—';
+      $('p-bank').textContent=d.bank||'—';
+      if(d.pay_status==='confirmed'){ $('findMsg').className='msg ok'; $('findMsg').textContent='الدفعة متأكدة — شكرًا.'; }
+      else if(d.pay_status==='received'){ $('findMsg').className='msg ok'; $('findMsg').textContent='الإيصال وصلنا وهنراجعه.'; }
+      else { $('findMsg').textContent=''; }
+      $('payBox').hidden=false;
+    }).catch(function(){ $('findMsg').className='msg err'; $('findMsg').textContent='مشكلة في الاتصال، جرّب تاني.'; });
+  }
+
+  $('findBtn').onclick=find;
+  $('code').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); find(); } });
+
+  $('sendBtn').onclick=function(){
+    var b=$('sendBtn'), m=$('sendMsg');
+    var sender=($('sender').value||'').trim();
+    var f=$('file').files[0];
+    if(!code){ m.className='msg err'; m.textContent='اعرض بيانات الطلب الأول.'; return; }
+    if(!sender){ m.className='msg err'; m.textContent='اكتب الرقم اللي حوّلت منه.'; return; }
+    if(!f){ m.className='msg err'; m.textContent='ارفع صورة التحويل.'; return; }
+    if(f.size>6*1024*1024){ m.className='msg err'; m.textContent='الصورة كبيرة — خليها أقل من ٦ ميجا.'; return; }
+    b.disabled=true; m.className='msg'; m.textContent='بنرفع الصورة...';
+    var ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
+    var path=code+'-'+Date.now()+'.'+ext;
+    fetch(SB+'/storage/v1/object/receipts/'+encodeURIComponent(path),{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':f.type||'image/jpeg','x-upsert':'true'},body:f})
+      .then(function(r){ if(!r.ok) throw new Error('upload'); return rpc('pay_submit',{p_code:code,p_sender:sender,p_receipt:path}); })
+      .then(function(d){
+        b.disabled=false;
+        if(d&&d.ok){ m.className='msg ok'; m.textContent='وصلنا إيصالك. هنراجعه ونأكد الدفع في أقرب وقت.'; $('sender').value=''; $('file').value=''; }
+        else { m.className='msg err'; m.textContent='مش عارفين نسجل الإيصال، جرّب تاني أو كلّمنا على واتساب.'; }
+      }).catch(function(){ b.disabled=false; m.className='msg err'; m.textContent='فشل رفع الصورة. جرّب صورة أصغر أو كلّمنا على واتساب 01222462332.'; });
+  };
+})();
+</script>
+</body>
+</html>
