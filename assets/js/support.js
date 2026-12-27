@@ -561,7 +561,7 @@
     box.appendChild(body);
     a.appendChild(box);
     Promise.all([
-      authed('/rest/v1/orders?select=code,name,status,note,price&code=eq.' + encodeURIComponent(openCode)),
+      authed('/rest/v1/orders?select=code,name,status,note,price,eta&code=eq.' + encodeURIComponent(openCode)),
       authed('/rest/v1/messages?select=id,sender,body,seen&code=eq.' + encodeURIComponent(openCode) + '&order=id.asc')
     ]).then(function (r) {
       var o = r[0][0];
@@ -617,6 +617,14 @@
       pl.appendChild(pr);
       body.appendChild(pl);
 
+      var el2 = el('label', 'hl-lab', 'المدة المتوقعة');
+      var et = el('input', 'hl-input');
+      et.value = o.eta || '';
+      et.maxLength = 60;
+      et.placeholder = 'مثال: ٣ أيام — أو تاريخ التسليم';
+      el2.appendChild(et);
+      body.appendChild(el2);
+
       var row = el('div', 'hl-adm-actions');
       var sv = el('button', 'btn btn--gold btn--sm', T.save);
       sv.type = 'button';
@@ -628,12 +636,12 @@
         ok.textContent = '...';
         authed('/rest/v1/orders?code=eq.' + encodeURIComponent(openCode), {
           method: 'PATCH',
-          body: { name: ni.value.trim(), note: nt.value.trim(), updated_at: new Date().toISOString() },
+          body: { name: ni.value.trim(), note: nt.value.trim(), eta: et.value.trim() || null, updated_at: new Date().toISOString() },
           prefer: 'return=minimal'
         }).then(function () {
           return authed('/rest/v1/rpc/admin_order_set', {
             method: 'POST',
-            body: { p_code: openCode, p_status: sel.value, p_price: pr.value === '' ? null : Number(pr.value) }
+            body: { p_code: openCode, p_status: sel.value, p_price: pr.value === '' ? null : Number(pr.value), p_eta: et.value.trim() }
           });
         }).then(function () { ok.textContent = T.saved; }).catch(function () { ok.textContent = T.netErr; });
       };
