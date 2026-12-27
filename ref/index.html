@@ -61,7 +61,7 @@
     <form id="regForm" class="form" novalidate>
       <div class="rf-row">
         <div class="field"><label for="f-name">الاسم بالكامل</label><input id="f-name" autocomplete="name" maxlength="60" required></div>
-        <div class="field"><label for="f-user">اسم اللينك (بالإنجليزي)</label><input id="f-user" dir="ltr" maxlength="20" autocomplete="off" placeholder="example" required><span class="note" style="margin-top:4px">لينكك هيبقى: <span id="f-preview" dir="ltr">hassanlabibdigital.xyz/r/…</span></span></div>
+        <div class="field"><label>لينكك</label><div class="note" style="padding:12px 0;line-height:1.7">بيتعمل <b>أوتوماتيك</b> بعد التسجيل من اسمك، وبتشوفه في صفحتك على طول.</div>
       </div>
       <div class="rf-row">
         <div class="field"><label for="f-phone">رقم الموبايل (نفس رقم المحفظة/الإنستاباي)</label><input id="f-phone" type="tel" dir="ltr" inputmode="numeric" placeholder="01xxxxxxxxx" maxlength="11" required><span class="note" style="margin-top:4px">بنستخدمه للاستلام افتراضيًا، وتقدر تغيّره بعدين من صفحتك.</span></div>
@@ -317,22 +317,15 @@
   }
 
   /* ---- register ---- */
-  var preview = $('f-preview');
-  $('f-user').addEventListener('input', function () {
-    var v = this.value.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20);
-    this.value = v;
-    preview.textContent = v ? linkFor(v).replace(/^https?:\/\//, '') : 'hassanlabibdigital.xyz/r/…';
-  });
   $('toLogin').onclick = function () { show('loginCard'); };
   $('toReg').onclick = function () { show('regCard'); };
 
   $('regForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    var name = $('f-name').value.trim(), u = $('f-user').value.trim().toLowerCase();
+    var name = $('f-name').value.trim(), u = '';
     var phone = $('f-phone').value.replace(/\D/g, ''), method = $('f-method').value;
     var em = ($('f-email') ? $('f-email').value.trim() : '');
     if (name.length < 2) return msg($('regMsg'), 'اكتب اسمك.');
-    if (!/^[a-z0-9][a-z0-9_-]{2,19}$/.test(u)) return msg($('regMsg'), 'اسم اللينك: ٣ حروف على الأقل، حروف إنجليزية أو أرقام أو - و _.');
     if (!/^01[0-9]{9}$/.test(phone)) return msg($('regMsg'), 'رقم الموبايل لازم يبقى ١١ رقم ويبدأ بـ 01.');
     if (!$('f-agree').checked) return msg($('regMsg'), 'لازم توافق على الشروط الأول.');
     $('regBtn').disabled = true;
@@ -376,7 +369,7 @@
   };
   $('btnOut').onclick = function () {
     R.store('hl-ref-user', null); R.store('hl-ref-key', null); user = ''; key = ''; stats = null;
-    $('f-name').value = ''; $('f-user').value = ''; $('f-phone').value = ''; $('f-payout').value = '';
+    $('f-name').value = ''; $('f-phone').value = ''; $('f-payout').value = '';
     show('regCard');
   };
   $('btnSavePayout').onclick = function () {
