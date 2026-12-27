@@ -165,8 +165,6 @@
   function msgText(o){
     var L = ['Quote request from the website','','Name: '+o.name,'Email: '+o.email,'Phone: '+o.phone,'Service: '+o.service,'Budget: '+o.budget];
     if(o.when){ L.push('Needed by: '+o.when); }
-    var rf = (window.HLRef && HLRef.getRef()) || '';
-    if(rf){ L.push('Referral: '+rf); }
     L.push('','Details: '+o.details);
     return L.join(String.fromCharCode(10));
   }
