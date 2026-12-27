@@ -67,7 +67,10 @@
         <div class="field"><label for="f-phone">رقم الموبايل (نفس رقم المحفظة/الإنستاباي)</label><input id="f-phone" type="tel" dir="ltr" inputmode="numeric" placeholder="01xxxxxxxxx" maxlength="11" required><span class="note" style="margin-top:4px">بنستخدمه للاستلام افتراضيًا، وتقدر تغيّره بعدين من صفحتك.</span></div>
         <div class="field"><label for="f-email">الإيميل (اختياري — للتواصل)</label><input id="f-email" type="email" dir="ltr" maxlength="80" autocomplete="email"></div>
       </div>
-      <div class="field"><label for="f-pass">باسورد للحساب (٦ حروف أو أرقام على الأقل)</label><input id="f-pass" type="password" autocomplete="new-password" minlength="6" maxlength="60" required><span class="note" style="margin-top:4px">بيه تدخل صفحتك وتطلب تحويل فلوسك. محدش يقدر يشوفه — بنحفظ نسخة مشفّرة بس.</span></div>
+      <div class="rf-row">
+        <div class="field"><label for="f-pass">باسورد للحساب (٦ حروف أو أرقام على الأقل)</label><input id="f-pass" type="password" autocomplete="new-password" minlength="6" maxlength="60" required><span class="note" style="margin-top:4px">بيه تدخل صفحتك وتطلب تحويل فلوسك. محدش يقدر يشوفه — بنحفظ نسخة مشفّرة بس.</span></div>
+        <div class="field"><label for="f-pass2">تأكيد الباسورد</label><input id="f-pass2" type="password" autocomplete="new-password" minlength="6" maxlength="60" required></div>
+      </div>
       <div class="field"><label for="f-method">طريقة الاستلام</label><select id="f-method"><option value="vodafone">فودافون كاش</option><option value="instapay">إنستاباي</option></select></div>
       <label class="note" style="display:flex;gap:8px;align-items:flex-start;margin:6px 0 4px">
         <input type="checkbox" id="f-agree" style="margin-top:3px">
@@ -331,6 +334,7 @@
     var pw = ($('f-pass') ? $('f-pass').value : '');
     if (name.length < 2) return msg($('regMsg'), 'اكتب اسمك.');
     if (pw.length < 6) return msg($('regMsg'), 'الباسورد لازم ٦ حروف أو أرقام على الأقل.');
+    if (pw !== ($('f-pass2') ? $('f-pass2').value : '')) return msg($('regMsg'), 'الباسوردين مش زي بعض.');
     if (!/^01[0-9]{9}$/.test(phone)) return msg($('regMsg'), 'رقم الموبايل لازم يبقى ١١ رقم ويبدأ بـ 01.');
     if (!$('f-agree').checked) return msg($('regMsg'), 'لازم توافق على الشروط الأول.');
     $('regBtn').disabled = true;
