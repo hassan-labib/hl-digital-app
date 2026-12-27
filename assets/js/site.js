@@ -88,3 +88,29 @@ if ('serviceWorker' in navigator) {
     })
     .catch(function () {});
 })();
+
+/* Referrals page link in the main navigation (label only, no reward details). */
+(function () {
+  function addRefNav() {
+    var L = (document.documentElement.lang || 'en').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en';
+    var label = L === 'ar' ? 'الإحالات' : 'Referrals';
+    var nav = document.querySelector('.nav');
+    if (nav && !nav.querySelector('a[href^="/ref"]')) {
+      var a = document.createElement('a');
+      a.href = '/ref/';
+      a.textContent = label;
+      nav.appendChild(a);
+    }
+    var m = document.getElementById('mobileMenu');
+    if (m && !m.querySelector('a[href^="/ref"]')) {
+      var ul = m.querySelector('ul');
+      var li = document.createElement('li');
+      var b = document.createElement('a');
+      b.href = '/ref/';
+      b.textContent = label;
+      li.appendChild(b);
+      if (ul) { ul.appendChild(li); } else { m.appendChild(li); }
+    }
+  }
+  if (document.readyState !== 'loading') { addRefNav(); } else { document.addEventListener('DOMContentLoaded', addRefNav); }
+})();
