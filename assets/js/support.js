@@ -76,7 +76,10 @@
       delConfirm: 'Delete this order and its messages?',
       noOrders: 'No orders yet.', badLogin: 'Wrong email or password.',
       copy: 'Copy code', copied: 'Copied', name: 'Name',
-      lastUpdate: 'Last update', askWa: 'Ask about this order on WhatsApp', keepLink: 'Bookmark this page to come back to this order.'
+      lastUpdate: 'Last update', askWa: 'Ask about this order on WhatsApp', keepLink: 'Bookmark this page to come back to this order.',
+      admImg: 'Image', admNoEmail: 'No client email on this order yet — the reply notification will not be sent.',
+      yourEmail: 'Your email (so we can email you when we reply)', optional: '(optional)',
+      emailSave: 'Save email', emailSaved: 'Saved. We will email you when we reply.', emailBad: 'Write a correct email.'
     },
     ar: {
       title: 'تابع طلبك',
@@ -108,7 +111,10 @@
       delConfirm: 'تمسح الطلب ده ورسايله؟',
       noOrders: 'مفيش طلبات لسه.', badLogin: 'الإيميل أو كلمة السر غلط.',
       copy: 'نسخ الكود', copied: 'اتنسخ', name: 'الاسم',
-      lastUpdate: 'آخر تحديث', askWa: 'اسأل عن الطلب ده على واتساب', keepLink: 'احفظ الصفحة دي عشان ترجع للطلب.'
+      lastUpdate: 'آخر تحديث', askWa: 'اسأل عن الطلب ده على واتساب', keepLink: 'احفظ الصفحة دي عشان ترجع للطلب.',
+      admImg: 'صورة', admNoEmail: 'مفيش إيميل للعميل على الطلب ده — الإشعار مش هيوصله.',
+      yourEmail: 'إيميلك (عشان نبلغك لما نرد)', optional: '(اختياري)',
+      emailSave: 'حفظ الإيميل', emailSaved: 'اتحفظ. هنبعتلك إيميل لما نرد.', emailBad: 'اكتب إيميل صح.'
     }
   }[L];
 
@@ -141,7 +147,7 @@
 
   /* ---------- client side ---------- */
   var root = document.getElementById('hl-support');
-  var curCode = '', curName = '', poll = null;
+  var curCode = '', curName = '', curEmail = '', poll = null;
 
   function uploadReceipt(file, code) {
     var ext = ((file.name || 'jpg').split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
@@ -223,9 +229,15 @@
     });
     if (d) {
       curName = d.name || '';
+      curEmail = d.email || '';
       bubbles(document.getElementById('hl-thread'), d.messages || [], curName);
       document.getElementById('hl-name-wrap').hidden = !!curName;
       document.getElementById('hl-name').value = curName || read('hl-name');
+      var ew = document.getElementById('hl-email-wrap');
+      if (ew) {
+        ew.hidden = !!curEmail;
+        document.getElementById('hl-email').value = curEmail || read('hl-email');
+      }
     }
   }
 
@@ -326,6 +338,35 @@
     nw.appendChild(nameIn);
     res.appendChild(nw);
 
+    var ew = el('form', 'hl-form hl-send');
+    ew.id = 'hl-email-wrap';
+    var ewLab = el('label', 'hl-lab', T.yourEmail);
+    var ewIn = el('input', 'hl-input');
+    ewIn.id = 'hl-email';
+    ewIn.type = 'email';
+    ewIn.dir = 'ltr';
+    ewIn.autocomplete = 'email';
+    ewLab.appendChild(ewIn);
+    ew.appendChild(ewLab);
+    var ewBtn = el('button', 'btn btn--sm hl-ghost', T.emailSave);
+    ewBtn.type = 'submit';
+    ew.appendChild(ewBtn);
+    var ewOk = el('span', 'hl-ok');
+    ewOk.id = 'hl-email-ok';
+    ew.appendChild(ewOk);
+    res.appendChild(ew);
+    ew.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = ewIn.value.trim();
+      if (!v || !curCode) { ewOk.textContent = T.emailBad; return; }
+      ewOk.textContent = '...';
+      api('/rest/v1/rpc/set_client_email', { method: 'POST', body: { p_code: curCode, p_email: v } })
+        .then(function (good) {
+          if (good) { curEmail = v; store('hl-email', v); ewOk.textContent = T.emailSaved; ew.hidden = true; }
+          else ewOk.textContent = T.emailBad;
+        }).catch(function () { ewOk.textContent = T.netErr; });
+    });
+
     var sw = el('form', 'hl-form hl-send');
     sw.id = 'hl-send-wrap';
     var msg = el('textarea', 'hl-input');
@@ -360,6 +401,14 @@
     ni.value = read('hl-name');
     nl.appendChild(ni);
     nf.appendChild(nl);
+    var nel = el('label', 'hl-lab', T.yourEmail + ' ' + T.optional);
+    var nei = el('input', 'hl-input');
+    nei.id = 'hl-new-email';
+    nei.type = 'email';
+    nei.dir = 'ltr';
+    nei.value = read('hl-email');
+    nel.appendChild(nei);
+    nf.appendChild(nel);
     var ml = el('label', 'hl-lab', T.yourMsg);
     var mi = el('textarea', 'hl-input');
     mi.id = 'hl-new-msg';
@@ -434,6 +483,12 @@
           inp.value = code;
           mi.value = '';
           nh.textContent = T.started + code + ' — ' + T.keepCode;
+          var em = nei.value.trim();
+          if (em) {
+            store('hl-email', em);
+            api('/rest/v1/rpc/set_client_email', { method: 'POST', body: { p_code: code, p_email: em } })
+              .catch(function () {});
+          }
           load();
           startPoll();
           res.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -606,7 +661,7 @@
     box.appendChild(body);
     a.appendChild(box);
     Promise.all([
-      authed('/rest/v1/orders?select=code,name,status,note,price,eta,pay_status,pay_sender,pay_receipt&code=eq.' + encodeURIComponent(openCode)),
+      authed('/rest/v1/orders?select=code,name,status,note,price,eta,pay_status,pay_sender,pay_receipt,email&code=eq.' + encodeURIComponent(openCode)),
       authed('/rest/v1/messages?select=id,sender,body,seen&code=eq.' + encodeURIComponent(openCode) + '&order=id.asc')
     ]).then(function (r) {
       var o = r[0][0];
@@ -615,6 +670,11 @@
       cp.type = 'button';
       cp.onclick = function () { try { navigator.clipboard.writeText(openCode); cp.textContent = T.copied; } catch (e) {} };
       body.appendChild(cp);
+      if (!o.email) {
+        var noEm = el('p', 'hl-hint', T.admNoEmail);
+        noEm.style.color = '#e0a800';
+        body.appendChild(noEm);
+      }
 
       var refLine = el('p', 'hl-hint');
       body.appendChild(refLine);
@@ -737,6 +797,12 @@
       ta.maxLength = 1000;
       ta.placeholder = T.reply;
       f.appendChild(ta);
+      var af = document.createElement('input');
+      af.type = 'file';
+      af.accept = 'image/*';
+      af.id = 'hl-adm-file';
+      af.style.cssText = 'margin:8px 0;font-size:13px;color:var(--ink)';
+      f.appendChild(af);
       var sb = el('button', 'btn btn--gold btn--sm', T.send);
       sb.type = 'submit';
       f.appendChild(sb);
@@ -744,12 +810,24 @@
       f.onsubmit = function (ev) {
         ev.preventDefault();
         var v = ta.value.trim();
-        if (!v) return;
-        authed('/rest/v1/messages', {
-          method: 'POST',
-          body: { code: openCode, sender: 'admin', body: v, seen: true },
-          prefer: 'return=minimal'
-        }).then(function () { orderView(); }).catch(function () { ok.textContent = T.netErr; });
+        var fs = af.files && af.files[0];
+        if (!v && !fs) return;
+        sb.disabled = true;
+        var prep = fs
+          ? uploadReceipt(fs, openCode).then(function (path) {
+              return (v ? v + '\n' : '') + '[[img:' + path + ']]';
+            })
+          : Promise.resolve(v);
+        prep.then(function (finalBody) {
+          return authed('/rest/v1/rpc/admin_order_reply', {
+            method: 'POST',
+            body: { p_code: openCode, p_reply: finalBody }
+          });
+        }).then(function () {
+          ta.value = '';
+          try { af.value = ''; } catch (e) {}
+          orderView();
+        }).catch(function () { sb.disabled = false; ok.textContent = T.netErr; });
       };
 
       var dl = el('button', 'btn btn--sm hl-danger', T.del);
