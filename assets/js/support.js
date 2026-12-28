@@ -670,7 +670,13 @@
       cp.type = 'button';
       cp.onclick = function () { try { navigator.clipboard.writeText(openCode); cp.textContent = T.copied; } catch (e) {} };
       body.appendChild(cp);
-      if (!o.email) {
+      var msgEmail = '';
+      (r[1] || []).forEach(function (m) {
+        if (msgEmail || m.sender !== 'client') return;
+        var hit = String(m.body || '').match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+        if (hit) msgEmail = hit[0].toLowerCase();
+      });
+      if (!o.email && !msgEmail) {
         var noEm = el('p', 'hl-hint', T.admNoEmail);
         noEm.style.color = '#e0a800';
         body.appendChild(noEm);
