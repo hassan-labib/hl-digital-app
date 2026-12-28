@@ -546,10 +546,9 @@
   $('btnOut').onclick = function () {
     R.store('hl-ref-user', null); R.store('hl-ref-key', null); user = ''; key = ''; stats = null;
     try { document.cookie = 'hl_ref=; Max-Age=0; path=/'; } catch (e) {}
-    $('f-name').value = ''; $('f-phone').value = ''; $('f-payout').value = '';
-    if ($('f-pass')) { $('f-pass').value = ''; }
-    if ($('l-pass')) { $('l-pass').value = ''; }
-    if ($('l-user')) { $('l-user').value = ''; }
+    ['f-name', 'f-phone', 'f-email', 'f-pass', 'f-pass2', 'l-pass', 'l-user', 'l-key'].forEach(function (id) {
+      var f = $(id); if (f) f.value = '';
+    });
     if ($('loginMsg')) { $('loginMsg').textContent = 'خرجت من حسابك.'; }
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     show('loginCard');
