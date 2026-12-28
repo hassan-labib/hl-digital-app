@@ -46,7 +46,7 @@
       <a class="lang" href="../../quote/index.html">English</a>
       <a class="btn btn--gold btn--sm" href="index.html">اطلب عرض سعر</a>
     </div>
-    <button class="nav-toggle" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="mobileMenu">القائمة</button>
   </div>
   <div class="mobile-menu" id="mobileMenu" data-open="false">
     <ul><li><a href="../../index.html#services">الخدمات</a></li><li><a href="../../work/index.html">أعمالنا</a></li><li><a href="../../about/index.html">من نحن</a></li><li><a href="../../books/index.html">كتبنا</a></li><li><a href="../../shuayla/index.html">دار شعيلة</a></li><li><a href="../../contact/index.html">تواصل</a></li><li><a href="../../quote/index.html">English</a></li></ul>
@@ -64,10 +64,10 @@
     </div>
     <div class="form__row">
       <div class="field"><label for="q-phone">تليفون أو واتساب</label><input id="q-phone" name="phone" type="tel" required autocomplete="tel"></div>
-      <div class="field"><label for="q-when">محتاجه امتى؟</label><input id="q-when" name="when" placeholder="e.g. within 2 weeks" autocomplete="off"></div>
+      <div class="field"><label for="q-when">محتاجه امتى؟</label><input id="q-when" name="when" placeholder="مثال: خلال أسبوعين" autocomplete="off"></div>
     </div>
     <div class="field" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0" aria-hidden="true">
-      <label for="q-company">Company</label><input id="q-company" name="company" tabindex="-1" autocomplete="off">
+      <label for="q-company">الشركة</label><input id="q-company" name="company" tabindex="-1" autocomplete="off">
     </div>
     <div class="form__row">
       <div class="field"><label for="q-svc">الخدمة</label><select id="q-svc" name="service"><option>إنتاج الفيديو</option><option>إدارة سوشيال ميديا</option><option>تطوير المواقع</option><option>تطوير التطبيقات</option><option>التصميم والهوية</option><option>التسويق الرقمي</option></select></div>
@@ -125,7 +125,7 @@
   window.qTsExpired = function(){ tsToken = ''; };
 
   var BUDGETS = {
-    USD: [['Under $500','USD under 500'],['$500 - $1,500','USD 500 - 1,500'],['$1,500 - $5,000','USD 1,500 - 5,000'],['$5,000 - $15,000','USD 5,000 - 15,000'],['Over $15,000','USD over 15,000']],
+    USD: [['أقل من ٥٠٠ دولار','USD under 500'],['٥٠٠ - ١٥٠٠ دولار','USD 500 - 1,500'],['١٥٠٠ - ٥٠٠٠ دولار','USD 1,500 - 5,000'],['٥٠٠٠ - ١٥٠٠٠ دولار','USD 5,000 - 15,000'],['أكتر من ١٥٠٠٠ دولار','USD over 15,000']],
     EGP: [['أقل من ١٥ ألف جنيه','EGP under 15,000'],['١٥ - ٤٥ ألف جنيه','EGP 15,000 - 45,000'],['٤٥ - ١٥٠ ألف جنيه','EGP 45,000 - 150,000'],['١٥٠ - ٤٥٠ ألف جنيه','EGP 150,000 - 450,000'],['أكتر من ٤٥٠ ألف جنيه','EGP over 450,000']]
   };
   var NOT_SURE = 'لسه مش محدد';
@@ -302,6 +302,7 @@
       sv.b.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' +
       '<p class="note" style="margin:0">' + sv.t + '</p>';
     det.hidden = false;
+    try { det.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { det.scrollIntoView(); }
   }
   SV.forEach(function(sv){
     var b = document.createElement('button');
@@ -352,6 +353,8 @@
         (sv.b.length ? '<ul style="margin:0 0 10px;padding-inline-start:18px;font-size:14.5px">' + sv.b.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
         (sv.t ? '<p class="note" style="margin:0">' + sv.t + '</p>' : '');
       det.hidden = false;
+      try { det.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { det.scrollIntoView(); }
+    try { det.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { det.scrollIntoView(); }
     }
     SV.forEach(function(sv){
       var b = document.createElement('button');
