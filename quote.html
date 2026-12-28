@@ -41,43 +41,46 @@ input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(-
 <body>
 <header>
   <b>HASSAN LABIB — DIGITAL SERVICES</b>
-  <a href="/">الموقع</a>
+  <span style="display:flex;gap:14px;align-items:center">
+    <a href="/" data-i18n="site">الموقع</a>
+    <button id="langBtn" type="button" style="background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer">English</button>
+  </span>
 </header>
 <div class="wrap">
-  <h1>اطلب عرض سعر</h1>
-  <p class="sub">اختار الخدمة والباقة، والسعر ومدة التنفيذ بيظهروا قبل ما تبعت.</p>
+  <h1 data-i18n="h1">اطلب عرض سعر</h1>
+  <p class="sub" data-i18n="sub">اختار الخدمة والباقة، والسعر ومدة التنفيذ بيظهروا قبل ما تبعت.</p>
 
   <div class="card">
-    <h3>١. اختار الخدمة</h3>
+    <h3 data-i18n="s1">١. اختار الخدمة</h3>
     <div class="svcs" id="svcList"><span class="note">...</span></div>
   </div>
 
   <div class="card" id="optCard" hidden>
-    <h3>٢. تفاصيل الباقة</h3>
+    <h3 data-i18n="s2">٢. تفاصيل الباقة</h3>
     <div id="optList"></div>
     <p class="desc" id="optDesc" hidden></p>
   </div>
 
   <div class="card" id="sumCard" hidden>
-    <div class="row"><b>الخدمة</b><span id="sSvc">—</span></div>
-    <div class="row"><b>السعر</b><span class="amt" id="sPrice">—</span></div>
-    <div class="row"><b>مدة التنفيذ</b><span id="sDur">—</span></div>
-    <div class="row"><b>المقدم المطلوب</b><span class="amt" id="sAdv">—</span></div>
+    <div class="row"><b data-i18n="svc">الخدمة</b><span id="sSvc">—</span></div>
+    <div class="row"><b data-i18n="price">السعر</b><span class="amt" id="sPrice">—</span></div>
+    <div class="row"><b data-i18n="dur">مدة التنفيذ</b><span id="sDur">—</span></div>
+    <div class="row"><b data-i18n="adv">المقدم المطلوب</b><span class="amt" id="sAdv">—</span></div>
   </div>
 
   <div class="card">
-    <h3>٣. بياناتك</h3>
-    <label for="nm">الاسم</label>
+    <h3 data-i18n="s3">٣. بياناتك</h3>
+    <label for="nm" data-i18n="nm">الاسم</label>
     <input id="nm" autocomplete="name">
-    <label for="em">الإيميل</label>
+    <label for="em" data-i18n="em">الإيميل</label>
     <input id="em" type="email" dir="ltr" autocomplete="email">
-    <label for="ph">الموبايل (اختياري)</label>
+    <label for="ph" data-i18n="ph">الموبايل (اختياري)</label>
     <input id="ph" dir="ltr" inputmode="tel" autocomplete="tel">
-    <label for="dt">تفاصيل المشروع</label>
+    <label for="dt" data-i18n="dt">تفاصيل المشروع</label>
     <textarea id="dt" rows="4"></textarea>
-    <button class="btn" id="send" type="button">ابعت الطلب</button>
+    <button class="btn" id="send" type="button" data-i18n="send">ابعت الطلب</button>
     <p class="msg" id="msg"></p>
-    <p class="note">بعد الإرسال هتاخد رقم طلب وتقدر تدفع المقدم من صفحة الدفع.</p>
+    <p class="note" data-i18n="note">بعد الإرسال هتاخد رقم طلب وتقدر تدفع المقدم من صفحة الدفع.</p>
   </div>
 </div>
 <script>
@@ -85,11 +88,59 @@ input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(-
   var SB='https://kvlrbnmquhufyeqswflz.supabase.co';
   var KEY='sb_publishable_y7lwQT0dVgXr_h2LGcKhAQ_DuuJavvo';
   var $=function(i){return document.getElementById(i)};
+  var LANG = 'ar';
+  var T = {
+    ar: {site:'الموقع', h1:'اطلب عرض سعر', sub:'اختار الخدمة والباقة، والسعر ومدة التنفيذ بيظهروا قبل ما تبعت.',
+         s1:'١. اختار الخدمة', s2:'٢. تفاصيل الباقة', s3:'٣. بياناتك',
+         svc:'الخدمة', price:'السعر', dur:'مدة التنفيذ', adv:'المقدم المطلوب',
+         nm:'الاسم', em:'الإيميل', ph:'الموبايل (اختياري)', dt:'تفاصيل المشروع', send:'ابعت الطلب',
+         note:'بعد الإرسال هتاخد رقم طلب وتقدر تدفع المقدم من صفحة الدفع.',
+         cur:'جنيه', durLbl:'مدة التنفيذ: ', pickFirst:'اختار الخدمة والباقة الأول.',
+         nameFirst:'اكتب اسمك.', emailFirst:'اكتب إيميلك.', sending:'...',
+         fail:'مقدرناش نسجل الطلب، جرّب تاني أو كلّمنا على واتساب.',
+         ok1:'تم. رقم طلبك ', ok2:' — بعتنالك إيميل فيه التفاصيل.',
+         pay:'ادفع المقدم وارفع الإيصال', wa:'كلّمنا على واتساب', netErr:'مشكلة في الاتصال، جرّب تاني.',
+         loading:'...', loadErr:'مقدرناش نجيب الأسعار، جرّب تحديث الصفحة.', langBtn:'English'},
+    en: {site:'Site', h1:'Get a quote', sub:'Pick a service and a package. The price and the timeline show before you send.',
+         s1:'1. Choose a service', s2:'2. Package details', s3:'3. Your details',
+         svc:'Service', price:'Price', dur:'Timeline', adv:'Deposit required',
+         nm:'Name', em:'Email', ph:'Mobile (optional)', dt:'Project details', send:'Send request',
+         note:'After sending you get an order number, and you can pay the deposit from the payment page.',
+         cur:'EGP', durLbl:'Timeline: ', pickFirst:'Choose a service and a package first.',
+         nameFirst:'Please write your name.', emailFirst:'Please write your email.', sending:'...',
+         fail:'We could not save the request. Try again or message us on WhatsApp.',
+         ok1:'Done. Your order number is ', ok2:' — we emailed you the details.',
+         pay:'Pay the deposit and upload the receipt', wa:'Message us on WhatsApp', netErr:'Connection problem, try again.',
+         loading:'...', loadErr:'We could not load the prices, please refresh.', langBtn:'العربية'}
+  };
+  function t(k){ return (T[LANG] && T[LANG][k] != null) ? T[LANG][k] : (T.ar[k] || k); }
+  function applyLang(){
+    document.documentElement.lang = LANG;
+    document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) { nodes[i].textContent = t(nodes[i].getAttribute('data-i18n')); }
+    var lb = $('langBtn'); if (lb) lb.textContent = t('langBtn');
+    document.title = (LANG === 'ar' ? 'عرض سعر' : 'Get a quote') + ' — Hassan Labib Digital Services';
+  }
+  (function initLang(){
+    var q = /[?&]lang=(ar|en)/.exec(location.search || '');
+    var stored = '';
+    try { stored = localStorage.getItem('hl-lang') || ''; } catch (e) {}
+    LANG = q ? q[1] : (stored === 'en' ? 'en' : 'ar');
+    applyLang();
+    var lb = $('langBtn');
+    if (lb) lb.onclick = function(){
+      var next = LANG === 'ar' ? 'en' : 'ar';
+      try { localStorage.setItem('hl-lang', next); } catch (e) {}
+      location.href = '/quote.html?lang=' + next;
+    };
+  })();
+
   var DATA=null, PCT=20, svcId=null, opt=null;
   function rpc(fn,body){
     return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},body:JSON.stringify(body||{})}).then(function(r){return r.json()});
   }
-  function money(n){ return Number(n).toLocaleString('ar-EG')+' جنيه'; }
+  function money(n){ return Number(n).toLocaleString(LANG === 'ar' ? 'ar-EG' : 'en-US') + ' ' + t('cur'); }
 
   function renderServices(){
     var box=$('svcList'); box.innerHTML='';
@@ -127,7 +178,7 @@ input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(-
     (s.options||[]).forEach(function(o){
       var b=document.createElement('button');
       b.type='button'; b.className='opt';
-      b.innerHTML='<b>'+o.label+'</b><span>'+money(o.price)+' · مدة التنفيذ: '+o.duration+'</span>';
+      b.innerHTML='<b>'+o.label+'</b><span>'+money(o.price)+' · '+t('durLbl')+o.duration+'</span>';
       b.onclick=function(){ choose(s,o,b); };
       box.appendChild(b);
       if(!first){ first=o; firstBtn=b; }
@@ -141,30 +192,30 @@ input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(-
 
   function send(){
     var m=$('msg');
-    if(!opt){ m.className='msg err'; m.textContent='اختار الخدمة والباقة الأول.'; return; }
+    if(!opt){ m.className='msg err'; m.textContent=t('pickFirst'); return; }
     var nm=($('nm').value||'').trim(), em=($('em').value||'').trim(), ph=($('ph').value||'').trim(), dt=($('dt').value||'').trim();
-    if(!nm){ m.className='msg err'; m.textContent='اكتب اسمك.'; $('nm').focus(); return; }
-    if(!em || em.indexOf('@')<0){ m.className='msg err'; m.textContent='اكتب إيميلك.'; $('em').focus(); return; }
-    var b=$('send'); b.disabled=true; m.className='msg'; m.textContent='...';
+    if(!nm){ m.className='msg err'; m.textContent=t('nameFirst'); $('nm').focus(); return; }
+    if(!em || em.indexOf('@')<0){ m.className='msg err'; m.textContent=t('emailFirst'); $('em').focus(); return; }
+    var b=$('send'); b.disabled=true; m.className='msg'; m.textContent=t('sending');
     rpc('submit_order',{p_name:nm,p_email:em,p_phone:ph,p_option_id:opt.id,p_details:dt}).then(function(d){
       b.disabled=false;
-      if(!d||!d.ok){ m.className='msg err'; m.textContent='مقدرناش نسجل الطلب، جرّب تاني أو كلّمنا على واتساب.'; return; }
+      if(!d||!d.ok){ m.className='msg err'; m.textContent=t('fail'); return; }
       m.className='msg ok';
-      m.innerHTML='تم. رقم طلبك <b>'+d.code+'</b> — بعتنالك إيميل فيه التفاصيل.';
+      m.innerHTML=t('ok1')+'<b>'+d.code+'</b>'+t('ok2');
       var a=document.createElement('a');
-      a.className='btn'; a.href='/pay.html?code='+encodeURIComponent(d.code); a.textContent='ادفع المقدم وارفع الإيصال';
+      a.className='btn'; a.href='/pay.html?code='+encodeURIComponent(d.code); a.textContent=t('pay');
       var w=document.createElement('a');
-      w.className='btn wa'; w.href='https://wa.me/201222462332?text='+encodeURIComponent('طلب رقم '+d.code+' — '+opt.label); w.target='_blank'; w.rel='noopener'; w.textContent='كلّمنا على واتساب';
+      w.className='btn wa'; w.href='https://wa.me/201222462332?text='+encodeURIComponent('طلب رقم '+d.code+' — '+opt.label); w.target='_blank'; w.rel='noopener'; w.textContent=t('wa');
       m.parentNode.insertBefore(a, m.nextSibling);
       m.parentNode.insertBefore(w, a.nextSibling);
       b.disabled=true;
-    }).catch(function(){ b.disabled=false; m.className='msg err'; m.textContent='مشكلة في الاتصال، جرّب تاني.'; });
+    }).catch(function(){ b.disabled=false; m.className='msg err'; m.textContent=t('netErr'); });
   }
 
   $('send').onclick=send;
 
   rpc('pricing',{}).then(function(d){
-    if(!d||!d.ok){ $('svcList').innerHTML='<span class="note">مقدرناش نجيب الأسعار، جرّب تحديث الصفحة.</span>'; return; }
+    if(!d||!d.ok){ $('svcList').innerHTML='<span class="note">'+t('loadErr')+'</span>'; return; }
     DATA=d; renderServices();
   }).catch(function(){ $('svcList').innerHTML='<span class="note">مشكلة في الاتصال.</span>'; });
   rpc('pay_methods',{}).then(function(d){ if(d&&d.ok&&d.pct) PCT=Number(d.pct)||20; }).catch(function(){});
