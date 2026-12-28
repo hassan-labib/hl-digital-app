@@ -19,13 +19,6 @@
 
     function txt(b, l) { return b ? (l === 'ar' ? b.value_ar : b.value_en) : ''; }
 
-    var h1 = document.querySelector('.hero h1, .hero__text h1');
-    var hv = txt(blocks.home_hero_title, lang);
-    if (h1 && hv) h1.textContent = hv;
-    var lead = document.querySelector('.hero__lead');
-    var lv = txt(blocks.home_hero_lead, lang);
-    if (lead && lv) lead.textContent = lv;
-
     if (svc.length) {
       svc.forEach(function (s) {
         if (!s.slug) return;
@@ -47,10 +40,6 @@
         a.href = a.href.replace(/wa\.me\/\d+/, 'wa.me/' + set.whatsapp);
       });
     }
-    var ft = txt(blocks.footer_tagline, lang);
-    var fp = document.querySelector('.site-footer .footer__grid p.muted');
-    if (fp && ft) fp.textContent = ft;
-
     window.HL_SERVICES = svc;
     window.HL_SETTINGS = set;
     try {
