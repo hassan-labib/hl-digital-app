@@ -54,7 +54,7 @@
     return e;
   }
   function pill(status) {
-    var map = { pending: ['ra-pill--wait', 'قيد التحويل'], paid: ['ra-pill--ok', 'اتحوّل'], rejected: ['ra-pill--no', 'مرفوض'] };
+    var map = { pending: ['ra-pill--wait', 'قيد التحويل'], paid: ['ra-pill--ok', 'تم التحويل'], rejected: ['ra-pill--no', 'ملغي'], canceled: ['ra-pill--no', 'ملغي'] };
     var m = map[status] || ['', status];
     return el('span', 'ra-pill ' + m[0], m[1]);
   }
@@ -110,16 +110,11 @@
       if (w.status === 'pending') {
         var b1 = el('button', 'btn btn--gold btn--sm', 'اتحوّل');
         b1.type = 'button';
-        b1.onclick = function () { b1.disabled = true; setWithdraw(w.id, 'paid').then(load).catch(function () { b1.disabled = false; }); };
+        b1.onclick = function () { if (!confirm('تأكيد إتمام التحويل؟ هيتبعت للمحيل إيميل إن الفلوس وصلت.')) return; b1.disabled = true; rpc('admin_withdraw_done', { p_id: w.id }).then(load).catch(function () { b1.disabled = false; }); };
         var b2 = el('button', 'btn btn--ghost btn--sm', 'رفض');
         b2.type = 'button';
-        b2.onclick = function () { if (!confirm('ترفض طلب التحويل؟')) return; b2.disabled = true; setWithdraw(w.id, 'rejected').then(load).catch(function () { b2.disabled = false; }); };
+        b2.onclick = function () { if (!confirm('إلغاء الطلب؟ المبلغ هيرجع لرصيد المحيل ومفيش إيميل هيتبعت.')) return; b2.disabled = true; rpc('admin_withdraw_cancel', { p_id: w.id }).then(load).catch(function () { b2.disabled = false; }); };
         box.appendChild(b1); box.appendChild(b2);
-      } else if (w.status === 'paid') {
-        var b3 = el('button', 'btn btn--ghost btn--sm', 'رجّع لقيد التحويل');
-        b3.type = 'button';
-        b3.onclick = function () { setWithdraw(w.id, 'pending').then(load); };
-        box.appendChild(b3);
       }
       td7.appendChild(box); tr.appendChild(td7);
       t.appendChild(tr);
