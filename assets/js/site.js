@@ -14,6 +14,31 @@
  }
 })();
 
+
+/* Language memory: keep the language the visitor picked from page to page. */
+(function () {
+  var KEY = 'hl-lang';
+  var cur = (document.documentElement.lang || 'en').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en';
+  var link = document.querySelector('a.lang');
+  function read() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function write(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+  function target(el) { return /(^|\/)ar\//.test(el.getAttribute('href') || '') ? 'ar' : 'en'; }
+  if (link) {
+    link.addEventListener('click', function () { write(target(link)); });
+  }
+  var pref = read();
+  if (link && pref && pref !== cur) {
+    var hopped = '';
+    try { hopped = sessionStorage.getItem('hl-lang-hop') || ''; } catch (e) {}
+    if (!hopped) {
+      try { sessionStorage.setItem('hl-lang-hop', '1'); } catch (e) {}
+      location.replace(link.getAttribute('href'));
+    }
+  } else if (link) {
+    try { sessionStorage.removeItem('hl-lang-hop'); } catch (e) {}
+  }
+})();
+
 /* PWA: cache shell for offline and install */
 if ('serviceWorker' in navigator) {
  window.addEventListener('load', function () {
