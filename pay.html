@@ -90,16 +90,25 @@ input[type=file]{padding:10px}
   var KEY='sb_publishable_y7lwQT0dVgXr_h2LGcKhAQ_DuuJavvo';
   var $=function(i){return document.getElementById(i)};
   var code='';
+  var TOKEN='';
+  try{ TOKEN=(new URLSearchParams(location.search).get('t')||'').trim(); }catch(e){ TOKEN=''; }
+  function noToken(){
+    var m=document.getElementById('msg');
+    if(m){ m.className='msg err'; m.textContent='الرابط ناقص، استخدم اللينك اللي في إيميلك.'; }
+    var card=document.getElementById('p-code');
+    if(card){ card.textContent='—'; }
+  }
   function rpc(fn,body){
     return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},body:JSON.stringify(body||{})}).then(function(r){return r.json()});
   }
-  try{ var q=new URLSearchParams(location.search).get('code'); if(q){ $('code').value=q; find(); } }catch(e){}
+  try{ var q=new URLSearchParams(location.search).get('code'); if(q){ $('code').value=q; if(TOKEN){ find(); } else { noToken(); } } }catch(e){}
 
   function find(){
     var c=($('code').value||'').trim().toUpperCase();
     if(!c){ $('findMsg').className='msg err'; $('findMsg').textContent='اكتب رقم الطلب.'; return; }
     $('findMsg').className='msg'; $('findMsg').textContent='...';
-    rpc('pay_info',{p_code:c}).then(function(d){
+    if(!TOKEN){ noToken(); return; }
+    rpc('pay_info',{p_code:c,p_token:TOKEN}).then(function(d){
       if(!d||!d.ok){ $('findMsg').className='msg err'; $('findMsg').textContent='مفيش طلب بالرقم ده.'; $('payBox').hidden=true; return; }
       code=d.code;
       $('p-code').textContent=d.code;
@@ -160,7 +169,7 @@ input[type=file]{padding:10px}
     var ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
     var path=code+'-'+Date.now()+'.'+ext;
     fetch(SB+'/storage/v1/object/receipts/'+encodeURIComponent(path),{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':f.type||'image/jpeg'},body:f})
-      .then(function(r){ if(!r.ok) throw new Error('upload'); return rpc('pay_submit',{p_code:code,p_sender:sender,p_receipt:path}); })
+      .then(function(r){ if(!r.ok) throw new Error('upload'); return rpc('pay_submit',{p_code:code,p_token:TOKEN,p_sender:sender,p_receipt:path}); })
       .then(function(d){
         b.disabled=false;
         if(d&&d.ok){ m.className='msg ok'; m.textContent='وصلنا إيصالك. هنراجعه ونأكد الدفع في أقرب وقت.'; $('sender').value=''; $('file').value=''; }
