@@ -15,6 +15,18 @@
 })();
 
 
+
+/* Quote page: one page for the request form, so every quote link points there. */
+(function () {
+  try {
+    var links = document.querySelectorAll('a[href*="quote/index.html"], a[href$="/quote/"], a[href*="ar/quote"]');
+    for (var i = 0; i < links.length; i++) {
+      var h = links[i].getAttribute('href') || '';
+      if (h.indexOf('/quote/') > -1 || h.indexOf('quote/index.html') > -1) links[i].setAttribute('href', '/quote.html');
+    }
+  } catch (e) {}
+})();
+
 /* Language: the visitor's own choice is stored; a ?lang= in the link is honoured. */
 (function () {
   var KEY = 'hl-lang';
