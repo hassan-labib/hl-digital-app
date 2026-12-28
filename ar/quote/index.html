@@ -44,7 +44,7 @@
     <nav class="nav" aria-label="Main"><a href="../../index.html#services">الخدمات</a><a href="../../work/index.html">أعمالنا</a><a href="../../about/index.html">من نحن</a><a href="../../books/index.html">كتبنا</a><a href="../../shuayla/index.html">دار شعيلة</a><a href="../../contact/index.html">تواصل</a></nav>
     <div class="header-actions">
       <a class="lang" href="../../quote/index.html">English</a>
-      <a class="btn btn--gold btn--sm" href="../../quote/index.html">اطلب عرض سعر</a>
+      <a class="btn btn--gold btn--sm" href="index.html">اطلب عرض سعر</a>
     </div>
     <button class="nav-toggle" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
   </div>
@@ -73,6 +73,8 @@
       <div class="field"><label for="q-svc">الخدمة</label><select id="q-svc" name="service"><option>إنتاج الفيديو</option><option>إدارة سوشيال ميديا</option><option>تطوير المواقع</option><option>تطوير التطبيقات</option><option>التصميم والهوية</option><option>التسويق الرقمي</option></select></div>
       <div class="field"><label for="q-cur">العملة</label><select id="q-cur" name="currency"><option value="USD">دولار أمريكي (USD)</option><option value="EGP">جنيه مصري (EGP)</option></select></div>
     </div>
+    <div class="svc-pick" id="svcPick"></div>
+    <div class="svc-detail" id="svcDetail" hidden></div>
     <div class="field"><label for="q-budget">نطاق الميزانية</label><select id="q-budget" name="budget"></select><span class="note" style="margin-top:6px">اختار العملة اللي بتحسب بيها، والنطاقات بتتغير معاها.</span></div>
     <div class="field"><label for="q-details">تفاصيل المشروع</label><textarea id="q-details" name="details" required></textarea></div>
     <div class="field" id="q-turnstile" style="margin:2px 0 6px">
@@ -278,5 +280,48 @@
   <a href="https://wa.me/201222462332?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%AC%D9%8A%D8%AA%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%B3%D8%B9%D8%B1.%20%D8%A7%D9%84%D9%84%D9%8A%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%D9%87%3A%20" rel="noopener">واتساب</a>
 </div>
 <script src="../../assets/js/site.js?v=9"></script>
+<style>
+.svc-pick{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
+.svc-chip{padding:9px 14px;border-radius:999px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.svc-chip.is-on{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
+.svc-detail{border:1px solid var(--line-2);border-radius:12px;padding:14px;margin:0 0 14px;background:rgba(255,255,255,.02)}
+</style>
+<script>
+(function(){
+  var SV = [{"n": "إنتاج الفيديو", "d": "شورتس وريلز وحلقات كرتون مقصوصة على مقاس المنصة اللي هتتنشر عليها.", "b": ["شورتس من ٢٠ لـ٦٠ ثانية، وحلقة لحد دقيقتين", "صوت عربي أو إنجليزي وترجمة بالاتنين", "ملفات المشروع القابلة للتعديل بتتسلّم مع الشغل"], "t": "التسليم: الشورت في نفس اليوم، والحلقة في ٢-٤ أيام."}, {"n": "إدارة سوشيال ميديا", "d": "خطة شهرية وبوستات ورد على العملاء بصوتك.", "b": ["فيسبوك وإنستجرام وتيك توك", "٨-١٢ بوست في الشهر", "رد على الرسايل في مواعيد العمل"], "t": "البداية خلال ٣ أيام من الموافقة على الخطة."}, {"n": "تطوير المواقع", "d": "موقع سريع بالعربي والإنجليزي، باسمك وعلى استضافتك.", "b": ["لحد ٥ صفحات", "متظبط للموبايل الأول", "الدومين والاستضافة باسمك"], "t": "التسليم: ٤-٧ أيام."}, {"n": "تطوير التطبيقات", "d": "تطبيق أندرويد أو تطبيق ويب قابل للتثبيت، جاهز للنشر.", "b": ["واجهة عربية وإنجليزية", "إشعارات وتخزين بيانات", "ملف APK مع الكود ومفتاح التوقيع"], "t": "التسليم: ٥-١٠ أيام."}, {"n": "التصميم والهوية", "d": "لوجو وهوية كاملة جاهزة للطباعة والسوشيال.", "b": ["٢-٣ مقترحات لوجو", "ألوان وخطوط", "ملفات المصدر دايمًا"], "t": "التسليم: ٣-٥ أيام."}, {"n": "التسويق الرقمي", "d": "حملات وإعلانات بتقارير أسبوعية واضحة.", "b": ["إعداد الحملة والجمهور", "تصاميم مناسبة للمنصة", "تقرير أسبوعي تقدر تقراه"], "t": "البداية خلال يومين."}];
+  var sel = document.getElementById('q-svc');
+  var pick = document.getElementById('svcPick');
+  var det = document.getElementById('svcDetail');
+  if(!sel || !pick || !det) return;
+  var wrap = sel.closest('.field');
+  if (wrap) wrap.style.display = 'none';
+  function show(sv){
+    det.innerHTML = '<h3 style="font-size:17px;margin:0 0 6px">' + sv.n + '</h3>' +
+      '<p style="margin:0 0 10px;color:var(--ink-2);font-size:14.5px">' + sv.d + '</p>' +
+      '<ul style="margin:0 0 10px;padding-inline-start:18px;font-size:14.5px">' +
+      sv.b.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+      '<p class="note" style="margin:0">' + sv.t + '</p>';
+    det.hidden = false;
+  }
+  SV.forEach(function(sv){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'svc-chip'; b.textContent = sv.n;
+    b.onclick = function(){
+      sel.value = sv.n;
+      [].forEach.call(pick.children, function(c){ c.classList.remove('is-on'); });
+      b.classList.add('is-on');
+      show(sv);
+    };
+    pick.appendChild(b);
+  });
+  sel.addEventListener('change', function(){
+    var names = SV.map(function(s){ return s.n; });
+    var i = names.indexOf(sel.value);
+    if (i < 0) return;
+    [].forEach.call(pick.children, function(c, idx){ c.classList.toggle('is-on', idx === i); });
+    show(SV[i]);
+  });
+})();
+</script>
 </body>
 </html>
