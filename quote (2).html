@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عرض سعر — Hassan Labib Digital Services</title>
+<style>
+:root{--bg:#0b0d12;--card:#14171f;--line:#262b36;--ink:#f2f4f8;--muted:#a7b0c0;--gold:#f5b932;--wa:#25D366}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,Segoe UI,Arial,sans-serif}
+header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+header b{letter-spacing:.14em;font-size:13px}
+header a{color:var(--gold);text-decoration:none;font-size:14px}
+.wrap{max-width:760px;margin:0 auto;padding:26px 18px 60px}
+h1{font-size:26px;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 16px}
+.card h3{margin:0 0 12px;font-size:17px}
+.svcs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.svcs{grid-template-columns:1fr}}
+.svc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#0f1218;color:var(--ink);font:inherit;text-align:right;cursor:pointer}
+.svc.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.opt{display:block;width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#0f1218;color:var(--ink);font:inherit;text-align:right;cursor:pointer;margin-bottom:10px}
+.opt.on{border-color:var(--gold)}
+.opt b{display:block}
+.opt span{color:var(--muted);font-size:14px}
+.desc{background:#0f1218;border:1px dashed var(--line);border-radius:12px;padding:12px;color:var(--muted);margin:10px 0 0}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.amt{color:var(--gold);font-weight:700}
+label{display:block;margin:12px 0 4px;font-size:14px;color:var(--muted)}
+input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0f1218;color:var(--ink);font:inherit}
+.btn{display:inline-block;width:100%;margin-top:14px;padding:14px 18px;border:0;border-radius:12px;background:var(--gold);color:#111;font:inherit;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.wa{background:var(--wa);color:#06281a;text-decoration:none;text-align:center;margin-top:10px}
+.msg{margin:12px 0 0;font-size:14px;min-height:20px}
+.msg.err{color:#ff8080}.msg.ok{color:#7ee0a2}
+.note{color:var(--muted);font-size:13px;margin:8px 0 0}
+</style>
+</head>
+<body>
+<header>
+  <b>HASSAN LABIB — DIGITAL SERVICES</b>
+  <span style="display:flex;gap:14px;align-items:center">
+    <a href="/" data-i18n="site">الموقع</a>
+    <button id="langBtn" type="button" style="background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer">English</button>
+  </span>
+</header>
+<div class="wrap">
+  <h1 data-i18n="h1">اطلب عرض سعر</h1>
+  <p class="sub" data-i18n="sub">اختار الخدمة والباقة، والسعر ومدة التنفيذ بيظهروا قبل ما تبعت.</p>
+
+  <div class="card">
+    <h3 data-i18n="s1">١. اختار الخدمة</h3>
+    <div class="svcs" id="svcList"><span class="note">...</span></div>
+  </div>
+
+  <div class="card" id="optCard" hidden>
+    <h3 data-i18n="s2">٢. تفاصيل الباقة</h3>
+    <div id="optList"></div>
+    <p class="desc" id="optDesc" hidden></p>
+  </div>
+
+  <div class="card" id="sumCard" hidden>
+    <div class="row"><b data-i18n="svc">الخدمة</b><span id="sSvc">—</span></div>
+    <div class="row"><b data-i18n="price">السعر</b><span class="amt" id="sPrice">—</span></div>
+    <div class="row"><b data-i18n="dur">مدة التنفيذ</b><span id="sDur">—</span></div>
+    <div class="row"><b data-i18n="adv">المقدم المطلوب</b><span class="amt" id="sAdv">—</span></div>
+  </div>
+
+  <div class="card">
+    <h3 data-i18n="s3">٣. بياناتك</h3>
+    <label for="nm" data-i18n="nm">الاسم</label>
+    <input id="nm" autocomplete="name">
+    <label for="em" data-i18n="em">الإيميل</label>
+    <input id="em" type="email" dir="ltr" autocomplete="email">
+    <label for="ph" data-i18n="ph">الموبايل (اختياري)</label>
+    <input id="ph" dir="ltr" inputmode="tel" autocomplete="tel">
+    <label for="dt" data-i18n="dt">تفاصيل المشروع</label>
+    <textarea id="dt" rows="4"></textarea>
+    <button class="btn" id="send" type="button" data-i18n="send">ابعت الطلب</button>
+    <p class="msg" id="msg"></p>
+    <p class="note" data-i18n="note">بعد الإرسال هتاخد رقم طلب وتقدر تدفع المقدم من صفحة الدفع.</p>
+  </div>
+</div>
+<script>
+(function(){
+  var SB='https://kvlrbnmquhufyeqswflz.supabase.co';
+  var KEY='sb_publishable_y7lwQT0dVgXr_h2LGcKhAQ_DuuJavvo';
+  var $=function(i){return document.getElementById(i)};
+  var LANG = 'ar';
+  var T = {
+    ar: {site:'الموقع', h1:'اطلب عرض سعر', sub:'اختار الخدمة والباقة، والسعر ومدة التنفيذ بيظهروا قبل ما تبعت.',
+         s1:'١. اختار الخدمة', s2:'٢. تفاصيل الباقة', s3:'٣. بياناتك',
+         svc:'الخدمة', price:'السعر', dur:'مدة التنفيذ', adv:'المقدم المطلوب',
+         nm:'الاسم', em:'الإيميل', ph:'الموبايل (اختياري)', dt:'تفاصيل المشروع', send:'ابعت الطلب',
+         note:'بعد الإرسال هتاخد رقم طلب وتقدر تدفع المقدم من صفحة الدفع.',
+         cur:'جنيه', durLbl:'مدة التنفيذ: ', pickFirst:'اختار الخدمة والباقة الأول.',
+         nameFirst:'اكتب اسمك.', emailFirst:'اكتب إيميلك.', sending:'...',
+         fail:'مقدرناش نسجل الطلب، جرّب تاني أو كلّمنا على واتساب.',
+         ok1:'تم. رقم طلبك ', ok2:' — بعتنالك إيميل فيه التفاصيل.',
+         pay:'ادفع المقدم وارفع الإيصال', wa:'كلّمنا على واتساب', netErr:'مشكلة في الاتصال، جرّب تاني.',
+         loading:'...', loadErr:'مقدرناش نجيب الأسعار، جرّب تحديث الصفحة.', langBtn:'English'},
+    en: {site:'Site', h1:'Get a quote', sub:'Pick a service and a package. The price and the timeline show before you send.',
+         s1:'1. Choose a service', s2:'2. Package details', s3:'3. Your details',
+         svc:'Service', price:'Price', dur:'Timeline', adv:'Deposit required',
+         nm:'Name', em:'Email', ph:'Mobile (optional)', dt:'Project details', send:'Send request',
+         note:'After sending you get an order number, and you can pay the deposit from the payment page.',
+         cur:'EGP', durLbl:'Timeline: ', pickFirst:'Choose a service and a package first.',
+         nameFirst:'Please write your name.', emailFirst:'Please write your email.', sending:'...',
+         fail:'We could not save the request. Try again or message us on WhatsApp.',
+         ok1:'Done. Your order number is ', ok2:' — we emailed you the details.',
+         pay:'Pay the deposit and upload the receipt', wa:'Message us on WhatsApp', netErr:'Connection problem, try again.',
+         loading:'...', loadErr:'We could not load the prices, please refresh.', langBtn:'العربية'}
+  };
+  function t(k){ return (T[LANG] && T[LANG][k] != null) ? T[LANG][k] : (T.ar[k] || k); }
+  function applyLang(){
+    document.documentElement.lang = LANG;
+    document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) { nodes[i].textContent = t(nodes[i].getAttribute('data-i18n')); }
+    var lb = $('langBtn'); if (lb) lb.textContent = t('langBtn');
+    document.title = (LANG === 'ar' ? 'عرض سعر' : 'Get a quote') + ' — Hassan Labib Digital Services';
+  }
+  (function initLang(){
+    var q = /[?&]lang=(ar|en)/.exec(location.search || '');
+    var stored = '';
+    try { stored = localStorage.getItem('hl-lang') || ''; } catch (e) {}
+    LANG = q ? q[1] : (stored === 'en' ? 'en' : 'ar');
+    applyLang();
+    var lb = $('langBtn');
+    if (lb) lb.onclick = function(){
+      var next = LANG === 'ar' ? 'en' : 'ar';
+      try { localStorage.setItem('hl-lang', next); } catch (e) {}
+      location.href = '/quote.html?lang=' + next;
+    };
+  })();
+
+  var DATA=null, PCT=20, svcId=null, opt=null;
+  function rpc(fn,body){
+    return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},body:JSON.stringify(body||{})}).then(function(r){return r.json()});
+  }
+  function money(n){ return Number(n).toLocaleString(LANG === 'ar' ? 'ar-EG' : 'en-US') + ' ' + t('cur'); }
+
+  function renderServices(){
+    var box=$('svcList'); box.innerHTML='';
+    (DATA.services||[]).forEach(function(s){
+      var b=document.createElement('button');
+      b.type='button'; b.className='svc'; b.textContent=s.name;
+      b.onclick=function(){
+        svcId=s.id;
+        Array.prototype.forEach.call(box.children,function(c){c.classList.remove('on')});
+        b.classList.add('on');
+        renderOptions(s);
+      };
+      box.appendChild(b);
+    });
+  }
+
+  function choose(s,o,b){
+    opt=o;
+    var box=$('optList');
+    Array.prototype.forEach.call(box.children,function(c){c.classList.remove('on')});
+    if(b){ b.classList.add('on'); }
+    var d=$('optDesc');
+    if(o.desc){ d.hidden=false; d.textContent=o.desc; } else { d.hidden=true; }
+    $('sumCard').hidden=false;
+    $('sSvc').textContent=(s.name===o.label)?s.name:(s.name+' — '+o.label);
+    $('sPrice').textContent=money(o.price);
+    $('sDur').textContent=o.duration;
+    $('sAdv').textContent=money(Math.round(o.price*PCT/100))+' ('+PCT+'٪)';
+  }
+
+  function renderOptions(s){
+    var box=$('optList'); box.innerHTML='';
+    $('optCard').hidden=false;
+    var first=null, firstBtn=null;
+    (s.options||[]).forEach(function(o){
+      var b=document.createElement('button');
+      b.type='button'; b.className='opt';
+      b.innerHTML='<b>'+o.label+'</b><span>'+money(o.price)+' · '+t('durLbl')+o.duration+'</span>';
+      b.onclick=function(){ choose(s,o,b); };
+      box.appendChild(b);
+      if(!first){ first=o; firstBtn=b; }
+    });
+    if(first){ choose(s,first,firstBtn); }
+    setTimeout(function(){
+      var el=$('optCard');
+      try { el.scrollIntoView({behavior:'smooth',block:'start'}); } catch(e){ el.scrollIntoView(); }
+    }, 80);
+  }
+
+  function send(){
+    var m=$('msg');
+    if(!opt){ m.className='msg err'; m.textContent=t('pickFirst'); return; }
+    var nm=($('nm').value||'').trim(), em=($('em').value||'').trim(), ph=($('ph').value||'').trim(), dt=($('dt').value||'').trim();
+    if(!nm){ m.className='msg err'; m.textContent=t('nameFirst'); $('nm').focus(); return; }
+    if(!em || em.indexOf('@')<0){ m.className='msg err'; m.textContent=t('emailFirst'); $('em').focus(); return; }
+    var b=$('send'); b.disabled=true; m.className='msg'; m.textContent=t('sending');
+    rpc('submit_order',{p_name:nm,p_email:em,p_phone:ph,p_option_id:opt.id,p_details:dt}).then(function(d){
+      b.disabled=false;
+      if(!d||!d.ok){ m.className='msg err'; m.textContent=t('fail'); return; }
+      m.className='msg ok';
+      m.innerHTML=t('ok1')+'<b>'+d.code+'</b>'+t('ok2');
+      var a=document.createElement('a');
+      a.className='btn'; a.href='/pay.html?code='+encodeURIComponent(d.code)+(d.token?('&t='+encodeURIComponent(d.token)):''); a.textContent=t('pay');
+      var w=document.createElement('a');
+      w.className='btn wa'; w.href='https://wa.me/201222462332?text='+encodeURIComponent('طلب رقم '+d.code+' — '+opt.label); w.target='_blank'; w.rel='noopener'; w.textContent=t('wa');
+      m.parentNode.insertBefore(a, m.nextSibling);
+      m.parentNode.insertBefore(w, a.nextSibling);
+      b.disabled=true;
+    }).catch(function(){ b.disabled=false; m.className='msg err'; m.textContent=t('netErr'); });
+  }
+
+  $('send').onclick=send;
+
+  rpc('pricing',{}).then(function(d){
+    if(!d||!d.ok){ $('svcList').innerHTML='<span class="note">'+t('loadErr')+'</span>'; return; }
+    DATA=d; renderServices();
+  }).catch(function(){ $('svcList').innerHTML='<span class="note">مشكلة في الاتصال.</span>'; });
+  rpc('pay_methods',{}).then(function(d){ if(d&&d.ok&&d.pct) PCT=Number(d.pct)||20; }).catch(function(){});
+})();
+</script>
+</body>
+</html>
