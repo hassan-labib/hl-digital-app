@@ -15,7 +15,7 @@
 })();
 
 
-/* Language memory: keep the language the visitor picked from page to page. */
+/* Language: the visitor's own choice is stored; a ?lang= in the link is honoured. */
 (function () {
   var KEY = 'hl-lang';
   var cur = (document.documentElement.lang || 'en').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en';
@@ -26,17 +26,15 @@
   if (link) {
     link.addEventListener('click', function () { write(target(link)); });
   }
-  var pref = read();
-  if (link && pref && pref !== cur) {
-    var hopped = '';
-    try { hopped = sessionStorage.getItem('hl-lang-hop') || ''; } catch (e) {}
-    if (!hopped) {
-      try { sessionStorage.setItem('hl-lang-hop', '1'); } catch (e) {}
-      location.replace(link.getAttribute('href'));
+  try {
+    var m = /[?&]lang=(ar|en)/.exec(location.search || '');
+    if (m && link && m[1] !== cur) {
+      var to = link.getAttribute('href');
+      if (to) location.replace(to);
     }
-  } else if (link) {
-    try { sessionStorage.removeItem('hl-lang-hop'); } catch (e) {}
-  }
+  } catch (e) {}
+  var pref = read();
+  if (pref && pref === cur) write(cur);
 })();
 
 /* PWA: cache shell for offline and install */
