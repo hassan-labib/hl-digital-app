@@ -118,8 +118,12 @@ if ('serviceWorker' in navigator) {
 /* Quote page: the official quote form lives at /quote.html */
 (function () {
  'use strict';
- var exact = ['get a free quote','اطلب عرض سعر','احصل على عرض سعر','get a quote','request a quote','اطلب عرض السعر'];
+ var exact = ['get a free quote','اطلب عرض سعر','احصل على عرض سعر','get a quote','request a quote','اطلب عرض السعر','open the quote form'];
  var links = document.querySelectorAll('a[href]');
+ for (var k = 0; k < links.length; k++) {
+   var h = links[k].getAttribute('href') || '';
+   if (h.indexOf('quote/index.html') > -1) links[k].setAttribute('href', '/quote.html');
+ }
  for (var i = 0; i < links.length; i++) {
    var a = links[i];
    var tx = (a.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
