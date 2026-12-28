@@ -349,6 +349,10 @@
     $('d-money').textContent = 'شغلك: ' + money(stats.credited) + ' جنيه · فريقك: ' + money(stats.team_credited) +
       ' جنيه · لسه بيتحرر (' + (stats.hold_days || 7) + ' يوم): ' + money(locked) +
       ' جنيه · اتحوّل أو قيد التحويل: ' + money(stats.withdrawn) + ' جنيه · المتاح: ' + money(stats.available) + ' جنيه';
+    var early = Number(stats.released_early || 0);
+    if (early > 0) {
+      $('d-money').textContent += ' · الاستوديو فك حجز ' + money(early) + ' جنيه قبل الميعاد، وبقت متاحة للسحب';
+    }
   }
 
   function loadStats() {
@@ -541,10 +545,14 @@
   };
   $('btnOut').onclick = function () {
     R.store('hl-ref-user', null); R.store('hl-ref-key', null); user = ''; key = ''; stats = null;
+    try { document.cookie = 'hl_ref=; Max-Age=0; path=/'; } catch (e) {}
     $('f-name').value = ''; $('f-phone').value = ''; $('f-payout').value = '';
     if ($('f-pass')) { $('f-pass').value = ''; }
     if ($('l-pass')) { $('l-pass').value = ''; }
-    show('regCard');
+    if ($('l-user')) { $('l-user').value = ''; }
+    if ($('loginMsg')) { $('loginMsg').textContent = 'خرجت من حسابك.'; }
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    show('loginCard');
   };
   $('btnSavePayout').onclick = function () {
     if (!key) return msg($('moneyMsg'), 'محتاج تدخل بالكود الأول عشان تعدّل بيانات الاستلام.');
@@ -644,7 +652,10 @@
     var q = '';
     try { q = (new URLSearchParams(location.search).get('u') || '').toLowerCase(); } catch (e) {}
     if (/^[a-z0-9][a-z0-9_-]{2,19}$/.test(q)) {
-      user = q; loadStats().then(loadPayout).then(loadEmailState).catch(function () { user = ''; show('regCard'); });
+      /* A username in the link never opens someone's dashboard on its own:
+         it only fills the login box, the referrer still has to sign in. */
+      if ($('l-user')) { $('l-user').value = q; }
+      show('loginCard');
     } else {
       show('regCard');
     }
