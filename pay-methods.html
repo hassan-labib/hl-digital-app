@@ -85,7 +85,17 @@ p.lead{color:var(--mut);margin:0 0 22px}
       var map={vodafone:'m-vod',instapay:'m-inst',bank:'m-bank',paypal:'m-paypal',payoneer:'m-payoneer',western:'m-western'};
       Object.keys(map).forEach(function(k){
         var e=document.getElementById(map[k]);
-        if(e) e.textContent=d[k]||'كلّمنا على واتساب';
+        if(!e) return;
+        var card=e.closest('.card');
+        if(!d[k]){ if(card) card.hidden=true; return; }
+        e.textContent=d[k];
+        if(k==='instapay' && d.instapay_link){
+          var a=document.createElement('a');
+          a.href=d.instapay_link; a.target='_blank'; a.rel='noopener';
+          a.className='btn'; a.textContent='حوّل على إنستاباي';
+          a.style.marginTop='10px';
+          e.parentNode.insertBefore(a, e.nextSibling);
+        }
       });
       try{
         var q=new URLSearchParams(location.search).get('code');
