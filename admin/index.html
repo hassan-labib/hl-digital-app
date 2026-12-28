@@ -1,79 +1,118 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Admin sign-in | Hassan Labib Digital Services</title>
-<meta name="description" content="How to follow up on a project in progress: what you should have from us in writing, how to reach the studio, and where the tracking screen stands.">
-<link rel="canonical" href="https://hassanlabibdigital.xyz/admin/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Hassan Labib Digital Services">
-<meta property="og:title" content="Order tracking &amp; support | Hassan Labib Digital Services">
-<meta property="og:description" content="How to follow up on a project in progress: what you should have from us in writing, how to reach the studio, and where the tracking screen stands.">
-<meta property="og:url" content="https://hassanlabibdigital.xyz/support/">
-<meta property="og:image" content="https://hassanlabibdigital.xyz/og.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Order tracking &amp; support | Hassan Labib Digital Services">
-<meta name="twitter:description" content="How to follow up on a project in progress: what you should have from us in writing, how to reach the studio, and where the tracking screen stands.">
-<meta name="twitter:image" content="https://hassanlabibdigital.xyz/og.jpg">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="theme-color" content="#070d1c">
-<link rel="alternate" hreflang="en" href="https://hassanlabibdigital.xyz/admin/">
-<link rel="alternate" hreflang="ar" href="https://hassanlabibdigital.xyz/ar/support/">
-<link rel="icon" href="../logo.svg">
-<link rel="stylesheet" href="../assets/css/site.css?v=10">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "Order tracking & support", "description": "How to follow up on a project in progress: what you should have from us in writing, how to reach the studio, and where the tracking screen stands.", "url": "https://hassanlabibdigital.xyz/support/", "inLanguage": "en", "isPartOf": {"@id": "https://hassanlabibdigital.xyz/#org"}}]}</script>
+<title>لوحة الإدارة | Hassan Labib Digital Services</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="theme-color" content="#070d1c">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="../assets/css/site.css?v=13">
+<style>
+  .adm-body{background:var(--bg)}
+  .adm{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+  .adm-side{background:#060b18;border-inline-end:1px solid var(--line-soft);padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+  .adm-side .brand{margin-bottom:14px}
+  .adm-nav{display:flex;flex-direction:column;gap:4px}
+  .adm-nav a{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:10px;color:var(--ink-2);font-size:14.5px;text-decoration:none;border:1px solid transparent}
+  .adm-nav a:hover{background:rgba(255,255,255,.04);color:var(--ink)}
+  .adm-nav a.is-on{background:rgba(245,185,50,.12);border-color:rgba(245,185,50,.35);color:#f5d98a;font-weight:700}
+  .adm-nav a span.n{font-size:12px;background:rgba(255,255,255,.08);border-radius:99px;padding:1px 7px;margin-inline-start:auto}
+  .adm-side__foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--ink-2)}
+  .adm-main{padding:clamp(14px,2vw,26px);min-width:0}
+  .adm-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .adm-top h1{font-size:clamp(20px,2.4vw,26px);margin:0}
+  .adm-top .sub{color:var(--ink-2);font-size:13.5px;margin-top:4px}
+  .adm-card{background:var(--panel);border:1px solid var(--line-soft);border-radius:14px;padding:clamp(14px,2vw,20px);margin-bottom:16px}
+  .adm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+  .adm-stat{background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:13px 15px}
+  .adm-stat b{display:block;font-size:23px;line-height:1.2}
+  .adm-stat span{font-size:12.5px;color:var(--ink-2)}
+  .adm-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+  .adm-chip{padding:7px 13px;border-radius:99px;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);font:inherit;font-size:13.5px;cursor:pointer}
+  .adm-chip.is-on{background:var(--gold);border-color:var(--gold);color:#111;font-weight:700}
+  .adm-tbl-wrap{overflow-x:auto}
+  table.adm-tbl{width:100%;border-collapse:collapse;font-size:14px}
+  table.adm-tbl th,table.adm-tbl td{padding:9px 8px;border-bottom:1px solid var(--line-soft);text-align:right;vertical-align:middle}
+  table.adm-tbl th{font-size:12.5px;color:var(--ink-2);font-weight:600;white-space:nowrap}
+  table.adm-tbl tr.row{cursor:pointer}
+  table.adm-tbl tr.row:hover{background:rgba(255,255,255,.03)}
+  .pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.06);white-space:nowrap}
+  .pill--new{background:rgba(90,160,255,.16);color:#a9c9ff}
+  .pill--prog{background:rgba(245,185,50,.16);color:#f5d98a}
+  .pill--done{background:rgba(37,211,102,.14);color:#8ef0b4}
+  .pill--no{background:rgba(255,90,90,.14);color:#ffb3b3}
+  .muted{color:var(--ink-2);font-size:13px}
+  .adm-inp,select.adm-inp,textarea.adm-inp{padding:8px 10px;border-radius:9px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);color:var(--ink);font:inherit;font-size:14px;width:100%}
+  select.adm-inp{background:#0b1530}
+  .drawer{position:fixed;inset:0;background:rgba(3,7,18,.62);backdrop-filter:blur(3px);display:none;z-index:60}
+  .drawer.is-on{display:block}
+  .drawer__panel{position:absolute;inset-block:0;inset-inline-start:0;width:min(560px,100%);background:#08101f;border-inline-end:1px solid var(--line-soft);overflow-y:auto;padding:18px}
+  .drawer__head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+  .chat{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;padding:4px;margin-bottom:10px}
+  .msg{max-width:85%;padding:9px 12px;border-radius:12px;font-size:14px;white-space:pre-line}
+  .msg--c{background:rgba(255,255,255,.06);align-self:flex-start}
+  .msg--a{background:rgba(245,185,50,.14);align-self:flex-end}
+  .msg small{display:block;font-size:11px;color:var(--ink-2);margin-top:4px}
+  .msg img{max-width:220px;border-radius:9px;margin-top:6px;display:block}
+  .adm-field{margin-bottom:10px}
+  .adm-field label{display:block;font-size:12.5px;color:var(--ink-2);margin-bottom:4px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .adm-login{max-width:420px;margin:12vh auto;padding:0 16px}
+  @media(max-width:820px){
+    .adm{grid-template-columns:1fr}
+    .adm-side{position:static;height:auto;flex-direction:row;overflow-x:auto;gap:6px;padding:10px}
+    .adm-side .brand,.adm-side__foot{display:none}
+    .adm-nav{flex-direction:row}
+    .adm-nav a{white-space:nowrap}
+  }
+</style>
 </head>
-<body data-admin="1">
-<header class="site-header">
-  <div class="wrap site-header__in">
-    <a class="brand" href="../index.html">
-      <img src="../logo.svg" alt="">
-      <span><b>Hassan Labib</b><span>Digital Services</span></span>
-    </a>
-    <nav class="nav" aria-label="Main"><a href="../index.html#services">Services</a><a href="../work/index.html">Work</a><a href="../about/index.html">About</a><a href="../books/index.html">Books</a><a href="../contact/index.html">Contact</a></nav>
-    <div class="header-actions">
-      <a class="lang" href="../ar/admin/index.html">العربية</a>
-      <a class="btn btn--gold btn--sm" href="../quote/index.html">Get a free quote</a>
-    </div>
-    <button class="nav-toggle" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
+<body class="adm-body">
+
+<div class="adm-login" id="login">
+  <div class="adm-card">
+    <a class="brand" href="../index.html" style="margin-bottom:14px"><img src="../logo.svg" alt=""><span><b>Hassan Labib</b><span>Digital Services</span></span></a>
+    <h1 style="font-size:22px;margin:0 0 6px">لوحة الإدارة</h1>
+    <p class="muted" style="margin:0 0 16px">دخول الأدمن بس.</p>
+    <form id="loginForm">
+      <div class="adm-field"><label for="a-email">الإيميل</label><input class="adm-inp" id="a-email" type="email" autocomplete="username" required></div>
+      <div class="adm-field"><label for="a-pass">الباسورد</label><input class="adm-inp" id="a-pass" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn--gold btn--block" type="submit">دخول</button>
+      <p class="muted" id="loginMsg" style="margin-top:10px"></p>
+    </form>
   </div>
-  <div class="mobile-menu" id="mobileMenu" data-open="false">
-    <ul><li><a href="../index.html#services">Services</a></li><li><a href="../work/index.html">Work</a></li><li><a href="../about/index.html">About</a></li><li><a href="../books/index.html">Books</a></li><li><a href="../contact/index.html">Contact</a></li><li><a href="../ar/admin/index.html">العربية</a></li></ul>
-  </div>
-</header>
-<main id="main"><section class="page-head"><div class="wrap"><h1>Admin sign-in</h1><p class="lead">Studio only. Sign in to see orders, change a status, write a note the client sees, and reply in the conversation.</p></div></section><div id="hl-support" hidden></div></main>
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="footer__grid">
-      <div>
-        <a class="brand" href="../index.html" style="margin-bottom:14px">
-          <img src="../logo.svg" alt="">
-          <span><b>Hassan Labib</b><span>Digital Services</span></span>
-        </a>
-        <p class="muted" style="max-width:34ch">A digital studio in Cairo making video, content and websites for brands that want to be taken seriously.</p>
 </div>
-      <div><h4>Services</h4><a href="../services/ai-video/index.html">AI video production</a><a href="../services/social-media/index.html">Social media management</a><a href="../services/website-development/index.html">Website development</a><a href="../services/mobile-app-development/index.html">Mobile app development</a><a href="../services/design-branding/index.html">Design & branding</a><a href="../services/marketing-automation/index.html">Marketing & automation</a></div>
-      <div><h4>Company</h4><a href="../about/">About</a><a href="../work/">All work</a><a href="../index.html#process">How we work</a><a href="../index.html#faq">FAQ</a><a href="../quote/">Get a quote</a><a href="../support/">Order tracking &amp; support</a><a href="../contact/">Contact</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a></div>
-      <div><h4>Elsewhere</h4><a href="https://www.youtube.com/@HekayatElFawakih" rel="noopener">YouTube — cartoon series</a><a href="https://www.facebook.com/share/19rsyhPfBF/" rel="noopener">Facebook</a><a href="https://www.linkedin.com/company/hassan-labib-digital-services/" rel="noopener">LinkedIn</a><a href="../demo/lili/" rel="noopener">Demo builds</a></div>
+
+<div class="adm" id="panel" hidden>
+  <aside class="adm-side">
+    <a class="brand" href="../index.html"><img src="../logo.svg" alt=""><span><b>Hassan Labib</b><span>لوحة الإدارة</span></span></a>
+    <nav class="adm-nav" id="nav">
+      <a href="#orders" data-sec="orders">📦 الطلبات <span class="n" id="n-orders"></span></a>
+      <a href="#tickets" data-sec="tickets">🎧 التذاكر <span class="n" id="n-tickets"></span></a>
+      <a href="#withdrawals" data-sec="withdrawals">💸 التحويلات <span class="n" id="n-wd"></span></a>
+      <a href="#referrals" data-sec="referrals">🤝 الإحالات</a>
+      <a href="#services" data-sec="services">🛠️ الخدمات والأسعار</a>
+      <a href="#content" data-sec="content">✍️ محتوى الموقع</a>
+      <a href="#settings" data-sec="settings">⚙️ الإعدادات</a>
+    </nav>
+    <div class="adm-side__foot">
+      <a class="btn btn--ghost btn--sm" href="../index.html">الموقع</a>
+      <button class="btn btn--ghost btn--sm" id="logout" type="button">خروج</button>
+      <span id="who" dir="ltr"></span>
     </div>
-    <div class="footer__bottom">
-      <span>© 2026 Hassan Labib Digital Services. All rights reserved.</span>
-      <span>Cairo, Egypt · English &amp; العربية</span>
+  </aside>
+  <main class="adm-main">
+    <div class="adm-top">
+      <div><h1 id="secTitle">الطلبات</h1><div class="sub" id="secSub"></div></div>
+      <div style="display:flex;gap:8px"><button class="btn btn--ghost btn--sm" id="refresh" type="button">تحديث</button></div>
     </div>
-  </div>
-</footer>
-<div class="mobile-bar">
-  <a href="../quote/index.html">Get a free quote</a>
-  <a href="../work/index.html">Work</a>
-  <a href="https://wa.me/201222462332?text=Hi%2C%20I%20found%20your%20website%20and%20I%20would%20like%20a%20quote.%20What%20I%20need%3A%20" rel="noopener">WhatsApp</a>
+    <div id="view"></div>
+  </main>
 </div>
-<script src="../assets/js/site.js?v=8"></script>
-<script src="../assets/js/support.js" defer></script>
+
+<div class="drawer" id="drawer"><div class="drawer__panel" id="drawerBody"></div></div>
+
+<script src="../assets/js/admin-app.js?v=1"></script>
 </body>
 </html>
