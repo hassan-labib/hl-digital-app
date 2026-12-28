@@ -23,6 +23,7 @@ input[type=file]{padding:10px}
 @media(max-width:560px){.row{grid-template-columns:1fr}}
 .btn{display:inline-block;width:100%;padding:14px 18px;border:0;border-radius:10px;background:var(--gold);color:#111;font:inherit;font-weight:700;cursor:pointer;margin-top:6px}
 .btn:disabled{opacity:.6;cursor:default}
+.btn.wa{background:#25D366;color:#fff}
 .pay{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
 .pay:last-child{border:0}
 .pay span{direction:ltr;color:var(--ink);font-family:ui-monospace,monospace}
@@ -58,7 +59,12 @@ input[type=file]{padding:10px}
       <h3 style="margin:0 0 10px;font-size:17px">وسائل الدفع</h3>
       <div class="pay"><b>فودافون كاش</b><span id="p-vod">—</span></div>
       <div class="pay"><b>إنستاباي</b><span id="p-inst">—</span></div>
-      <div class="pay"><b>تحويل بنكي</b><span id="p-bank">—</span></div>
+      <a class="btn" id="inst-link" href="#" hidden style="margin-top:10px">حوّل على إنستاباي</a>
+      <div class="pay"><b>PayPal</b><span id="p-paypal" dir="ltr">—</span></div>
+      <div class="pay" id="row-payoneer" hidden><b>تحويل بنكي دولي (Payoneer)</b><span>التفاصيل على واتساب</span></div>
+      <a class="btn wa" id="payoneer-wa" href="https://wa.me/201222462332" target="_blank" rel="noopener" hidden style="margin-top:10px">كلمنا على واتساب</a>
+      <div class="pay" id="row-western" hidden><b>Western Union</b><span>التفاصيل على واتساب</span></div>
+      <a class="btn wa" id="western-wa" href="https://wa.me/201222462332" target="_blank" rel="noopener" hidden style="margin-top:10px">كلمنا على واتساب</a>
       <p class="note">حوّل المقدم بالمبلغ الظاهر فوق، وبعدها ارفع صورة التحويل هنا.</p>
     </div>
 
@@ -100,9 +106,38 @@ input[type=file]{padding:10px}
       $('p-name').textContent=d.name||'—';
       $('p-price').textContent=d.price?Number(d.price).toLocaleString('ar-EG')+' جنيه':'لسه متسعرش';
       $('p-adv').textContent=d.advance?Number(d.advance).toLocaleString('ar-EG')+' جنيه ('+d.pct+'٪)':'يتحدد بعد التسعير';
-      $('p-vod').textContent=d.vodafone||'—';
-      $('p-inst').textContent=d.instapay||'—';
-      $('p-bank').textContent=d.bank||'—';
+      var setRow=function(id,val){
+        var e=$(id); if(!e) return;
+        var row=e.closest('.pay');
+        if(!val){ if(row) row.hidden=true; return; }
+        e.textContent=val;
+      };
+      setRow('p-vod', d.vodafone);
+      setRow('p-inst', d.instapay);
+      setRow('p-paypal', d.paypal);
+      var poRow=$('row-payoneer'), poWa=$('payoneer-wa');
+      var poOn=!!(d.payoneer_show && String(d.payoneer_show)!=='0' && String(d.payoneer_show)!=='false');
+      if(poRow) poRow.hidden=!poOn;
+      if(poWa){
+        poWa.hidden=!poOn;
+        if(poOn) poWa.href='https://wa.me/201222462332?text='+encodeURIComponent('طلب رقم '+d.code+' — عايز تفاصيل التحويل البنكي الدولي (Payoneer)');
+      }
+      var wuRow=$('row-western'), wuWa=$('western-wa');
+      var wuOn=!!(d.western_show && String(d.western_show)!=='0' && String(d.western_show)!=='false');
+      if(wuRow) wuRow.hidden=!wuOn;
+      if(wuWa){
+        wuWa.hidden=!wuOn;
+        if(wuOn) wuWa.href='https://wa.me/201222462332?text='+encodeURIComponent('طلب رقم '+d.code+' — عايز تفاصيل تحويل Western Union');
+      }
+      var linkBox=$('inst-link');
+      if(linkBox){
+        if(d.instapay_link && d.instapay){
+          linkBox.hidden=false;
+          linkBox.href=d.instapay_link;
+          linkBox.target='_blank';
+          linkBox.rel='noopener';
+        } else { linkBox.hidden=true; }
+      }
       if(d.pay_status==='confirmed'){ $('findMsg').className='msg ok'; $('findMsg').textContent='الدفعة متأكدة — شكرًا.'; }
       else if(d.pay_status==='received'){ $('findMsg').className='msg ok'; $('findMsg').textContent='الإيصال وصلنا وهنراجعه.'; }
       else { $('findMsg').textContent=''; }
