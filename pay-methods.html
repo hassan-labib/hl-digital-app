@@ -57,13 +57,13 @@ p.lead{color:var(--mut);margin:0 0 22px}
   <div class="card" id="c-payoneer" hidden>
     <h3>تحويل بنكي دولي (Payoneer)</h3>
     <p>من حساب Payoneer أو من بنك برّه مصر. اسم المستلم وبيانات الحساب بتتبعت على واتساب.</p>
-    <a class="btn wa" id="payoneer-wa" href="https://wa.me/201222462332" target="_blank" rel="noopener">اطلب تفاصيل التحويل</a>
+    <a class="btn wa" id="payoneer-wa" href="https://wa.me/201222462332" target="_blank" rel="noopener">كلمنا على واتساب</a>
   </div>
 
-  <div class="card">
+  <div class="card" id="c-western" hidden>
     <h3>Western Union</h3>
-    <div class="val" id="m-western">—</div>
-    <p>حوّل من أي فرع ويسترن يونيون باسم المستلم.</p>
+    <p>حوّل من أي فرع ويسترن يونيون. اسم المستلم وبيانات التحويل بتتبعت على واتساب.</p>
+    <a class="btn wa" id="western-wa" href="https://wa.me/201222462332" target="_blank" rel="noopener">كلمنا على واتساب</a>
   </div>
 
   <div class="card">
@@ -82,7 +82,7 @@ p.lead{color:var(--mut);margin:0 0 22px}
   fetch(SB+'/rest/v1/rpc/pay_methods',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},body:'{}'})
     .then(function(r){return r.json()}).then(function(d){
       if(!d||!d.ok) return;
-      var map={vodafone:'m-vod',instapay:'m-inst',bank:'m-bank',paypal:'m-paypal',western:'m-western'};
+      var map={vodafone:'m-vod',instapay:'m-inst',bank:'m-bank',paypal:'m-paypal'};
       Object.keys(map).forEach(function(k){
         var e=document.getElementById(map[k]);
         if(!e) return;
@@ -100,6 +100,9 @@ p.lead{color:var(--mut);margin:0 0 22px}
       var poOn=!!(d.payoneer_show && String(d.payoneer_show)!=='0' && String(d.payoneer_show)!=='false');
       var poCard=document.getElementById('c-payoneer');
       if(poCard) poCard.hidden=!poOn;
+      var wuOn=!!(d.western_show && String(d.western_show)!=='0' && String(d.western_show)!=='false');
+      var wuCard=document.getElementById('c-western');
+      if(wuCard) wuCard.hidden=!wuOn;
       try{
         var q=new URLSearchParams(location.search).get('code');
         if(q){ document.getElementById('paylink').href='/pay.html?code='+encodeURIComponent(q);
