@@ -323,5 +323,58 @@
   });
 })();
 </script>
+<script src="../../assets/js/site-data.js"></script>
+<script>
+(function(){
+  function render(list){
+    var sel = document.getElementById('q-svc');
+    var pick = document.getElementById('svcPick');
+    var det = document.getElementById('svcDetail');
+    if(!sel || !pick || !list || !list.length) return;
+    var L = (document.documentElement.lang || 'en').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en';
+    var SV = list.map(function(s){
+      return {
+        n: s[L === 'ar' ? 'title_ar' : 'title_en'],
+        d: s[L === 'ar' ? 'desc_ar' : 'desc_en'] || '',
+        b: String(s[L === 'ar' ? 'details_ar' : 'details_en'] || '').split('\n').filter(function(x){ return x.trim(); }),
+        t: s[L === 'ar' ? 'eta_ar' : 'eta_en'] || '',
+        p: s.price_from ? (L === 'ar' ? 'يبدأ من ' : 'From ') + Number(s.price_from).toLocaleString(L === 'ar' ? 'ar-EG' : 'en-US') + ' ' + (s.currency === 'EGP' ? (L === 'ar' ? 'جنيه' : 'EGP') : (s.currency || '')) : ''
+      };
+    });
+    sel.innerHTML = '';
+    SV.forEach(function(s){ var o = document.createElement('option'); o.textContent = s.n; sel.appendChild(o); });
+    pick.innerHTML = '';
+    var wrap = sel.closest('.field'); if (wrap) wrap.style.display = 'none';
+    function show(sv){
+      det.innerHTML = '<h3 style="font-size:17px;margin:0 0 6px">' + sv.n + '</h3>' +
+        (sv.p ? '<p style="margin:0 0 8px;font-weight:700;color:var(--gold)">' + sv.p + '</p>' : '') +
+        (sv.d ? '<p style="margin:0 0 10px;color:var(--ink-2);font-size:14.5px">' + sv.d + '</p>' : '') +
+        (sv.b.length ? '<ul style="margin:0 0 10px;padding-inline-start:18px;font-size:14.5px">' + sv.b.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
+        (sv.t ? '<p class="note" style="margin:0">' + sv.t + '</p>' : '');
+      det.hidden = false;
+    }
+    SV.forEach(function(sv){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'svc-chip'; b.textContent = sv.n;
+      b.onclick = function(){
+        sel.value = sv.n;
+        [].forEach.call(pick.children, function(c){ c.classList.remove('is-on'); });
+        b.classList.add('is-on');
+        show(sv);
+      };
+      pick.appendChild(b);
+    });
+    sel.addEventListener('change', function(){
+      var names = SV.map(function(s){ return s.n; });
+      var i = names.indexOf(sel.value);
+      if (i < 0) return;
+      [].forEach.call(pick.children, function(c, idx){ c.classList.toggle('is-on', idx === i); });
+      show(SV[i]);
+    });
+  }
+  if (window.HL_SERVICES) render(window.HL_SERVICES);
+  document.addEventListener('hl-data', function(e){ render((e.detail || {}).services); });
+})();
+</script>
 </body>
 </html>
