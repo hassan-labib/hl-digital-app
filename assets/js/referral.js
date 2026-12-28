@@ -115,3 +115,43 @@
     wa: waLink, store: ls, read: lr
   };
 })();
+
+/* Withdraw status: shows the latest withdrawal request state on the referrer dashboard */
+(function () {
+  'use strict';
+  var SB = 'https://kvlrbnmquhufyeqswflz.supabase.co';
+  var KEY = 'sb_publishable_y7lwQT0dVgXr_h2LGcKhAQ_DuuJavvo';
+  var user = null, pass = null, last = '';
+  var of = window.fetch;
+  window.fetch = function (u, o) {
+    try {
+      if (o && typeof o.body === 'string' && o.body.indexOf('p_username') > -1) {
+        var b = JSON.parse(o.body);
+        if (b && b.p_username && b.p_key) { user = b.p_username; pass = b.p_key; }
+      }
+    } catch (e) {}
+    return of.apply(this, arguments);
+  };
+  function money(n) { return Number(n || 0).toLocaleString('ar-EG', { maximumFractionDigits: 0 }); }
+  function when(iso) { try { return new Date(iso).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }); } catch (e) { return ''; } }
+  function render() {
+    var btn = document.getElementById('btnWithdraw');
+    if (!btn) return;
+    var p = document.getElementById('wdState');
+    if (!p) { p = document.createElement('p'); p.id = 'wdState'; p.className = 'muted'; btn.parentNode.insertBefore(p, btn.nextSibling); }
+    if (!user || !pass) return;
+    of.call(window, SB + '/rest/v1/rpc/referral_withdraw_state', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': KEY, 'Authorization': 'Bearer ' + KEY },
+      body: JSON.stringify({ p_username: user, p_key: pass })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok || !d.status) { p.textContent = ''; return; }
+      var t = '';
+      if (d.status === 'pending') { t = 'طلب سحب ' + money(d.amount) + ' جنيه قيد التنفيذ — طلبته ' + when(d.created_at) + '.'; }
+      else if (d.status === 'paid') { t = 'تم تحويل ' + money(d.amount) + ' جنيه' + (d.handled_at ? ' في ' + when(d.handled_at) : '') + '. مبروك!'; }
+      else if (d.status === 'canceled' || d.status === 'rejected') { t = 'طلب سحب ' + money(d.amount) + ' جنيه اتلغى ورجع لرصيدك.'; }
+      if (t !== last) { p.textContent = t; last = t; }
+    }).catch(function () {});
+  }
+  setInterval(render, 4000);
+})();
