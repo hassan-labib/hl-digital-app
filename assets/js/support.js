@@ -22,6 +22,7 @@
   } catch (e) {}
   var SELF = (document.currentScript && document.currentScript.src) || '';
   var ROOT = SELF.replace(/assets\/js\/support\.js.*$/, '');
+  var TOKEN = '';
   function lsRead(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function devId() {
     var salt = lsRead('hl-dev');
@@ -243,7 +244,7 @@
 
   function load() {
     if (!curCode) return Promise.resolve();
-    return api('/rest/v1/rpc/track_order', { method: 'POST', body: { p_code: curCode } })
+    return api('/rest/v1/rpc/track_order', { method: 'POST', body: { p_code: curCode, p_token: TOKEN } })
       .then(show)
       .catch(function () { show(null); document.getElementById('hl-state').textContent = T.netErr; });
   }
@@ -252,7 +253,7 @@
     if (poll) clearInterval(poll);
     poll = setInterval(function () {
       if (document.hidden || !curCode) return;
-      api('/rest/v1/rpc/track_order', { method: 'POST', body: { p_code: curCode } })
+      api('/rest/v1/rpc/track_order', { method: 'POST', body: { p_code: curCode, p_token: TOKEN } })
         .then(function (d) {
           var box = document.getElementById('hl-thread');
           var n = (d && d.messages) ? d.messages.length : 0;
@@ -498,10 +499,16 @@
     var fromUrl = '';
     try {
       var qp = new URLSearchParams(location.search);
+      TOKEN = (qp.get('t') || '').trim();
       fromUrl = (qp.get('code') || '').trim().toUpperCase();
       if (!fromUrl && location.hash && /^#HL-/i.test(location.hash)) fromUrl = location.hash.slice(1).toUpperCase();
     } catch (e) {}
     var saved = fromUrl || read('hl-chat');
+    if (fromUrl && !TOKEN) {
+      var mm = document.getElementById('hl-state');
+      if (mm) mm.textContent = 'الرابط ناقص، استخدم اللينك اللي في إيميلك.';
+      return;
+    }
     if (saved) {
       curCode = saved; inp.value = saved;
       res.hidden = false;
