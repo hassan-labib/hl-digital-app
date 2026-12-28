@@ -73,6 +73,8 @@
       <div class="field"><label for="q-svc">Service</label><select id="q-svc" name="service"><option>Video production</option><option>Social media management</option><option>Website development</option><option>App development</option><option>Design &amp; identity</option><option>Digital marketing</option></select></div>
       <div class="field"><label for="q-cur">Currency</label><select id="q-cur" name="currency"><option value="USD">USD — US dollar</option><option value="EGP">EGP — Egyptian pound</option></select></div>
     </div>
+    <div class="svc-pick" id="svcPick"></div>
+    <div class="svc-detail" id="svcDetail" hidden></div>
     <div class="field"><label for="q-budget">Budget range</label><select id="q-budget" name="budget"></select><span class="note" style="margin-top:6px">Choose the currency you think in; the ranges change with it.</span></div>
     <div class="field"><label for="q-details">Project details</label><textarea id="q-details" name="details" required></textarea></div>
     <div class="field" id="q-turnstile" style="margin:2px 0 6px">
@@ -278,5 +280,48 @@
   <a href="https://wa.me/201222462332?text=Hi%2C%20I%20found%20your%20website%20and%20I%20would%20like%20a%20quote.%20What%20I%20need%3A%20" rel="noopener">WhatsApp</a>
 </div>
 <script src="../assets/js/site.js?v=9"></script>
+<style>
+.svc-pick{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
+.svc-chip{padding:9px 14px;border-radius:999px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.svc-chip.is-on{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
+.svc-detail{border:1px solid var(--line-2);border-radius:12px;padding:14px;margin:0 0 14px;background:rgba(255,255,255,.02)}
+</style>
+<script>
+(function(){
+  var SV = [{"n": "Video production", "d": "Shorts, reels and cartoon episodes cut for the platform they run on.", "b": ["Shorts 20-60 seconds, episodes up to about 2 minutes", "Arabic or English voice, subtitles in both", "Editable project files handed over with the work"], "t": "Delivery: a short in the same day, an episode in 2-4 days."}, {"n": "Social media management", "d": "A monthly plan, the posts, and replies to customers in your voice.", "b": ["Facebook, Instagram and TikTok", "8-12 posts a month", "Replies during working hours"], "t": "Starts within 3 days of the plan being approved."}, {"n": "Website development", "d": "A fast site in Arabic and English, on your own domain and hosting.", "b": ["Up to 5 pages", "Built for phones first", "Domain and hosting in your name"], "t": "Delivery: 4-7 days."}, {"n": "App development", "d": "An Android app or an installable web app, built to be published.", "b": ["Arabic and English interface", "Notifications and stored data", "APK plus the source and signing key"], "t": "Delivery: 5-10 days."}, {"n": "Design & identity", "d": "A logo and a full identity ready for print and social.", "b": ["2-3 logo directions", "Colours and type", "Source files, always"], "t": "Delivery: 3-5 days."}, {"n": "Digital marketing", "d": "Campaigns and ads with clear weekly reporting.", "b": ["Campaign setup and audience", "Creative that fits the platform", "A weekly report you can read"], "t": "Starts within 2 days."}];
+  var sel = document.getElementById('q-svc');
+  var pick = document.getElementById('svcPick');
+  var det = document.getElementById('svcDetail');
+  if(!sel || !pick || !det) return;
+  var wrap = sel.closest('.field');
+  if (wrap) wrap.style.display = 'none';
+  function show(sv){
+    det.innerHTML = '<h3 style="font-size:17px;margin:0 0 6px">' + sv.n + '</h3>' +
+      '<p style="margin:0 0 10px;color:var(--ink-2);font-size:14.5px">' + sv.d + '</p>' +
+      '<ul style="margin:0 0 10px;padding-inline-start:18px;font-size:14.5px">' +
+      sv.b.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+      '<p class="note" style="margin:0">' + sv.t + '</p>';
+    det.hidden = false;
+  }
+  SV.forEach(function(sv){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'svc-chip'; b.textContent = sv.n;
+    b.onclick = function(){
+      sel.value = sv.n;
+      [].forEach.call(pick.children, function(c){ c.classList.remove('is-on'); });
+      b.classList.add('is-on');
+      show(sv);
+    };
+    pick.appendChild(b);
+  });
+  sel.addEventListener('change', function(){
+    var names = SV.map(function(s){ return s.n; });
+    var i = names.indexOf(sel.value);
+    if (i < 0) return;
+    [].forEach.call(pick.children, function(c, idx){ c.classList.toggle('is-on', idx === i); });
+    show(SV[i]);
+  });
+})();
+</script>
 </body>
 </html>
