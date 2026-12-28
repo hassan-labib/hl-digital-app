@@ -120,7 +120,7 @@ input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(-
         var d=$('optDesc');
         if(o.desc){ d.hidden=false; d.textContent=o.desc; } else { d.hidden=true; }
         $('sumCard').hidden=false;
-        $('sSvc').textContent=s.name+' — '+o.label;
+        $('sSvc').textContent=(s.name===o.label)?s.name:(s.name+' — '+o.label);
         $('sPrice').textContent=money(o.price);
         $('sDur').textContent=o.duration;
         $('sAdv').textContent=money(Math.round(o.price*PCT/100))+' ('+PCT+'٪)';
