@@ -174,7 +174,7 @@
         <div class="rf-stat"><b id="s-visitors">0</b><span>دخلوا من لينكك</span></div>
         <div class="rf-stat"><b id="s-deals">0</b><span>صفقات جاية منك</span></div>
         <div class="rf-stat"><b id="s-paid">0</b><span>صفقات العميل دفعها</span></div>
-        <div class="rf-stat"><b id="s-balance">0</b><span>رصيدك (إجمالي مكتسب)</span></div>
+        <div class="rf-stat"><b id="s-balance">0</b><span>إجمالي مكتسب (كل الوقت)</span></div>
       </div>
       <p class="note" id="s-team" style="margin-top:10px"></p>
     </div>
@@ -182,9 +182,12 @@
     <div class="card" style="margin-bottom:16px">
       <h3 style="font-size:19px;margin-bottom:10px">الفلوس</h3>
       <div class="rf-grid" style="grid-template-columns:repeat(2,1fr);margin-top:4px">
-        <div class="rf-stat"><b id="s-earned">0</b><span>رصيدك — إجمالي مكتسب (جنيه)</span></div>
-        <div class="rf-stat"><b id="s-avail2">0</b><span>المتاح للسحب (جنيه)</span></div>
+        <div class="rf-stat"><b id="s-earned">0</b><span>إجمالي مكتسب (جنيه)</span></div>
+        <div class="rf-stat"><b id="s-avail2">0</b><span>المتاح للسحب دلوقتي (جنيه)</span></div>
+        <div class="rf-stat"><b id="s-withdrawn">0</b><span>تم السحب (جنيه)</span></div>
+        <div class="rf-stat"><b id="s-held">0</b><span>محجوز — لسه بيتحرر (جنيه)</span></div>
       </div>
+      <p class="muted" id="s-wd-note" style="margin:8px 0 0;font-size:13px"></p>
       <p class="muted" id="d-money" style="margin-bottom:6px">—</p>
       <div id="payoutBox" hidden>
         <div class="rf-row" style="margin-top:12px">
@@ -353,6 +356,23 @@
     if (early > 0) {
       $('d-money').textContent += ' · الاستوديو فك حجز ' + money(early) + ' جنيه قبل الميعاد، وبقت متاحة للسحب';
     }
+    var unlockedTotal = Number(stats.unlocked || 0) + Number(stats.team_unlocked || 0);
+    var lockedNow = Math.max(0, earned - unlockedTotal);
+    var withdrawnNow = Number(stats.withdrawn || 0);
+    var availNow = Math.max(0, Number(stats.available || 0));
+    if ($('s-held')) $('s-held').textContent = money(lockedNow);
+    if ($('s-withdrawn')) $('s-withdrawn').textContent = money(withdrawnNow);
+    var lastPay = (stats.payouts && stats.payouts.length) ? stats.payouts[0] : null;
+    if ($('s-wd-note')) {
+      $('s-wd-note').textContent = lastPay
+        ? 'آخر تحويل: ' + money(lastPay.amount) + ' جنيه · ' + (STATUS[lastPay.status] || lastPay.status) + ' · ' +
+          new Date(lastPay.created_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' })
+        : 'لسه مفيش تحويلات.';
+    }
+    $('d-money').textContent = 'إجمالي مكتسب: ' + money(earned) + ' جنيه = المتاح ' + money(availNow) +
+      ' + تم السحب ' + money(withdrawnNow) + ' + محجوز ' + money(lockedNow) +
+      ' · شغلك: ' + money(stats.credited) + ' · فريقك: ' + money(stats.team_credited) +
+      ' · الحجز ' + (stats.hold_days || 7) + ' يوم بعد ما العميل يدفع';
   }
 
   function loadStats() {
