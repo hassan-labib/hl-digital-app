@@ -122,8 +122,8 @@
 
     /* orders + deals */
     var o = $('ordTable'); o.innerHTML = '';
-    o.appendChild(row(['كود الطلب', 'العميل', 'الحالة', 'المُحيل', 'قيمة الشغل', 'العميل دفع', 'المكافأة', 'فوقه (٢٪)', '']));
-    if (!orders.length) { var tr2 = el('tr'); var td3 = el('td', 'ra-muted', 'مفيش طلبات.'); td3.colSpan = 9; tr2.appendChild(td3); o.appendChild(tr2); }
+    o.appendChild(row(['كود الطلب', 'العميل', 'الحالة', 'المُحيل', 'قيمة الشغل', 'العميل دفع', 'المكافأة', 'فوقه (٢٪)', 'الحجز', '']));
+    if (!orders.length) { var tr2 = el('tr'); var td3 = el('td', 'ra-muted', 'مفيش طلبات.'); td3.colSpan = 10; tr2.appendChild(td3); o.appendChild(tr2); }
     orders.forEach(function (ord) {
       var d = byCode[ord.code] || null;
       var tr = el('tr');
@@ -146,6 +146,40 @@
       var tdUp = el('td');
       tdUp.innerHTML = d && d.upline ? ('<span dir="ltr">' + d.upline + '</span><br>' + (d.paid ? '<b>' + money(d.upline_reward) + '</b>' : '<span class="ra-muted">—</span>')) : '<span class="ra-muted">—</span>';
       tr.appendChild(tdUp);
+      var tdHold = el('td');
+      if (d && d.paid && Number(d.amount) > 0) {
+        var hd = Number(data.hold_days || 7);
+        var paidAt = d.paid_at ? new Date(d.paid_at).getTime() : 0;
+        var within = paidAt && (Date.now() - paidAt) < hd * 86400000;
+        if (d.released_at) {
+          tdHold.innerHTML = '<span class="ra-pill ra-pill--ok">مفكوك قبل الميعاد</span><br><span class="ra-muted">' +
+            (d.released_by || '') + ' · ' + when(d.released_at) + '</span>';
+          var ub = el('button', 'btn btn--ghost btn--sm', 'رجّع الحجز');
+          ub.type = 'button'; ub.style.marginTop = '4px';
+          ub.onclick = function () {
+            if (!confirm('ترجّع حجز ' + money(d.amount) + ' جنيه لـ ' + (d.username || '') + ' على الطلب ' + ord.code + '؟')) return;
+            ub.disabled = true;
+            rpc('admin_hold_undo', { p_username: d.username, p_code: ord.code }).then(load).catch(function () { ub.disabled = false; });
+          };
+          tdHold.appendChild(ub);
+        } else if (within) {
+          tdHold.innerHTML = '<span class="ra-pill ra-pill--wait">محجوز</span><br><span class="ra-muted">' + money(d.amount) + ' جنيه لحد ' +
+            new Date(paidAt + hd * 86400000).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + '</span>';
+          var rb = el('button', 'btn btn--gold btn--sm', 'فك الحجز قبل الميعاد');
+          rb.type = 'button'; rb.style.marginTop = '4px';
+          rb.onclick = function () {
+            if (!confirm('تفك حجز ' + money(d.amount) + ' جنيه لـ ' + (d.username || '') + ' على الطلب ' + ord.code + '؟\nهتبقى قابلة للسحب على طول.')) return;
+            rb.disabled = true;
+            rpc('admin_hold_release', { p_username: d.username, p_code: ord.code, p_note: 'فك حجز من لوحة الإدارة' }).then(load).catch(function () { rb.disabled = false; });
+          };
+          tdHold.appendChild(rb);
+        } else {
+          tdHold.innerHTML = '<span class="ra-muted">متاح — الميعاد عدّى</span>';
+        }
+      } else {
+        tdHold.innerHTML = '<span class="ra-muted">—</span>';
+      }
+      tr.appendChild(tdHold);
       var tdSave = el('td'); var sv = el('button', 'btn btn--ghost btn--sm', 'حفظ'); sv.type = 'button';
       sv.onclick = function () {
         sv.disabled = true;
@@ -243,8 +277,8 @@
 
     /* referrers */
     var r = $('refTable'); r.innerHTML = '';
-    r.appendChild(row(['الاسم', 'اللينك', 'الموبايل', 'الاستلام', 'جابه', 'زوار', 'صفقات', 'محسوب', 'فريقه', 'متاح', '']));
-    if (!refs.length) { var tr3 = el('tr'); var td4 = el('td', 'ra-muted', 'مفيش مُحيلين لسه.'); td4.colSpan = 11; tr3.appendChild(td4); r.appendChild(tr3); }
+    r.appendChild(row(['الاسم', 'اللينك', 'الموبايل', 'الاستلام', 'جابه', 'زوار', 'صفقات', 'محسوب', 'فريقه', 'متاح', 'الحجز', '']));
+    if (!refs.length) { var tr3 = el('tr'); var td4 = el('td', 'ra-muted', 'مفيش مُحيلين لسه.'); td4.colSpan = 12; tr3.appendChild(td4); r.appendChild(tr3); }
     refs.forEach(function (x) {
       var tr = el('tr');
       tr.appendChild(el('td', null, x.name + (x.active ? '' : ' (موقوف)')));
@@ -257,6 +291,21 @@
       var cr = el('td'); cr.innerHTML = money(x.credited) + (Number(x.team_credited) ? ' <span class="ra-muted">+' + money(x.team_credited) + ' فريق</span>' : ''); tr.appendChild(cr);
       tr.appendChild(el('td', null, money(x.team)));
       var av = el('td'); av.innerHTML = '<b>' + money(x.available) + '</b>'; tr.appendChild(av);
+      var hc = el('td');
+      if (Number(x.held) > 0) {
+        hc.innerHTML = '<b>' + money(x.held) + '</b>';
+        var hb = el('button', 'btn btn--gold btn--sm', 'فك كل الحجز');
+        hb.type = 'button'; hb.style.marginTop = '4px';
+        hb.onclick = function () {
+          if (!confirm('تفك كل حجز ' + x.name + ' (' + money(x.held) + ' جنيه)؟\nهيبقى متاح للسحب على طول.')) return;
+          hb.disabled = true;
+          rpc('admin_hold_release', { p_username: x.username, p_note: 'فك كل الحجوزات من لوحة الإدارة' }).then(load).catch(function () { hb.disabled = false; });
+        };
+        hc.appendChild(hb);
+      } else {
+        hc.innerHTML = '<span class="ra-muted">—</span>';
+      }
+      tr.appendChild(hc);
       var tb = el('td'); var b = el('button', 'btn btn--ghost btn--sm', x.active ? 'إيقاف' : 'تشغيل');
       b.type = 'button';
       b.onclick = function () {
@@ -266,6 +315,41 @@
       tb.appendChild(b); tr.appendChild(tb);
       r.appendChild(tr);
     });
+
+    /* hold-release log */
+    var refTbl = $('refTable');
+    if (refTbl && refTbl.closest) {
+      var host = refTbl.closest('.ra-card');
+      var oldCard = document.getElementById('holdLogCard');
+      if (oldCard) { oldCard.parentNode.removeChild(oldCard); }
+      var lg = data.hold_log || [];
+      var card = document.createElement('div');
+      card.className = 'ra-card'; card.id = 'holdLogCard';
+      var hh = document.createElement('h2'); hh.className = 'ra-t'; hh.textContent = 'سجل فك الحجز';
+      card.appendChild(hh);
+      var nn = document.createElement('p'); nn.className = 'ra-muted';
+      nn.textContent = 'آخر العمليات: مين فك الحجز أو رجّعه، وامتى، وبكام.';
+      card.appendChild(nn);
+      var wrap = document.createElement('div'); wrap.className = 'ra-wrap';
+      var t2 = document.createElement('table'); t2.className = 'ra-table';
+      t2.appendChild(row(['الوقت', 'المُحيل', 'الطلب', 'المبلغ', 'العملية', 'بواسطة']));
+      if (!lg.length) {
+        var trl = el('tr'); var tdl = el('td', 'ra-muted', 'مفيش عمليات لسه.'); tdl.colSpan = 6; trl.appendChild(tdl); t2.appendChild(trl);
+      }
+      lg.forEach(function (g) {
+        var trg = el('tr');
+        trg.appendChild(el('td', 'ra-muted', when(g.at)));
+        trg.appendChild(el('td', null, g.name || g.username));
+        trg.appendChild(el('td', null, g.code === '*' ? 'كل الطلبات' : g.code));
+        trg.appendChild(el('td', null, money(g.amount)));
+        trg.appendChild(el('td', null, g.action === 'release' ? 'فك الحجز' : 'رجّع الحجز'));
+        trg.appendChild(el('td', 'ra-muted', g.by_email || ''));
+        t2.appendChild(trg);
+      });
+      wrap.appendChild(t2); card.appendChild(wrap);
+      if (host && host.parentNode) { host.parentNode.insertBefore(card, host); }
+      else { $('app').appendChild(card); }
+    }
   }
 
   function row(cells) {
