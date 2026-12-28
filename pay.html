@@ -103,7 +103,7 @@ input[type=file]{padding:10px}
       if(!d||!d.ok){ $('findMsg').className='msg err'; $('findMsg').textContent='مفيش طلب بالرقم ده.'; $('payBox').hidden=true; return; }
       code=d.code;
       $('p-code').textContent=d.code;
-      $('p-name').textContent=d.name||'—';
+      $('p-name').textContent=d.service||d.name||'—';
       $('p-price').textContent=d.price?Number(d.price).toLocaleString('ar-EG')+' جنيه':'لسه متسعرش';
       $('p-adv').textContent=d.advance?Number(d.advance).toLocaleString('ar-EG')+' جنيه ('+d.pct+'٪)':'يتحدد بعد التسعير';
       var setRow=function(id,val){
