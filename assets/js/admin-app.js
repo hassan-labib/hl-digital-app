@@ -720,10 +720,22 @@
       return api('/auth/v1/factors', { method: 'POST', token: tok, body: { factor_type: 'totp', friendly_name: 'Admin' } });
     }).then(function (r) {
       var t = (r && r.totp) || {};
+      var issuer = '', account = '';
+      try {
+        var m = String(t.uri || '').match(/^otpauth:\/\/totp\/([^?]*)/i);
+        if (m) { var lbl = decodeURIComponent(m[1]); var parts = lbl.split(':'); account = parts.pop() || ''; issuer = parts.join(':') || ''; }
+      } catch (e) {}
+      var keyGroups = String(t.secret || '').replace(/\s+/g, '').match(/.{1,4}/g) || [];
       var box = mfaPanel('<div class="adm-card"><h1 style="font-size:20px;margin:0 0 6px">تفعيل التحقق بخطوتين</h1>' +
         '<p class="muted">امسح الكود بتطبيق Google Authenticator أو أي تطبيق مصادقة، وبعدين اكتب الكود اللي هيظهر.</p>' +
         (t.qr_code ? '<img alt="QR" src="' + t.qr_code + '" style="width:190px;height:190px;background:#fff;padding:8px;border-radius:10px;display:block;margin:10px auto">' : '') +
-        (t.secret ? '<p class="muted" style="text-align:center" dir="ltr">' + t.secret + '</p>' : '') +
+        (t.secret ?
+          '<div style="margin:10px 0 4px;padding:10px 12px;border:1px solid rgba(245,185,50,.45);border-radius:10px;background:rgba(245,185,50,.06)">' +
+            '<div style="font-size:12px;color:#9fb0d0;margin-bottom:4px">النوع: TOTP (تطبيق مصادقة)' + (issuer ? ' · الجهة: ' + issuer : '') + (account ? ' · الحساب: ' + account : '') + '</div>' +
+            '<div id="mfaSecret" dir="ltr" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;letter-spacing:.5px;line-height:1.7;word-break:break-all;-webkit-user-select:all;user-select:all">' + keyGroups.join(' ') + '</div>' +
+            '<button class="btn btn--ghost btn--sm" type="button" id="copySecret" style="margin-top:8px">نسخ المفتاح</button>' +
+          '</div>' +
+          '<p class="muted" style="margin:0 0 10px">لو بتفتح من الموبايل، استخدم إدخال المفتاح يدويًا في التطبيق.</p>' : '') +
         '<form id="enrForm"><div class="adm-field"><label for="enrCode">الكود</label>' +
         '<input class="adm-inp" id="enrCode" inputmode="numeric" maxlength="6" dir="ltr" required></div>' +
         '<button class="btn btn--gold btn--block" type="submit">تفعيل</button>' +
@@ -731,6 +743,19 @@
         '<p class="muted" id="enrMsg" style="margin-top:10px"></p></form></div>');
       var form = box.querySelector('#enrForm'), inp = box.querySelector('#enrCode'), msg = box.querySelector('#enrMsg');
       box.querySelector('#enrSkip').onclick = function () { hideMfa(); showPanel(); route(); };
+      var cb = box.querySelector('#copySecret');
+      if (cb) cb.onclick = function () {
+        var txt = String(t.secret || '');
+        var done = function () { cb.textContent = 'اتنسخ ✓'; setTimeout(function () { cb.textContent = 'نسخ المفتاح'; }, 1800); };
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () {});
+          else {
+            var r = document.createRange(); r.selectNodeContents(box.querySelector('#mfaSecret'));
+            var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+            document.execCommand('copy'); done();
+          }
+        } catch (e) {}
+      };
       form.onsubmit = function (ev) {
         ev.preventDefault();
         var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
