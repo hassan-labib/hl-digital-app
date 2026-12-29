@@ -358,7 +358,7 @@
       tr.appendChild(el('td', null, o.code)).setAttribute('dir', 'ltr');
       tr.appendChild(el('td', null, o.name || '—'));
       tr.appendChild(el('td', 'muted', (o.note || '—').slice(0, 40)));
-      tr.appendChild(el('td', null, money(o.price) + (o.price ? ' ج' : '')));
+      tr.appendChild(el('td', null, money(o.price) + (o.price ? (o.currency === 'USD' ? ' $' : ' ج') : '')));
       var st = el('td'); st.appendChild(pill(o.status)); tr.appendChild(st);
       tr.appendChild(el('td', 'muted', when(o.created_at)));
       var op = el('td'); var b = el('button', 'btn btn--ghost btn--sm', 'فتح'); b.type = 'button';
@@ -407,7 +407,14 @@
         if (o.status === s) op.selected = true;
         status.appendChild(op);
       });
-      g.appendChild(field('السعر (جنيه)', price));
+      var curr = el('select', 'adm-inp');
+      [['EGP', 'جنيه (EGP)'], ['USD', 'دولار (USD)']].forEach(function (c) {
+        var op = el('option', null, c[1]); op.value = c[0];
+        if ((o.currency || 'EGP') === c[0]) op.selected = true;
+        curr.appendChild(op);
+      });
+      g.appendChild(field('السعر', price));
+      g.appendChild(field('العملة', curr));
       g.appendChild(field('المدة', eta));
       g.appendChild(field('الحالة', status));
       g.appendChild(field('إيميل العميل', email));
@@ -418,7 +425,7 @@
       var saveB = el('button', 'btn btn--gold btn--sm', 'حفظ'); saveB.type = 'button';
       saveB.onclick = function () {
         saveB.disabled = true;
-        rpc('admin_order_set', { p_code: code, p_status: status.value, p_price: price.value === '' ? null : Number(price.value), p_eta: eta.value.trim() })
+        rpc('admin_order_set', { p_code: code, p_status: status.value, p_price: price.value === '' ? null : Number(price.value), p_eta: eta.value.trim(), p_currency: curr.value })
           .then(function () { return rpc('set_client_email', { p_code: code, p_email: email.value.trim() }); })
           .then(function () { saveB.disabled = false; loadOrders(); openOrder(code); })
           .catch(function (x) { saveB.disabled = false; if (!needLogin(x)) alert('مش قادر أحفظ: ' + x.message); });
