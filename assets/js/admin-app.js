@@ -696,8 +696,19 @@
       '<form id="mfaForm"><div class="adm-field"><label for="mfaCode">الكود</label>' +
       '<input class="adm-inp" id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" required></div>' +
       '<button class="btn btn--gold btn--block" type="submit">تأكيد</button>' +
+      '<p class="muted" style="margin:10px 0 0"><a href="#" id="rcLink" style="color:#f5d98a">فقدت التطبيق؟ استخدم كود استرداد</a></p>' +
       '<p class="muted" id="mfaMsg" style="margin-top:10px"></p></form></div>');
     var form = box.querySelector('#mfaForm'), inp = box.querySelector('#mfaCode'), msg = box.querySelector('#mfaMsg');
+    var rl = box.querySelector('#rcLink');
+    if (rl) rl.onclick = function (ev) {
+      ev.preventDefault();
+      var code = prompt('اكتب كود الاسترداد');
+      if (!code) return;
+      fetch(SB + '/rest/v1/rpc/admin_mfa_recovery_use', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_code: code }) })
+        .then(function (r) { return r.json(); })
+        .then(function (ok) { if (ok === true) { ses = null; try { localStorage.removeItem('hl-adm'); } catch (e) {} hideMfa(); showLogin('اتفك القفل بكود الاسترداد. سجّل دخولك وبعدين فعّل التحقق من جديد.'); } else { msg.textContent = 'الكود غلط أو مستخدم قبل كده.'; } })
+        .catch(function () { msg.textContent = 'مش قادر أتحقق دلوقتي.'; });
+    };
     setTimeout(function () { inp.focus(); }, 60);
     form.onsubmit = function (ev) {
       ev.preventDefault();
@@ -715,9 +726,32 @@
     };
   }
 
+  function showRecoveryCodes() {
+    token().then(function (tok) {
+      return api('/rest/v1/rpc/admin_mfa_recovery_issue', { method: 'POST', token: tok, body: {} });
+    }).then(function (codes) {
+      var list = (codes || []).join('\n');
+      var box = mfaPanel('<div class="adm-card"><h1 style="font-size:20px;margin:0 0 6px">أكواد الاسترداد</h1>' +
+        '<p class="muted">احفظ الأكواد دي في مكان آمن. كل كود يشتغل مرة واحدة، وبيفك القفل لو فقدت تطبيق المصادقة.</p>' +
+        '<pre id="rcList" style="direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.9;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px;overflow:auto;white-space:pre-wrap"></pre>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--ghost btn--sm" type="button" id="rcCopy">نسخ الأكواد</button>' +
+        '<a class="btn btn--ghost btn--sm" id="rcDl" download="hl-recovery-codes.txt">تنزيل ملف</a></div>' +
+        '<button class="btn btn--gold btn--block" type="button" id="rcDone" style="margin-top:10px">حفظتهم — تمام</button></div>');
+      box.querySelector('#rcList').textContent = list;
+      box.querySelector('#rcDl').href = 'data:text/plain;charset=utf-8,' + encodeURIComponent('Hassan Labib Digital Services — admin recovery codes\n\n' + list + '\n');
+      box.querySelector('#rcCopy').onclick = function () {
+        var b = box.querySelector('#rcCopy');
+        var ok = function () { b.textContent = 'اتنسخ ✓'; setTimeout(function () { b.textContent = 'نسخ الأكواد'; }, 1800); };
+        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(list).then(ok, function () {});
+              else { var r = document.createRange(); r.selectNodeContents(box.querySelector('#rcList')); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); document.execCommand('copy'); ok(); } } catch (e) {}
+      };
+      box.querySelector('#rcDone').onclick = function () { MFA_NEEDED = false; hideMfa(); showPanel(); route(); };
+    }).catch(function () { MFA_NEEDED = false; hideMfa(); showPanel(); route(); });
+  }
+
   function enrollMfa() {
     token().then(function (tok) {
-      return api('/auth/v1/factors', { method: 'POST', token: tok, body: { factor_type: 'totp', friendly_name: 'Admin' } });
+      return api('/auth/v1/factors', { method: 'POST', token: tok, body: { factor_type: 'totp', friendly_name: 'Admin ' + Date.now(), issuer: 'Hassan Labib Digital' } });
     }).then(function (r) {
       var t = (r && r.totp) || {};
       var issuer = '', account = '';
@@ -728,7 +762,7 @@
       var keyGroups = String(t.secret || '').replace(/\s+/g, '').match(/.{1,4}/g) || [];
       var box = mfaPanel('<div class="adm-card"><h1 style="font-size:20px;margin:0 0 6px">تفعيل التحقق بخطوتين</h1>' +
         '<p class="muted">امسح الكود بتطبيق Google Authenticator أو أي تطبيق مصادقة، وبعدين اكتب الكود اللي هيظهر.</p>' +
-        (t.qr_code ? '<img alt="QR" src="' + t.qr_code + '" style="width:190px;height:190px;background:#fff;padding:8px;border-radius:10px;display:block;margin:10px auto">' : '') +
+        '<div id="qrBox" style="display:flex;justify-content:center;margin:10px 0"></div>'
         (t.secret ?
           '<div style="margin:10px 0 4px;padding:10px 12px;border:1px solid rgba(245,185,50,.45);border-radius:10px;background:rgba(245,185,50,.06)">' +
             '<div style="font-size:12px;color:#9fb0d0;margin-bottom:4px">النوع: TOTP (تطبيق مصادقة)' + (issuer ? ' · الجهة: ' + issuer : '') + (account ? ' · الحساب: ' + account : '') + '</div>' +
@@ -741,6 +775,8 @@
         '<button class="btn btn--gold btn--block" type="submit">تفعيل</button>' +
         '<button class="btn btn--ghost btn--block" type="button" id="enrSkip" style="margin-top:8px">بعدين</button>' +
         '<p class="muted" id="enrMsg" style="margin-top:10px"></p></form></div>');
+      var qb = box.querySelector('#qrBox');
+      if (qb && t.qr_code) { var qi = document.createElement('img'); qi.alt = 'QR'; qi.width = 190; qi.height = 190; qi.style.cssText = 'background:#fff;padding:8px;border-radius:10px;display:block'; qi.src = t.qr_code; qb.appendChild(qi); }
       var form = box.querySelector('#enrForm'), inp = box.querySelector('#enrCode'), msg = box.querySelector('#enrMsg');
       box.querySelector('#enrSkip').onclick = function () { hideMfa(); showPanel(); route(); };
       var cb = box.querySelector('#copySecret');
@@ -766,7 +802,7 @@
             });
         }).then(function (j) {
           if (j && j.access_token) save(j);
-          MFA_NEEDED = false; hideMfa(); showPanel(); route();
+          showRecoveryCodes();
         }).catch(function () { btn.disabled = false; msg.textContent = 'الكود غلط. جرّب الكود اللي في التطبيق دلوقتي.'; });
       };
       setTimeout(function () { inp.focus(); }, 60);
