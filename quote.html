@@ -140,7 +140,8 @@ input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(-
   function rpc(fn,body){
     return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},body:JSON.stringify(body||{})}).then(function(r){return r.json()});
   }
-  function money(n){ return Number(n).toLocaleString(LANG === 'ar' ? 'ar-EG' : 'en-US') + ' ' + t('cur'); }
+  function money(n){ return LANG === 'ar' ? (Number(n).toLocaleString('ar-EG') + ' ' + t('cur')) : ('$' + Number(n).toLocaleString('en-US')); }
+  function priceOf(o){ return (LANG === 'ar' || o.price_usd == null) ? o.price : o.price_usd; }
 
   function renderServices(){
     var box=$('svcList'); box.innerHTML='';
@@ -169,9 +170,9 @@ input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(-
     var sName=(LANG==='ar') ? s.name : (s.name_en || s.name);
     var oLabel=(LANG==='ar') ? o.label : (o.label_en || o.label);
     $('sSvc').textContent=(sName===oLabel)?sName:(sName+' — '+oLabel);
-    $('sPrice').textContent=money(o.price);
+    $('sPrice').textContent=money(priceOf(o));
     $('sDur').textContent=(LANG==='ar') ? o.duration : (o.duration_en || o.duration);
-    $('sAdv').textContent=money(Math.round(o.price*PCT/100))+' ('+PCT+(LANG==='ar'?'٪':'%')+')';
+    $('sAdv').textContent=money(Math.round(priceOf(o)*PCT/100))+' ('+PCT+(LANG==='ar'?'٪':'%')+')';
   }
 
   function renderOptions(s){
@@ -183,7 +184,7 @@ input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(-
       b.type='button'; b.className='opt';
       var oLbl=(LANG==='ar') ? o.label : (o.label_en || o.label);
       var oDur=(LANG==='ar') ? o.duration : (o.duration_en || o.duration);
-      b.innerHTML='<b>'+oLbl+'</b><span>'+money(o.price)+' · '+t('durLbl')+oDur+'</span>';
+      b.innerHTML='<b>'+oLbl+'</b><span>'+money(priceOf(o))+' · '+t('durLbl')+oDur+'</span>';
       b.onclick=function(){ choose(s,o,b); };
       box.appendChild(b);
       if(!first){ first=o; firstBtn=b; }
