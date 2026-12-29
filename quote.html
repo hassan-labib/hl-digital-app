@@ -146,7 +146,7 @@ input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(-
     var box=$('svcList'); box.innerHTML='';
     (DATA.services||[]).forEach(function(s){
       var b=document.createElement('button');
-      b.type='button'; b.className='svc'; b.textContent=s.name;
+      b.type='button'; b.className='svc'; b.textContent=(LANG==='ar') ? s.name : (s.name_en || s.name);
       b.onclick=function(){
         svcId=s.id;
         Array.prototype.forEach.call(box.children,function(c){c.classList.remove('on')});
@@ -163,11 +163,14 @@ input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(-
     Array.prototype.forEach.call(box.children,function(c){c.classList.remove('on')});
     if(b){ b.classList.add('on'); }
     var d=$('optDesc');
-    if(o.desc){ d.hidden=false; d.textContent=o.desc; } else { d.hidden=true; }
+    var oDesc=(LANG==='ar') ? o.desc : (o.desc_en || o.desc);
+    if(oDesc){ d.hidden=false; d.textContent=oDesc; } else { d.hidden=true; }
     $('sumCard').hidden=false;
-    $('sSvc').textContent=(s.name===o.label)?s.name:(s.name+' — '+o.label);
+    var sName=(LANG==='ar') ? s.name : (s.name_en || s.name);
+    var oLabel=(LANG==='ar') ? o.label : (o.label_en || o.label);
+    $('sSvc').textContent=(sName===oLabel)?sName:(sName+' — '+oLabel);
     $('sPrice').textContent=money(o.price);
-    $('sDur').textContent=o.duration;
+    $('sDur').textContent=(LANG==='ar') ? o.duration : (o.duration_en || o.duration);
     $('sAdv').textContent=money(Math.round(o.price*PCT/100))+' ('+PCT+'٪)';
   }
 
@@ -178,7 +181,9 @@ input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(-
     (s.options||[]).forEach(function(o){
       var b=document.createElement('button');
       b.type='button'; b.className='opt';
-      b.innerHTML='<b>'+o.label+'</b><span>'+money(o.price)+' · '+t('durLbl')+o.duration+'</span>';
+      var oLbl=(LANG==='ar') ? o.label : (o.label_en || o.label);
+      var oDur=(LANG==='ar') ? o.duration : (o.duration_en || o.duration);
+      b.innerHTML='<b>'+oLbl+'</b><span>'+money(o.price)+' · '+t('durLbl')+oDur+'</span>';
       b.onclick=function(){ choose(s,o,b); };
       box.appendChild(b);
       if(!first){ first=o; firstBtn=b; }
@@ -203,7 +208,7 @@ input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(-
       m.className='msg ok';
       m.innerHTML=t('ok1')+'<b>'+d.code+'</b>'+t('ok2');
       var a=document.createElement('a');
-      a.className='btn'; a.href='/pay.html?code='+encodeURIComponent(d.code); a.textContent=t('pay');
+      a.className='btn'; a.href='/pay.html?code='+encodeURIComponent(d.code)+(d.token?('&t='+encodeURIComponent(d.token)):''); a.textContent=t('pay');
       var w=document.createElement('a');
       w.className='btn wa'; w.href='https://wa.me/201222462332?text='+encodeURIComponent('طلب رقم '+d.code+' — '+opt.label); w.target='_blank'; w.rel='noopener'; w.textContent=t('wa');
       m.parentNode.insertBefore(a, m.nextSibling);
