@@ -338,7 +338,7 @@
     var items = [];
     if (Number(s.completed_orders) > 0) items.push([num(s.completed_orders), one(T.orders, s.completed_orders)]);
     if (Number(s.commissions_egp) > 0) items.push([num(s.commissions_egp) + ' ' + T.egp, T.comm]);
-    if (Number(s.revenue_usd) > 0) items.push(['$' + num(s.revenue_usd), T.rev]);
+    if (Number(s.revenue_usd) > 0) items.push([lang === 'ar' ? num(s.revenue_usd) + ' ' + T.usd : '$' + num(s.revenue_usd), T.rev]);
     if (Number(s.referrers) > 0) items.push([num(s.referrers), one(T.refs, s.referrers)]);
     if (Number(s.clients) > 0) items.push([num(s.clients), one(T.clients, s.clients)]);
 
