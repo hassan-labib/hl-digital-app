@@ -23,6 +23,29 @@
 <a class="card card--flat card--mini" href="coloring-book-design/"><span class="card__tag">Publishing</span><h3>Coloring book design</h3><p>Original coloring book illustrations, layouts and print-ready files.</p><span class="card__foot">Explore coloring book design →</span></a>
 <a class="card card--flat card--mini" href="marketing-automation/"><span class="card__tag">Marketing</span><h3>Digital marketing and marketing automation</h3><p>Digital marketing and automation services for business workflows.</p><span class="card__foot">Explore digital marketing →</span></a>
 </div></div></section>
+<section class="section section--tight" id="prices"><div class="wrap"><div class="head"><div><h2>Prices</h2><p>Starting prices in US dollars. The exact price is agreed in writing before we start.</p></div></div><div class="grid grid--3" id="priceGrid"><p class="muted">Loading&hellip;</p></div></div></section>
+<script>
+(function(){
+  var SB='https://kvlrbnmquhufyeqswflz.supabase.co', KEY='sb_publishable_y7lwQT0dVgXr_h2LGcKhAQ_DuuJavvo';
+  fetch(SB+'/rest/v1/rpc/pricing',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},body:'{}'})
+    .then(function(r){return r.json()})
+    .then(function(d){
+      var g=document.getElementById('priceGrid'); if(!g) return;
+      var rows=[]; (d.services||[]).forEach(function(s){ (s.options||[]).forEach(function(o){ rows.push(o); }); });
+      if(!rows.length){ g.innerHTML='<p class="muted">Prices on request.</p>'; return; }
+      g.innerHTML='';
+      rows.forEach(function(o){
+        var a=document.createElement('a'); a.className='card card--flat card--mini'; a.href='../quote.html?lang=en';
+        var h=document.createElement('h3'); h.textContent=o.label_en||o.label;
+        var p=document.createElement('p');
+        p.textContent = (o.price_usd!=null) ? ('from $'+Number(o.price_usd).toLocaleString('en-US')) : 'Price on request';
+        var f=document.createElement('span'); f.className='card__foot'; f.textContent='Get a quote \u2192';
+        a.appendChild(h); a.appendChild(p); a.appendChild(f); g.appendChild(a);
+      });
+    })
+    .catch(function(){ var g=document.getElementById('priceGrid'); if(g) g.innerHTML='<p class="muted">Prices on request.</p>'; });
+})();
+</script>
 <section class="section section--tight"><div class="wrap"><div class="cta-band"><h2>Have a project in mind?</h2><p>Share the goal and a few details, and we can discuss the right scope.</p><div class="cta-band__actions"><a class="btn btn--gold" href="../quote/index.html">Request a quote</a><a class="btn btn--ghost" href="../contact/index.html">Contact</a></div></div></div></section></main>
 <footer class="site-footer"><div class="wrap"><div class="footer__grid"><div><a class="brand" href="../index.html"><img src="../logo.svg" alt=""><span><b>Hassan Labib</b><span>Digital Services</span></span></a><p class="muted">Digital services for websites, apps, video, social media and design.</p></div><div><h4>Services</h4><a href="ai-video/">Video production and editing</a><a href="social-media/">Social media management</a><a href="website-development/">Website development</a><a href="mobile-app-development/">Mobile app development</a><a href="design-branding/">Design and brand identity</a><a href="coloring-book-design/">Coloring book design</a><a href="marketing-automation/">Digital marketing</a></div><div><h4>Company</h4><a href="../work/index.html">Work</a><a href="../about/index.html">About</a><a href="../books/index.html">Books</a><a href="../contact/index.html">Contact</a></div></div></div></footer>
 <script src="../assets/js/site.js?v=9"></script></body></html>
