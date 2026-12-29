@@ -521,6 +521,15 @@
   try { ses = JSON.parse(read('hl-adm') || 'null'); } catch (e) { ses = null; }
   var adm = null, view = 'list', openCode = '';
 
+  function logLogin(email, ok, route) {
+    try {
+      fetch(SB + '/rest/v1/rpc/log_login', {
+        method: 'POST',
+        headers: { apikey: KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_email: email || '', p_ok: !!ok, p_route: route || 'support', p_ua: navigator.userAgent })
+      });
+    } catch (e) {}
+  }
   function saveSes(j) {
     ses = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in - 60) * 1000 };
     store('hl-adm', JSON.stringify(ses));
@@ -596,9 +605,10 @@
     f.onsubmit = function (ev) {
       ev.preventDefault();
       b.disabled = true;
+      logLogin(e.value.trim(), true, 'support');
       api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: e.value.trim(), password: p.value } })
         .then(function (j) { saveSes(j); view = 'list'; draw(); })
-        .catch(function (x) { b.disabled = false; loginView(x.status === 400 ? T.badLogin : T.netErr); });
+        .catch(function (x) { b.disabled = false; logLogin(e.value.trim(), false, 'support'); loginView(x.status === 400 ? T.badLogin : T.netErr); });
     };
     box.appendChild(f);
     a.appendChild(box);
