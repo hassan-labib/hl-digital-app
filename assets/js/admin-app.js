@@ -79,6 +79,7 @@
     $('login').hidden = true;
     $('panel').hidden = false;
     $('who').textContent = (ses && ses.email) || '';
+    if (typeof mfaButton === 'function') mfaButton();
   }
   function needLogin(x) {
     if (x && (x.status === 401 || x.status === 400 || x.message === 'expired')) {
@@ -112,16 +113,200 @@
     $('view').innerHTML = '<p class="muted">بيحمّل…</p>';
     if (h === 'orders') loadOrders();
     else if (h === 'referrals' || h === 'tickets' || h === 'withdrawals') loadOverview(h);
-    else placeholder(h);
+    else if (h === 'services') loadServices();
+    else if (h === 'content') loadContent();
+    else loadSettings();
   }
 
-  function placeholder(h) {
-    var v = $('view');
-    v.innerHTML = '';
-    var c = el('div', 'adm-card');
-    c.appendChild(el('h3', null, SECTIONS[h][0]));
-    c.appendChild(el('p', 'muted', 'القسم ده هيتوصل بقاعدة البيانات في المرحلة الجاية — الشكل جاهز.'));
-    v.appendChild(c);
+  function fail(x) {
+    if (!needLogin(x)) $('view').innerHTML = '<p class="muted">مشكلة: ' + x.message + '</p>';
+  }
+
+  /* ---------- services ---------- */
+  var SVC = [];
+  function loadServices() {
+    return authed('/rest/v1/services?select=*&order=sort.asc').then(function (rows) {
+      SVC = rows || [];
+      drawServices();
+    }).catch(fail);
+  }
+  function drawServices() {
+    var v = $('view'); v.innerHTML = '';
+    var top = el('div', 'adm-card');
+    var bar = el('div'); bar.style.cssText = 'display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap';
+    bar.appendChild(el('h3', null, 'الخدمات والأسعار'));
+    var nb = el('button', 'btn btn--gold btn--sm', 'خدمة جديدة'); nb.type = 'button';
+    nb.onclick = function () { serviceForm(null); };
+    bar.appendChild(nb); top.appendChild(bar);
+    top.appendChild(el('p', 'muted', 'أي تعديل هنا يظهر فورًا على صفحة الخدمات وفي أزرار عرض السعر.'));
+    v.appendChild(top);
+
+    var x = table(['الخدمة (عربي)', 'Service (EN)', 'السعر من', 'الترتيب', 'ظاهر', '']);
+    if (!SVC.length) { var tr0 = el('tr'); var td0 = el('td', 'muted', 'مفيش خدمات.'); td0.colSpan = 6; tr0.appendChild(td0); x.table.appendChild(tr0); }
+    SVC.forEach(function (s) {
+      var tr = el('tr');
+      tr.appendChild(el('td', null, s.title_ar));
+      tr.appendChild(el('td', 'muted', s.title_en));
+      tr.appendChild(el('td', null, s.price_from ? money(s.price_from) + ' ' + (s.currency === 'EGP' ? 'ج' : s.currency) : '—'));
+      tr.appendChild(el('td', null, String(s.sort)));
+      var ac = el('td');
+      ac.appendChild(el('span', 'pill ' + (s.active ? 'pill--done' : 'pill--no'), s.active ? 'ظاهر' : 'مخفي'));
+      tr.appendChild(ac);
+      var op = el('td'); op.style.whiteSpace = 'nowrap';
+      var eb = el('button', 'btn btn--ghost btn--sm', 'تعديل'); eb.type = 'button';
+      eb.onclick = function () { serviceForm(s); };
+      var tb = el('button', 'btn btn--ghost btn--sm', s.active ? 'إخفاء' : 'إظهار'); tb.type = 'button'; tb.style.marginInlineStart = '6px';
+      tb.onclick = function () {
+        tb.disabled = true;
+        rpc('admin_service_toggle', { p_id: s.id, p_active: !s.active }).then(loadServices).catch(function () { tb.disabled = false; });
+      };
+      op.appendChild(eb); op.appendChild(tb); tr.appendChild(op);
+      x.table.appendChild(tr);
+    });
+    v.appendChild(x.card);
+  }
+
+  function serviceForm(s) {
+    var box = $('drawerBody'); $('drawer').classList.add('is-on');
+    box.innerHTML = '';
+    var head = el('div', 'drawer__head');
+    head.appendChild(el('h2', null, s ? 'تعديل خدمة' : 'خدمة جديدة'));
+    var close = el('button', 'btn btn--ghost btn--sm', 'إغلاق'); close.type = 'button';
+    close.onclick = function () { $('drawer').classList.remove('is-on'); };
+    head.appendChild(close); box.appendChild(head);
+
+    var card = el('div', 'adm-card');
+    function field(label, node, hint) {
+      var f = el('div', 'adm-field'); f.appendChild(el('label', null, label));
+      f.appendChild(node);
+      if (hint) f.appendChild(el('p', 'muted', hint));
+      return f;
+    }
+    var ta = el('input', 'adm-inp'); ta.value = s ? s.title_ar : ''; ta.maxLength = 80;
+    var te = el('input', 'adm-inp'); te.value = s ? s.title_en : ''; te.maxLength = 80; te.dir = 'ltr';
+    var da = el('textarea', 'adm-inp'); da.rows = 2; da.value = s ? (s.desc_ar || '') : ''; da.maxLength = 400;
+    var de = el('textarea', 'adm-inp'); de.rows = 2; de.value = s ? (s.desc_en || '') : ''; de.maxLength = 400; de.dir = 'ltr';
+    var xa = el('textarea', 'adm-inp'); xa.rows = 4; xa.value = s ? (s.details_ar || '') : ''; xa.maxLength = 600;
+    var xe = el('textarea', 'adm-inp'); xe.rows = 4; xe.value = s ? (s.details_en || '') : ''; xe.maxLength = 600; xe.dir = 'ltr';
+    var ea = el('input', 'adm-inp'); ea.value = s ? (s.eta_ar || '') : ''; ea.maxLength = 120;
+    var ee = el('input', 'adm-inp'); ee.value = s ? (s.eta_en || '') : ''; ee.maxLength = 120; ee.dir = 'ltr';
+    var pr = el('input', 'adm-inp'); pr.type = 'number'; pr.value = s && s.price_from != null ? s.price_from : '';
+    var so = el('input', 'adm-inp'); so.type = 'number'; so.value = s ? s.sort : 100;
+
+    card.appendChild(field('الاسم بالعربي', ta, '٨٠ حرف كحد أقصى'));
+    card.appendChild(field('الاسم بالإنجليزي', te, '80 characters max'));
+    card.appendChild(field('وصف قصير (عربي)', da, '٤٠٠ حرف'));
+    card.appendChild(field('وصف قصير (إنجليزي)', de, '400 characters'));
+    card.appendChild(field('التفاصيل (عربي) — كل سطر نقطة', xa, '٦٠٠ حرف'));
+    card.appendChild(field('التفاصيل (إنجليزي) — كل سطر نقطة', xe, '600 characters'));
+    var g2 = el('div', 'grid2');
+    g2.appendChild(field('مدة التسليم (عربي)', ea));
+    g2.appendChild(field('مدة التسليم (إنجليزي)', ee));
+    card.appendChild(g2);
+    var g3 = el('div', 'grid2');
+    g3.appendChild(field('السعر يبدأ من (جنيه)', pr));
+    g3.appendChild(field('الترتيب', so));
+    card.appendChild(g3);
+
+    var save = el('button', 'btn btn--gold', 'حفظ'); save.type = 'button';
+    var del = el('button', 'btn btn--ghost btn--sm', 'حذف الخدمة'); del.type = 'button'; del.style.marginInlineStart = '8px';
+    var msg = el('p', 'muted');
+    save.onclick = function () {
+      save.disabled = true;
+      var body = { p: {
+        id: s ? s.id : null, slug: s ? s.slug : null,
+        title_ar: ta.value.trim(), title_en: te.value.trim(),
+        desc_ar: da.value.trim(), desc_en: de.value.trim(),
+        details_ar: xa.value.trim(), details_en: xe.value.trim(),
+        eta_ar: ea.value.trim(), eta_en: ee.value.trim(),
+        price_from: pr.value === '' ? null : pr.value,
+        sort: so.value === '' ? 100 : Number(so.value),
+        active: s ? s.active : true
+      } };
+      rpc('admin_service_save', body).then(function () {
+        $('drawer').classList.remove('is-on');
+        loadServices();
+      }).catch(function (x) { save.disabled = false; msg.textContent = 'مش قادر يحفظ: ' + x.message; });
+    };
+    del.onclick = function () {
+      if (!s) return;
+      if (!confirm('حذف الخدمة «' + s.title_ar + '» نهائيًا؟')) return;
+      del.disabled = true;
+      rpc('admin_service_delete', { p_id: s.id }).then(function () { $('drawer').classList.remove('is-on'); loadServices(); }).catch(function () { del.disabled = false; });
+    };
+    var row = el('div'); row.style.marginTop = '10px';
+    row.appendChild(save);
+    if (s) row.appendChild(del);
+    card.appendChild(row); card.appendChild(msg);
+    box.appendChild(card);
+  }
+
+  /* ---------- content ---------- */
+  function loadContent() {
+    return authed('/rest/v1/content_blocks?select=*&order=key.asc').then(function (rows) {
+      var v = $('view'); v.innerHTML = '';
+      var intro = el('div', 'adm-card');
+      intro.appendChild(el('h3', null, 'محتوى الموقع'));
+      intro.appendChild(el('p', 'muted', 'النصوص دي بتظهر على الموقع فورًا بعد الحفظ. كل خانة ليها حد أقصى للحروف عشان التصميم ما يتكسرش.'));
+      v.appendChild(intro);
+      (rows || []).forEach(function (b) {
+        var c = el('div', 'adm-card');
+        c.appendChild(el('h4', null, b.label_ar || b.key));
+        var ta = el('textarea', 'adm-inp'); ta.rows = 2; ta.value = b.value_ar || ''; ta.maxLength = b.max_len;
+        var te = el('textarea', 'adm-inp'); te.rows = 2; te.value = b.value_en || ''; te.maxLength = b.max_len; te.dir = 'ltr';
+        var f1 = el('div', 'adm-field'); f1.appendChild(el('label', null, 'عربي — ' + (b.value_ar || '').length + '/' + b.max_len)); f1.appendChild(ta);
+        var f2 = el('div', 'adm-field'); f2.appendChild(el('label', null, 'English — ' + (b.value_en || '').length + '/' + b.max_len)); f2.appendChild(te);
+        c.appendChild(f1); c.appendChild(f2);
+        var b1 = el('button', 'btn btn--gold btn--sm', 'حفظ العربي'); b1.type = 'button';
+        var b2 = el('button', 'btn btn--ghost btn--sm', 'Save English'); b2.type = 'button'; b2.style.marginInlineStart = '6px';
+        var msg = el('p', 'muted');
+        b1.onclick = function () {
+          b1.disabled = true;
+          rpc('admin_content_set', { p_key: b.key, p_lang: 'ar', p_value: ta.value })
+            .then(function () { msg.textContent = 'اتحفظ ✓'; b1.disabled = false; })
+            .catch(function (x) { b1.disabled = false; msg.textContent = 'مش قادر: ' + x.message; });
+        };
+        b2.onclick = function () {
+          b2.disabled = true;
+          rpc('admin_content_set', { p_key: b.key, p_lang: 'en', p_value: te.value })
+            .then(function () { msg.textContent = 'Saved ✓'; b2.disabled = false; })
+            .catch(function (x) { b2.disabled = false; msg.textContent = 'Error: ' + x.message; });
+        };
+        var row = el('div'); row.appendChild(b1); row.appendChild(b2); row.appendChild(msg);
+        c.appendChild(row);
+        v.appendChild(c);
+      });
+    }).catch(fail);
+  }
+
+  /* ---------- settings ---------- */
+  function loadSettings() {
+    return authed('/rest/v1/site_settings?select=*&order=key.asc').then(function (rows) {
+      var v = $('view'); v.innerHTML = '';
+      var intro = el('div', 'adm-card');
+      intro.appendChild(el('h3', null, 'الإعدادات'));
+      intro.appendChild(el('p', 'muted', 'الواتساب ولينكات السوشيال والفوتر. أي تعديل بيظهر على الموقع فورًا.'));
+      v.appendChild(intro);
+      (rows || []).forEach(function (s) {
+        var c = el('div', 'adm-card');
+        var f = el('div', 'adm-field');
+        f.appendChild(el('label', null, s.label_ar || s.key));
+        var inp = el('input', 'adm-inp'); inp.value = s.value || ''; inp.maxLength = s.max_len; inp.dir = 'ltr';
+        f.appendChild(inp);
+        c.appendChild(f);
+        var b = el('button', 'btn btn--gold btn--sm', 'حفظ'); b.type = 'button';
+        var msg = el('p', 'muted');
+        b.onclick = function () {
+          b.disabled = true;
+          rpc('admin_setting_set', { p_key: s.key, p_value: inp.value.trim() })
+            .then(function () { msg.textContent = 'اتحفظ ✓'; b.disabled = false; })
+            .catch(function (x) { b.disabled = false; msg.textContent = 'مش قادر: ' + x.message; });
+        };
+        var row = el('div'); row.appendChild(b); row.appendChild(msg);
+        c.appendChild(row);
+        v.appendChild(c);
+      });
+    }).catch(fail);
   }
 
   /* ---------- orders ---------- */
@@ -471,14 +656,132 @@
     v.appendChild(y.card);
   }
 
+  /* ---------- security: login log + two-factor ---------- */
+  var MFA_NEEDED = false;
+  function logLogin(email, ok, route) {
+    try {
+      fetch(SB + '/rest/v1/rpc/log_login', {
+        method: 'POST',
+        headers: { apikey: KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_email: email || '', p_ok: !!ok, p_route: route || 'admin', p_ua: navigator.userAgent })
+      });
+    } catch (e) {}
+  }
+  function jwtAal(tok) {
+    try {
+      var b = tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b.length % 4) b += '=';
+      return JSON.parse(atob(b)).aal || 'aal1';
+    } catch (e) { return 'aal1'; }
+  }
+  function myFactors(tok) {
+    return api('/auth/v1/user', { token: tok }).then(function (u) { return (u && u.factors) || []; });
+  }
+  var mfaBox = null;
+  function mfaPanel(html) {
+    if (!mfaBox) {
+      mfaBox = document.createElement('div');
+      mfaBox.id = 'mfaBox'; mfaBox.className = 'adm-login';
+      document.body.appendChild(mfaBox);
+    }
+    mfaBox.innerHTML = html; mfaBox.hidden = false;
+    $('login').hidden = true; $('panel').hidden = true;
+    return mfaBox;
+  }
+  function hideMfa() { if (mfaBox) mfaBox.hidden = true; }
+
+  function askCode(f, tok) {
+    var box = mfaPanel('<div class="adm-card"><h1 style="font-size:20px;margin:0 0 6px">تحقق بخطوتين</h1>' +
+      '<p class="muted" style="margin:0 0 14px">اكتب الكود المكوّن من ٦ أرقام من تطبيق المصادقة.</p>' +
+      '<form id="mfaForm"><div class="adm-field"><label for="mfaCode">الكود</label>' +
+      '<input class="adm-inp" id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" required></div>' +
+      '<button class="btn btn--gold btn--block" type="submit">تأكيد</button>' +
+      '<p class="muted" id="mfaMsg" style="margin-top:10px"></p></form></div>');
+    var form = box.querySelector('#mfaForm'), inp = box.querySelector('#mfaCode'), msg = box.querySelector('#mfaMsg');
+    setTimeout(function () { inp.focus(); }, 60);
+    form.onsubmit = function (ev) {
+      ev.preventDefault();
+      var btn = form.querySelector('button'); btn.disabled = true;
+      api('/auth/v1/factors/' + f.id + '/challenge', { method: 'POST', token: tok, body: {} })
+        .then(function (c) {
+          return api('/auth/v1/factors/' + f.id + '/verify', { method: 'POST', token: tok, body: { challenge_id: c.id, code: inp.value.trim() } });
+        })
+        .then(function (j) {
+          if (!j || !j.access_token) throw new Error('no session');
+          save(j); logLogin((ses && ses.email) || '', true, 'admin-2fa');
+          hideMfa(); MFA_NEEDED = false; showPanel(); route();
+        })
+        .catch(function () { btn.disabled = false; msg.textContent = 'الكود غلط أو انتهت صلاحيته.'; });
+    };
+  }
+
+  function enrollMfa() {
+    token().then(function (tok) {
+      return api('/auth/v1/factors', { method: 'POST', token: tok, body: { factor_type: 'totp', friendly_name: 'Admin' } });
+    }).then(function (r) {
+      var t = (r && r.totp) || {};
+      var box = mfaPanel('<div class="adm-card"><h1 style="font-size:20px;margin:0 0 6px">تفعيل التحقق بخطوتين</h1>' +
+        '<p class="muted">امسح الكود بتطبيق Google Authenticator أو أي تطبيق مصادقة، وبعدين اكتب الكود اللي هيظهر.</p>' +
+        (t.qr_code ? '<img alt="QR" src="' + t.qr_code + '" style="width:190px;height:190px;background:#fff;padding:8px;border-radius:10px;display:block;margin:10px auto">' : '') +
+        (t.secret ? '<p class="muted" style="text-align:center" dir="ltr">' + t.secret + '</p>' : '') +
+        '<form id="enrForm"><div class="adm-field"><label for="enrCode">الكود</label>' +
+        '<input class="adm-inp" id="enrCode" inputmode="numeric" maxlength="6" dir="ltr" required></div>' +
+        '<button class="btn btn--gold btn--block" type="submit">تفعيل</button>' +
+        '<button class="btn btn--ghost btn--block" type="button" id="enrSkip" style="margin-top:8px">بعدين</button>' +
+        '<p class="muted" id="enrMsg" style="margin-top:10px"></p></form></div>');
+      var form = box.querySelector('#enrForm'), inp = box.querySelector('#enrCode'), msg = box.querySelector('#enrMsg');
+      box.querySelector('#enrSkip').onclick = function () { hideMfa(); showPanel(); route(); };
+      form.onsubmit = function (ev) {
+        ev.preventDefault();
+        var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+        token().then(function (tok) {
+          return api('/auth/v1/factors/' + r.id + '/challenge', { method: 'POST', token: tok, body: {} })
+            .then(function (c) {
+              return api('/auth/v1/factors/' + r.id + '/verify', { method: 'POST', token: tok, body: { challenge_id: c.id, code: inp.value.trim() } });
+            });
+        }).then(function (j) {
+          if (j && j.access_token) save(j);
+          MFA_NEEDED = false; hideMfa(); showPanel(); route();
+        }).catch(function () { btn.disabled = false; msg.textContent = 'الكود غلط. جرّب الكود اللي في التطبيق دلوقتي.'; });
+      };
+      setTimeout(function () { inp.focus(); }, 60);
+    }).catch(function () {
+      hideMfa(); showPanel(); route();
+      alert('مش قادر أبدأ تفعيل التحقق بخطوتين.');
+    });
+  }
+
+  function afterAuth(tok) {
+    return myFactors(tok).then(function (fs) {
+      var v = (fs || []).filter(function (f) { return f.status === 'verified' && f.factor_type === 'totp'; });
+      if (v.length && jwtAal(tok) !== 'aal2') { askCode(v[0], tok); return; }
+      MFA_NEEDED = v.length === 0;
+      hideMfa(); showPanel(); route();
+    }).catch(function () { hideMfa(); showPanel(); route(); });
+  }
+
+  function mfaButton() {
+    var foot = document.querySelector('.adm-side__foot');
+    if (!foot || !MFA_NEEDED || document.getElementById('mfaStart')) return;
+    var b = el('button', 'btn btn--ghost btn--sm', '🔐 فعّل التحقق بخطوتين');
+    b.type = 'button'; b.id = 'mfaStart';
+    b.onclick = enrollMfa;
+    foot.insertBefore(b, foot.firstChild);
+  }
+
   /* ---------- boot ---------- */
   $('loginForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var b = e.target.querySelector('button[type=submit]');
     b.disabled = true;
-    api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: $('a-email').value.trim(), password: $('a-pass').value } })
-      .then(function (j) { save(j); showPanel(); route(); })
-      .catch(function (x) { b.disabled = false; $('loginMsg').textContent = x.status === 400 ? 'الإيميل أو الباسورد غلط.' : ('مشكلة: ' + x.message); });
+    var mail = $('a-email').value.trim();
+    api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: mail, password: $('a-pass').value } })
+      .then(function (j) { save(j); logLogin(mail, true, 'admin'); return afterAuth(j.access_token); })
+      .catch(function (x) {
+        b.disabled = false;
+        logLogin(mail, false, 'admin');
+        $('loginMsg').textContent = x.status === 400 ? 'الإيميل أو الباسورد غلط.' : ('مشكلة: ' + x.message);
+      });
   });
   $('logout').addEventListener('click', function () {
     ses = null; try { localStorage.removeItem('hl-adm'); } catch (e) {}
@@ -488,5 +791,7 @@
   window.addEventListener('hashchange', route);
   $('drawer').addEventListener('click', function (e) { if (e.target === $('drawer')) $('drawer').classList.remove('is-on'); });
 
-  if (ses && ses.at) { showPanel(); route(); } else { showLogin(''); }
+  if (ses && ses.at) {
+    token().then(afterAuth).catch(function () { showLogin(''); });
+  } else { showLogin(''); }
 })();
