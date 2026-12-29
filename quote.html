@@ -171,7 +171,7 @@ input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(-
     $('sSvc').textContent=(sName===oLabel)?sName:(sName+' — '+oLabel);
     $('sPrice').textContent=money(o.price);
     $('sDur').textContent=(LANG==='ar') ? o.duration : (o.duration_en || o.duration);
-    $('sAdv').textContent=money(Math.round(o.price*PCT/100))+' ('+PCT+'٪)';
+    $('sAdv').textContent=money(Math.round(o.price*PCT/100))+' ('+PCT+(LANG==='ar'?'٪':'%')+')';
   }
 
   function renderOptions(s){
