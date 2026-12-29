@@ -823,10 +823,10 @@
 
   function mfaButton() {
     var foot = document.querySelector('.adm-side__foot');
-    if (!foot || !MFA_NEEDED || document.getElementById('mfaStart')) return;
-    var b = el('button', 'btn btn--ghost btn--sm', '🔐 فعّل التحقق بخطوتين');
+    if (!foot || document.getElementById('mfaStart')) return;
+    var b = el('button', 'btn btn--ghost btn--sm', (MFA_NEEDED ? '🔐 فعّل التحقق بخطوتين' : '🔑 أكواد الاسترداد'));
     b.type = 'button'; b.id = 'mfaStart';
-    b.onclick = enrollMfa;
+    b.onclick = MFA_NEEDED ? enrollMfa : showRecoveryCodes;
     foot.insertBefore(b, foot.firstChild);
   }
 
