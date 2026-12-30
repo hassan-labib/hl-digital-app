@@ -32,6 +32,9 @@
   .rf-fact{background:rgba(255,255,255,.03);border:1px solid var(--line-soft);border-radius:12px;padding:14px}
   .rf-fact b{display:block;font-size:18px;color:#f5d98a;margin-bottom:4px}
   .rf-fact span{font-size:13px;color:var(--ink-2)}
+  .rf-video{max-width:400px;margin:0 auto}
+  .rf-video video{width:100%;display:block;border-radius:14px;background:#000;aspect-ratio:9/16}
+  .rf-video-cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
 </style>
 </head>
 <body>
@@ -54,6 +57,21 @@
   <h1>صفحة المُحيل</h1>
   <p class="lead">لينكك، عدد اللي دخلوا منه، الصفقات، والرصيد. ١٠٪ من قيمة أي شغل، وبتتحسب لما العميل يدفع.</p>
   <p class="note" style="margin-top:10px">الرصيد بيتحرر بعد <b>٧ أيام</b> من يوم ما العميل يدفع (لو حصل استرجاع في المدة دي، العمولة بتتلغي). التحويل من <b>١٠ الصبح لـ١٠ بالليل</b> في دقايق، وأي طلب بعد ١٠ بالليل بيتحوّل أول ما اليوم يبدأ.</p>
+</div></section>
+
+<!-- شرح الفيديو -->
+<section class="section section--tight" id="explainer"><div class="wrap" style="max-width:900px">
+  <div class="card">
+    <div class="rf-video">
+      <video controls playsinline preload="metadata" poster="../assets/video/referral-cover.jpg">
+        <source src="../assets/video/referral-explainer.mp4" type="video/mp4">
+        المتصفح بتاعك مش بيشغّل الفيديو. تقدر تنزّله من <a href="../assets/video/referral-explainer.mp4">اللينك ده</a>.
+      </video>
+    </div>
+    <h2 style="font-size:22px;margin:18px 0 8px;text-align:center">إزاي برنامج الإحالة بيشتغل؟</h2>
+    <p class="muted" style="text-align:center;margin-bottom:0">فيديو قصير بيشرح الخطوات من أول ما تفتح اللينك لحد ما العميل يدفع، وإزاي تتابع عملاءك من صفحتك.</p>
+    <div class="rf-video-cta"><a class="btn btn--gold" href="#regForm">سجّل كمُحيل من هنا</a></div>
+  </div>
 </div></section>
 
 <!-- أرقام البرنامج: كل رقم جاي من referral_public_stats() وقت التحميل، مفيش رقم مكتوب في الصفحة -->
