@@ -69,6 +69,9 @@ cp assets/js/*.js _site/assets/js/
 mkdir -p _site/assets/img
 cp assets/img/*.jpg _site/assets/img/
 
+mkdir -p _site/assets/video
+cp assets/video/* _site/assets/video/
+
 mkdir -p _site/hisn-al-muslim/privacy
 cp hisn-privacy.html _site/hisn-al-muslim/privacy/index.html
 for d in talha maestro salon-wa lili; do
