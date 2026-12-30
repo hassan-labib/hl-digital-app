@@ -69,6 +69,9 @@ cp assets/js/*.js _site/assets/js/
 mkdir -p _site/assets/img
 cp assets/img/*.jpg _site/assets/img/
 
+mkdir -p _site/assets/video
+cp assets/video/* _site/assets/video/
+
 mkdir -p _site/hisn-al-muslim/privacy
 cp hisn-privacy.html _site/hisn-al-muslim/privacy/index.html
 for d in talha maestro salon-wa lili; do
@@ -82,6 +85,7 @@ cat galpart?.txt | base64 -d | tar xz -C _site
 
 # Footer: link to the referral program on every public page
 python3 - <<'PY'
+import re
 from pathlib import Path
 for p in Path('_site').rglob('*.html'):
     if p.as_posix() == '_site/ref/index.html':
@@ -89,8 +93,9 @@ for p in Path('_site').rglob('*.html'):
     s = p.read_text(encoding='utf-8')
     if 'href="/ref/"' in s or '</footer>' not in s:
         continue
-    head = s[:3000]
-    label = 'الإحالة' if ('dir="rtl"' in head or 'lang="ar"' in head) else 'Referrals'
+    m = re.search(r'<html[^>]*>', s[:2000], re.I)
+    rtl = bool(m) and ('dir="rtl"' in m.group(0).lower() or 'lang="ar"' in m.group(0).lower())
+    label = 'الإحالة' if rtl else 'Referrals'
     block = '<div class="wrap" style="padding:0 0 18px"><a href="/ref/">' + label + '</a></div>\n</footer>'
     i = s.rfind('</footer>')
     p.write_text(s[:i] + block + s[i + len('</footer>'):], encoding='utf-8')
