@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="تطبيق المترجم الفوري">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12151c"/><stop offset="1" stop-color="#1d2430"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#g1)"/>
+  <g fill="none" stroke="#d8b25a" stroke-width="3" opacity="0.9">
+    <rect x="318" y="70" width="164" height="310" rx="26"/>
+  </g>
+  <rect x="330" y="92" width="140" height="266" rx="16" fill="#0d1016" stroke="#2b3444"/>
+  <text x="400" y="160" text-anchor="middle" font-family="'Cairo','Tajawal',system-ui,sans-serif" font-size="34" fill="#d8b25a">أهلاً</text>
+  <text x="400" y="205" text-anchor="middle" font-family="system-ui,sans-serif" font-size="30" fill="#e8ecf3">Hello</text>
+  <path d="M356 235h88" stroke="#3a4557" stroke-width="2"/>
+  <text x="400" y="285" text-anchor="middle" font-family="'Cairo','Tajawal',system-ui,sans-serif" font-size="22" fill="#9fb0c6">ترجمة فورية</text>
+  <text x="400" y="318" text-anchor="middle" font-family="'Cairo','Tajawal',system-ui,sans-serif" font-size="19" fill="#6f8098">١٨ لغة</text>
+  <text x="400" y="415" text-anchor="middle" font-family="'Cairo','Tajawal',system-ui,sans-serif" font-size="26" fill="#e8ecf3">المترجم الفوري — تطبيق أندرويد</text>
+</svg>
