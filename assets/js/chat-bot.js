@@ -130,14 +130,22 @@
   function escWa() {
     var txt = LANG === 'en' ? 'I want to talk to someone from the team.' : 'عايز أتكلم مع حد من الفريق.';
     var d = el('div', 'hlb-m bot');
+    var row = el('div');
+    row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
     var a = el('a', null, LANG === 'en' ? 'Message us on WhatsApp' : 'كلمنا على واتساب');
     a.href = 'https://wa.me/201222462332?text=' + encodeURIComponent(txt);
     a.target = '_blank'; a.rel = 'noopener';
-    a.style.cssText = 'display:inline-block;border-radius:999px;padding:9px 14px;background:#25d366;color:#08130b;font-weight:700;font-size:13px;text-decoration:none';
-    d.appendChild(a);
+    a.style.cssText = 'border-radius:999px;padding:9px 14px;background:#25d366;color:#08130b;font-weight:700;font-size:13px;text-decoration:none';
+    var t = el('button', null, LANG === 'en' ? 'Open a ticket' : 'افتح تذكرة');
+    t.type = 'button';
+    t.style.cssText = 'border:1px solid rgba(231,182,74,.55);border-radius:999px;padding:9px 14px;background:rgba(231,182,74,.12);color:#f2f4f9;font:inherit;font-size:13px;font-weight:700;cursor:pointer';
+    t.onclick = function () { startTicket(); };
+    row.appendChild(a); row.appendChild(t);
+    d.appendChild(row);
     body.appendChild(d); body.scrollTop = body.scrollHeight;
     return d;
   }
+
   function sys(t) { var d = el('div', 'hlb-sys', esc(t)); body.appendChild(d); body.scrollTop = body.scrollHeight; }
   function typing(on) {
     var t = body.querySelector('.hlb-ty');
