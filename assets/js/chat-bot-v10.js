@@ -124,7 +124,31 @@
   var body = panel.querySelector('.hlb-body'), chips = panel.querySelector('.hlb-chips');
   function stickBottom() { try { if (body.scrollHeight - body.scrollTop - body.clientHeight < 90) body.scrollTop = body.scrollHeight; } catch (e) {} }
   try { if (window.ResizeObserver) { new ResizeObserver(function () { stickBottom(); }).observe(body); } } catch (e) {}
-  var inp = panel.querySelector('.hlb-foot input'), flow = { step: '', name: '', email: '', phone: '' }, history = [], question = '', SID = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), clientMsgs = 0, ratingShown = false, summarySent = false, ticketCode = '', ratingTimer = null;
+  var inp = panel.querySelector('.hlb-foot input'), flow = { step: '', name: '', email: '', phone: '' }, history = [], question = '', SID = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), clientMsgs = 0, ratingShown = false, summarySent = false, ticketCode = '', ratingTimer = null, clientTexts = [];
+  function refCodeFromUrl() { try { var m = location.pathname.match(/\/r\/([A-Za-z0-9_.-]+)/); if (m) return m[1]; var q = new URLSearchParams(location.search); return q.get('ref') || q.get('refcode') || ''; } catch (e) { return ''; } }
+  function handoffMsg() {
+    var en = LANG === 'en';
+    var who = (flow.name || '').trim();
+    var phone = (flow.phone || '').trim();
+    var head = en ? 'Hello' : 'أهلاً';
+    var first = head + '، ' + (who || (en ? 'a client from the website' : 'عميل من الموقع')) + (phone ? ' — ' + phone : '');
+    var req = String(question || '').replace(/\s+/g, ' ').trim();
+    if (req.length > 150) req = req.slice(0, 147) + '…';
+    var lines = [first];
+    if (req) lines.push((en ? 'Request: ' : 'الطلب: ') + req);
+    var details = clientTexts.filter(function (t) { return t && t.replace(/\s+/g, ' ').trim() !== req; }).slice(-4);
+    if (details.length) {
+      lines.push(en ? 'Details:' : 'التفاصيل:');
+      details.forEach(function (t, i) {
+        var d = String(t).replace(/\s+/g, ' ').trim();
+        if (d.length > 120) d = d.slice(0, 117) + '…';
+        lines.push((i + 1) + ') ' + d);
+      });
+    }
+    var rc = refCodeFromUrl();
+    if (rc) lines.push((en ? 'Referral code: ' : 'كود الإحالة: ') + rc);
+    return lines.join('\n');
+  }
   function add(kind, text, links) {
     var d = el('div', 'hlb-m ' + kind, esc(text));
     if (links && links.length) {
@@ -186,7 +210,7 @@
   }
 
   function escWa() {
-    var txt = LANG === 'en' ? 'I want to talk to someone from the team.' : 'عايز أتكلم مع حد من الفريق.';
+    var txt = handoffMsg();
     var d = el('div', 'hlb-m bot');
     var row = el('div');
     row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
@@ -292,6 +316,8 @@
       ratingTimer = setTimeout(function(){ if (!ratingShown) showRating(); }, 45000);
     }
     if (!question) question = msg;
+    clientTexts.push(msg);
+    if (clientTexts.length > 8) clientTexts = clientTexts.slice(-8);
     typing(true);
     var wd = setTimeout(function () { typing(false); add('bot', T.net); }, 30000);
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + KEY, apikey: KEY }, body: JSON.stringify({ message: msg, lang: LANG, history: history, referrer: REF ? { name: REF.name || REF.username, email: REF.email, phone: REF.phone, username: REF.username } : null }) })
