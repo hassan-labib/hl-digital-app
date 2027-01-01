@@ -127,6 +127,17 @@
     body.appendChild(wrap); body.scrollTop = body.scrollHeight;
     return wrap;
   }
+  function escWa() {
+    var txt = LANG === 'en' ? 'I want to talk to someone from the team.' : 'عايز أتكلم مع حد من الفريق.';
+    var d = el('div', 'hlb-m bot');
+    var a = el('a', null, LANG === 'en' ? 'Message us on WhatsApp' : 'كلمنا على واتساب');
+    a.href = 'https://wa.me/201222462332?text=' + encodeURIComponent(txt);
+    a.target = '_blank'; a.rel = 'noopener';
+    a.style.cssText = 'display:inline-block;border-radius:999px;padding:9px 14px;background:#25d366;color:#08130b;font-weight:700;font-size:13px;text-decoration:none';
+    d.appendChild(a);
+    body.appendChild(d); body.scrollTop = body.scrollHeight;
+    return d;
+  }
   function sys(t) { var d = el('div', 'hlb-sys', esc(t)); body.appendChild(d); body.scrollTop = body.scrollHeight; }
   function typing(on) {
     var t = body.querySelector('.hlb-ty');
@@ -208,7 +219,7 @@
       .then(function (d) {
         clearTimeout(wd);
         typing(false);
-        if (d.escalate) sys(T.sys);
+        if (d.escalate) { sys(T.sys); escWa(); }
         add('bot', d.text || '…', d.links);
         if (d.checkout && d.checkout.book) showOrder(d.checkout);
         setChips([T.ticket]);
