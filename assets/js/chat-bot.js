@@ -11,7 +11,6 @@
   var LANG = (document.documentElement.lang || 'ar').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en';
   var T = LANG === 'en' ? {
     tip: 'Need help', name: 'HL Assistant', sub: 'Online — replies in seconds',
-    ok: 'Got it 👍',
     ph: 'Type your message…', greet: 'Hi, I can give you a price, send you the right page, or open a ticket for the team. What do you need?',
     chips: ['Website price', 'Logo', 'Open a ticket'],
     sys: 'Chat passed to the team', ticket: 'Open a ticket',
@@ -20,7 +19,7 @@
     badEmail: 'That email does not look right. Write it again, please.',
     badPhone: 'That phone number does not look right. Write it again, please.',
     opening: 'Opening your ticket…',
-    done: 'Done, your ticket is open — code {code}. The team will reply to you by email at {email}.',
+    done: 'Ticket {code} is open, {name}. The team replies by email at {email}.',
     fail: 'I could not open the ticket right now. Please try again, or message us on WhatsApp.',
     net: 'Connection problem. Try again.', view: 'Open the ticket',
     doneWords: /(that.?s all|that.?s it|no thanks|nothing else|i.?m done|done for now|thanks,? (that|this) is all|شكرا|شكرًا|خلاص|تمام كده|مفيش حاجة تانية|مش محتاج حاجة|كفاية كده|سلام)/i,
@@ -28,7 +27,6 @@
     ratePh: 'What did you like? (optional)', rateSend: 'Send rating', rateThanks: 'Thanks! Your rating is saved.'
   } : {
     tip: 'محتاج مساعدة', name: 'مساعد HL', sub: 'متصل — بيرد في ثواني',
-    ok: 'تمام 👍',
     ph: 'اكتب رسالتك…', greet: 'أهلًا بيك، أقدر أقولك السعر، أبعتلك الصفحة اللي محتاجها، أو أفتحلك تذكرة للفريق. محتاج إيه؟',
     chips: ['سعر موقع', 'لوجو', 'افتح تذكرة'],
     sys: 'الشات اتحوّل للإدارة', ticket: 'افتح تذكرة',
@@ -37,7 +35,7 @@
     badEmail: 'الإيميل شكله مش صح. اكتبه تاني.',
     badPhone: 'رقم التليفون شكله مش صح. اكتبه تاني.',
     opening: 'بفتحلك التذكرة…',
-    done: 'تمام، تذكرتك اتعملت، كودها {code}، والفريق هيرد عليك على الإيميل {email}.',
+    done: 'التذكرة {code} اتفتحت يا {name}. هنرد عليك على الإيميل {email}.',
     fail: 'مش قادر أفتح التذكرة دلوقتي. جرّب تاني أو كلمنا على واتساب.',
     net: 'في مشكلة في الاتصال. جرّب تاني.', view: 'افتح التذكرة',
     doneWords: /(that.?s all|that.?s it|no thanks|nothing else|i.?m done|done for now|thanks,? (that|this) is all|شكرا|شكرًا|خلاص|تمام كده|مفيش حاجة تانية|مش محتاج حاجة|كفاية كده|سلام)/i,
@@ -102,11 +100,16 @@
     }
     body.appendChild(d); body.scrollTop = body.scrollHeight; return d;
   }
-  function showOrder(c) {
+  function bookMsg(c, code) {
     var price = LANG === 'en' ? '99 EGP' : '٩٩ جنيه مصري';
-    var msg = LANG === 'en'
-      ? 'Book order — Hassan Labib Digital\nBook: ' + c.book + '\nPrice: ' + price + '\nName: ' + (c.name || '—') + '\nPhone: ' + (c.phone || '—')
-      : 'طلب كتاب — حسن لبيب ديجيتال\nالكتاب: ' + c.book + '\nالسعر: ' + price + '\nالاسم: ' + (c.name || '—') + '\nالموبايل: ' + (c.phone || '—');
+    var lines = LANG === 'en'
+      ? ['Book order — Hassan Labib Digital', 'Book: ' + c.book, 'Price: ' + price, 'Name: ' + (c.name || '—'), 'Email: ' + (c.email || '—'), 'Phone: ' + (c.phone || '—')]
+      : ['طلب كتاب — حسن لبيب ديجيتال', 'الكتاب: ' + c.book, 'السعر: ' + price, 'الاسم: ' + (c.name || '—'), 'الإيميل: ' + (c.email || '—'), 'الموبايل: ' + (c.phone || '—')];
+    if (code) lines.push((LANG === 'en' ? 'Order code: ' : 'كود الطلب: ') + code);
+    return lines.join('\n');
+  }
+  function orderCard(c, code) {
+    var msg = bookMsg(c, code);
     var wrap = el('div');
     var box = el('div', 'hlb-order', msg);
     box.setAttribute('dir', LANG === 'ar' ? 'rtl' : 'ltr');
@@ -120,7 +123,7 @@
       try { navigator.clipboard.writeText(msg); } catch (e) {}
       cp.textContent = LANG === 'en' ? 'Copied ✓' : 'اتنسخت ✓';
     };
-    var wa = el('a', null, LANG === 'en' ? 'Open WhatsApp' : 'افتح واتساب');
+    var wa = el('a', null, LANG === 'en' ? 'Send on WhatsApp' : 'ابعت على واتساب');
     wa.href = 'https://wa.me/201222462332?text=' + encodeURIComponent(msg);
     wa.target = '_blank'; wa.rel = 'noopener';
     wa.style.cssText = 'border-radius:999px;padding:7px 12px;background:#25d366;color:#08130b;font:inherit;font-size:12px;font-weight:700;text-decoration:none';
@@ -129,6 +132,25 @@
     body.appendChild(wrap); body.scrollTop = body.scrollHeight;
     return wrap;
   }
+  function showOrder(c) {
+    var note = (LANG === 'en' ? 'Book order — site bot' : 'طلب كتاب — بوت الموقع')
+      + '\n' + (LANG === 'en' ? 'Book: ' : 'الكتاب: ') + c.book
+      + '\n' + (LANG === 'en' ? 'Name: ' : 'الاسم: ') + (c.name || '-')
+      + '\n' + (LANG === 'en' ? 'Email: ' : 'الإيميل: ') + (c.email || '-')
+      + '\n' + (LANG === 'en' ? 'Phone: ' : 'التليفون: ') + (c.phone || '-');
+    var wait = el('div', 'hlb-sys', esc(LANG === 'en' ? 'Opening your order…' : 'بفتحلك الطلب…'));
+    body.appendChild(wait); body.scrollTop = body.scrollHeight;
+    rpc('start_chat_ref', { p_name: c.name || 'client', p_body: note, p_ref: '', p_device: 'site-bot' })
+      .catch(function () { return rpc('start_chat', { p_name: c.name || 'client', p_body: note }); })
+      .then(function (code) {
+        wait.remove();
+        var ok = code && typeof code === 'string';
+        if (ok && c.email) rpc('set_client_email', { p_code: code, p_email: c.email }).catch(function () {});
+        orderCard(c, ok ? code : '');
+      })
+      .catch(function () { wait.remove(); orderCard(c, ''); });
+  }
+
   function escWa() {
     var txt = LANG === 'en' ? 'I want to talk to someone from the team.' : 'عايز أتكلم مع حد من الفريق.';
     var d = el('div', 'hlb-m bot');
@@ -176,10 +198,10 @@
   }
   function handleFlow(msg) {
     msg = normDigits(msg);
-    if (flow.step === 'name') { flow.name = msg.trim().slice(0, 80); flow.step = 'email'; add('bot', T.ok); setTimeout(function(){ add('bot', T.askEmail); }, 350); return true; }
+    if (flow.step === 'name') { flow.name = msg.trim().slice(0, 80); flow.step = 'email'; add('bot', T.askEmail); return true; }
     if (flow.step === 'email') {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(msg.trim())) { add('bot', T.badEmail); return true; }
-      flow.email = msg.trim().slice(0, 120); flow.step = 'phone'; add('bot', T.ok); setTimeout(function(){ add('bot', T.askPhone); }, 350); return true;
+      flow.email = msg.trim().slice(0, 120); flow.step = 'phone'; add('bot', T.askPhone); return true;
     }
     if (flow.step === 'phone') {
       if (!/^[+0-9\s\-()]{8,}$/.test(msg.trim())) { add('bot', T.badPhone); return true; }
@@ -229,7 +251,7 @@
       .then(function (d) {
         clearTimeout(wd);
         typing(false);
-        if (d.escalate) { escWa(); }
+        if (d.escalate) { sys(T.sys); escWa(); }
         add('bot', d.text || '…', d.links);
         if (d.checkout && d.checkout.book) showOrder(d.checkout);
         setChips([T.ticket]);
