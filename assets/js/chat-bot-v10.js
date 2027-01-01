@@ -90,7 +90,7 @@
     + '.hlb-nm{font-weight:700;font-size:15px;line-height:1.2;color:#f2f4f9}'
     + '.hlb-sub{font-size:11.5px;color:#93a0b4;margin-top:2px}'
     + '.hlb-x{margin-inline-start:auto;background:none;border:0;color:#93a0b4;font-size:22px;line-height:1;cursor:pointer}'
-    + '.hlb-body{flex:1;overflow:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px}'
+    + '.hlb-body{flex:1;overflow:auto;padding:16px 14px 30px;display:flex;flex-direction:column;gap:10px;scroll-padding-bottom:30px}'
     + '.hlb-m{max-width:84%;padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.65;white-space:pre-line;word-break:break-word}'
     + '.hlb-m.bot{background:#141c28;border:1px solid rgba(255,255,255,.08);color:#e8eef7;border-end-start-radius:5px;align-self:flex-start}'
     + '.hlb-m.user{background:linear-gradient(145deg,#f3d184,#e7b64a);color:#191207;font-weight:600;border-end-end-radius:5px;align-self:flex-end}'
@@ -122,6 +122,8 @@
   panel.innerHTML = '<div class="hlb-head"><div class="hlb-av">HL</div><div><div class="hlb-nm">' + esc(T.name) + '</div><div class="hlb-sub">' + esc(T.sub) + '</div></div><button class="hlb-x" aria-label="close">×</button></div><div class="hlb-body"></div><div class="hlb-chips"></div><div class="hlb-foot"><input placeholder="' + esc(T.ph) + '" autocomplete="off"><button aria-label="send">➤</button></div>';
   document.body.appendChild(panel);
   var body = panel.querySelector('.hlb-body'), chips = panel.querySelector('.hlb-chips');
+  function stickBottom() { try { if (body.scrollHeight - body.scrollTop - body.clientHeight < 90) body.scrollTop = body.scrollHeight; } catch (e) {} }
+  try { if (window.ResizeObserver) { new ResizeObserver(function () { stickBottom(); }).observe(body); } } catch (e) {}
   var inp = panel.querySelector('.hlb-foot input'), flow = { step: '', name: '', email: '', phone: '' }, history = [], question = '', SID = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), clientMsgs = 0, ratingShown = false, summarySent = false, ticketCode = '', ratingTimer = null;
   function add(kind, text, links) {
     var d = el('div', 'hlb-m ' + kind, esc(text));
