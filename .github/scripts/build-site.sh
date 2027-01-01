@@ -68,6 +68,7 @@ cp assets/js/*.js _site/assets/js/
 
 mkdir -p _site/assets/img
 cp assets/img/*.jpg _site/assets/img/
+for f in assets/img/*.svg; do [ -e "$f" ] && cp "$f" _site/assets/img/; done
 
 mkdir -p _site/assets/video
 cp assets/video/* _site/assets/video/
