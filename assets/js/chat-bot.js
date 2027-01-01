@@ -22,6 +22,7 @@
     done: 'Ticket {code} is open, {name}. The team replies by email at {email}.',
     fail: 'I could not open the ticket right now. Please try again, or message us on WhatsApp.',
     net: 'Connection problem. Try again.', view: 'Open the ticket',
+    doneWords: /(that.?s all|that.?s it|no thanks|nothing else|i.?m done|done for now|thanks,? (that|this) is all|شكرا|شكرًا|خلاص|تمام كده|مفيش حاجة تانية|مش محتاج حاجة|كفاية كده|سلام)/i,
     rateTitle: 'How was this chat? Tap a star and tell us what you liked.',
     ratePh: 'What did you like? (optional)', rateSend: 'Send rating', rateThanks: 'Thanks! Your rating is saved.'
   } : {
@@ -88,7 +89,7 @@
   panel.innerHTML = '<div class="hlb-head"><div class="hlb-av">HL</div><div><div class="hlb-nm">' + esc(T.name) + '</div><div class="hlb-sub">' + esc(T.sub) + '</div></div><button class="hlb-x" aria-label="close">×</button></div><div class="hlb-body"></div><div class="hlb-chips"></div><div class="hlb-foot"><input placeholder="' + esc(T.ph) + '" autocomplete="off"><button aria-label="send">➤</button></div>';
   document.body.appendChild(panel);
   var body = panel.querySelector('.hlb-body'), chips = panel.querySelector('.hlb-chips');
-  var inp = panel.querySelector('.hlb-foot input'), flow = { step: '', name: '', email: '', phone: '' }, history = [], question = '', SID = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), clientMsgs = 0, ratingShown = false, summarySent = false, ticketCode = '';
+  var inp = panel.querySelector('.hlb-foot input'), flow = { step: '', name: '', email: '', phone: '' }, history = [], question = '', SID = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), clientMsgs = 0, ratingShown = false, summarySent = false, ticketCode = '', ratingTimer = null;
   function add(kind, text, links) {
     var d = el('div', 'hlb-m ' + kind, esc(text));
     if (links && links.length) {
@@ -164,7 +165,13 @@
     add('user', msg);
     if (handleFlow(msg)) return;
     clientMsgs += 1;
-    if (clientMsgs >= 3 && !ratingShown) setTimeout(function(){ if (!ratingShown) showRating(); }, 1500);
+    if (ratingTimer) { clearTimeout(ratingTimer); ratingTimer = null; }
+    var isDone = T.doneWords.test(msg);
+    if (isDone && !ratingShown) {
+      ratingTimer = setTimeout(function(){ if (!ratingShown) showRating(); }, 2500);
+    } else if (clientMsgs >= 3 && !ratingShown) {
+      ratingTimer = setTimeout(function(){ if (!ratingShown) showRating(); }, 45000);
+    }
     if (!question) question = msg;
     typing(true);
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + KEY, apikey: KEY }, body: JSON.stringify({ message: msg, lang: LANG, history: history }) })
