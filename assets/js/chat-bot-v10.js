@@ -136,13 +136,15 @@
     if (req.length > 150) req = req.slice(0, 147) + '…';
     var lines = [first];
     if (req) lines.push((en ? 'Request: ' : 'الطلب: ') + req);
-    var details = clientTexts.filter(function (t) { return t && t.replace(/\s+/g, ' ').trim() !== req; }).slice(-4);
+    var HUMAN = /(أتكلم|اتكلم|أكلم|اكلم|حد من الفريق|من الفريق|موظف|حد بشري|human|agent|someone)/i;
+    var details = clientTexts.filter(function (t) { var c = String(t || '').replace(/\s+/g, ' ').trim(); return c && c !== req && !HUMAN.test(c); }).slice(-4);
     if (details.length) {
       lines.push(en ? 'Details:' : 'التفاصيل:');
       details.forEach(function (t, i) {
         var d = String(t).replace(/\s+/g, ' ').trim();
         if (d.length > 120) d = d.slice(0, 117) + '…';
-        lines.push((i + 1) + ') ' + d);
+        var num = en ? String(i + 1) : ['١','٢','٣','٤','٥'][i] || String(i + 1);
+        lines.push(num + ') ' + d);
       });
     }
     var rc = refCodeFromUrl();
