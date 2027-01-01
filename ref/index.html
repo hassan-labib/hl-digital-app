@@ -431,6 +431,7 @@
   function drawStats() {
     if (!stats) return;
     $('d-name').textContent = stats.name || stats.username;
+    try { window.__hlReferrer = { username: stats.username, name: stats.name || stats.username, email: stats.email || '', phone: stats.phone || '' }; } catch (e) {}
     var link = linkFor(stats.username);
     var teamLink = R.root.replace(/\/$/, '') + '/j/' + stats.username;
     $('d-link').value = link;
@@ -829,4 +830,4 @@
 </body>
 </html>
 
-<script src="/assets/js/chat-bot.js?v=2" defer></script>
+<script src="/assets/js/chat-bot.js?v=6" defer></script>
