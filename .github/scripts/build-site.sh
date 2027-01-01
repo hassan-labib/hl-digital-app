@@ -74,7 +74,7 @@ cp assets/video/* _site/assets/video/
 
 mkdir -p _site/hisn-al-muslim/privacy
 cp hisn-privacy.html _site/hisn-al-muslim/privacy/index.html
-for d in talha maestro salon-wa lili; do
+for d in talha maestro salon-wa lili vibes-cafe-a vibes-cafe-b; do
   mkdir -p "_site/demo/$d"
   cp "demo/$d/index.html" "_site/demo/$d/index.html"
 done
