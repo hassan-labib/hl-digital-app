@@ -170,4 +170,4 @@ if ('serviceWorker' in navigator) {
 })();
 
 /* HLD Smart Assistant — floating site chat */
-(function(){try{if(window.__hlBot)return;var s=document.createElement('script');s.src='/assets/js/chat-bot-v8.js';s.defer=true;(document.body||document.documentElement).appendChild(s);}catch(e){}})();
+(function(){try{if(window.__hlBot)return;var s=document.createElement('script');s.src='/assets/js/chat-bot-v9.js';s.defer=true;(document.body||document.documentElement).appendChild(s);}catch(e){}})();
