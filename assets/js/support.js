@@ -275,7 +275,7 @@
     inp.id = 'hl-code';
     inp.autocomplete = 'off';
     inp.dir = 'ltr';
-    inp.placeholder = 'HL-0000-XXXX';
+    inp.placeholder = 'Q-0000-XXXX';
     lab.appendChild(inp);
     f.appendChild(lab);
     var btn = el('button', 'btn btn--gold hl-btn', T.track);
@@ -501,14 +501,9 @@
       var qp = new URLSearchParams(location.search);
       TOKEN = (qp.get('t') || '').trim();
       fromUrl = (qp.get('code') || '').trim().toUpperCase();
-      if (!fromUrl && location.hash && /^#HL-/i.test(location.hash)) fromUrl = location.hash.slice(1).toUpperCase();
+      if (!fromUrl && location.hash && /^#(HL|Q)-/i.test(location.hash)) fromUrl = location.hash.slice(1).toUpperCase();
     } catch (e) {}
     var saved = fromUrl || read('hl-chat');
-    if (fromUrl && !TOKEN) {
-      var mm = document.getElementById('hl-state');
-      if (mm) mm.textContent = 'الرابط ناقص، استخدم اللينك اللي في إيميلك.';
-      return;
-    }
     if (saved) {
       curCode = saved; inp.value = saved;
       res.hidden = false;

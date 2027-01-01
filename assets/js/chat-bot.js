@@ -42,6 +42,30 @@
     rateTitle: 'المحادثة كانت عاملة إزاي؟ اختار نجوم واكتب إيه اللي عجبك.',
     ratePh: 'إيه اللي عجبك؟ (اختياري)', rateSend: 'ابعت التقييم', rateThanks: 'شكرًا! التقييم اتحفظ.'
   };
+  /* referrer context: set by the referral page when a referrer is signed in */
+  var REF = null;
+  (function () {
+    try {
+      var w = window.__hlReferrer;
+      if (w && w.username) { REF = { name: w.name || w.username, email: w.email || '', phone: w.phone || '', username: w.username }; return; }
+      var u = localStorage.getItem('hl-ref-user') || '';
+      var k = localStorage.getItem('hl-ref-key') || '';
+      if (!u) return;
+      REF = { name: u, email: '', phone: '', username: u };
+      if (k) {
+        fetch(SB + '/rest/v1/rpc/referral_me', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify({ p_username: u, p_key: k }) })
+          .then(function (r) { return r.json(); })
+          .then(function (d) { if (d && d.ok) { REF = { name: d.name || u, email: d.email || '', phone: d.phone || d.payout_no || '', username: u }; } })
+          .catch(function () {});
+      }
+    } catch (e) {}
+  })();
+  function refLine(question) {
+    if (!REF) return '';
+    return (LANG === 'en'
+      ? 'Referrer: ' + REF.name + ' | Question: ' + (question || '') + ' | Email: ' + (REF.email || '—') + ' | Phone: ' + (REF.phone || '—')
+      : 'المحيل: ' + REF.name + ' | سؤالي: ' + (question || '') + ' | الإيميل: ' + (REF.email || '—') + ' | الموبايل: ' + (REF.phone || '—')) + '\n';
+  }
   var css = ''
     + '.hlb-launch{position:fixed;bottom:22px;right:22px;left:auto;top:auto;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#f3d184,#e7b64a);color:#191207;box-shadow:0 10px 26px rgba(0,0,0,.42);z-index:2147482001}'
     + '.hlb-launch svg{width:26px;height:26px;display:block}'
@@ -131,7 +155,7 @@
     return wrap;
   }
   function showOrder(c) {
-    var note = (LANG === 'en' ? 'Book order — site bot' : 'طلب كتاب — بوت الموقع')
+    var note = refLine(question) + (LANG === 'en' ? 'Book order — site bot' : 'طلب كتاب — بوت الموقع')
       + '\n' + (LANG === 'en' ? 'Book: ' : 'الكتاب: ') + c.book
       + '\n' + (LANG === 'en' ? 'Name: ' : 'الاسم: ') + (c.name || '-')
       + '\n' + (LANG === 'en' ? 'Email: ' : 'الإيميل: ') + (c.email || '-')
@@ -208,7 +232,7 @@
     return false;
   }
   function createTicket() {
-    var note = 'بوت الموقع — طلب تواصل\nالاسم: ' + flow.name + '\nالإيميل: ' + flow.email + '\nالتليفون: ' + flow.phone + '\nالسؤال: ' + (question || '—');
+    var note = refLine(question) + (REF ? (LANG === 'en' ? '[REFERRER CASE]\n' : '[حالة محيل]\n') : '') + 'بوت الموقع — طلب تواصل\nالاسم: ' + flow.name + '\nالإيميل: ' + flow.email + '\nالتليفون: ' + flow.phone + '\nالسؤال: ' + (question || '—');
     var wait = el('div', 'hlb-sys', esc(T.opening)); body.appendChild(wait); body.scrollTop = body.scrollHeight;
     rpc('start_chat_ref', { p_name: flow.name, p_body: note, p_ref: '', p_device: 'site-bot' })
       .catch(function () { return rpc('start_chat', { p_name: flow.name, p_body: note }); })
@@ -244,7 +268,7 @@
     if (!question) question = msg;
     typing(true);
     var wd = setTimeout(function () { typing(false); add('bot', T.net); }, 30000);
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + KEY, apikey: KEY }, body: JSON.stringify({ message: msg, lang: LANG, history: history }) })
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + KEY, apikey: KEY }, body: JSON.stringify({ message: msg, lang: LANG, history: history, referrer: REF ? { name: REF.name, email: REF.email, phone: REF.phone, username: REF.username } : null }) })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         clearTimeout(wd);
