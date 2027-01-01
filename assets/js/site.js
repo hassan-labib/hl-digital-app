@@ -168,3 +168,6 @@ if ('serviceWorker' in navigator) {
    }
  }
 })();
+
+/* HLD Smart Assistant — floating site chat */
+(function(){try{if(window.__hlBot)return;var s=document.createElement('script');s.src='/assets/js/chat-bot.js?v=1';s.defer=true;(document.body||document.documentElement).appendChild(s);}catch(e){}})();
