@@ -130,27 +130,34 @@
     var en = LANG === 'en';
     var who = (flow.name || '').trim();
     var phone = (flow.phone || '').trim();
-    var head = en ? 'Hello' : 'أهلاً';
-    var first = head + '، ' + (who || (en ? 'a client from the website' : 'عميل من الموقع')) + (phone ? ' — ' + phone : '');
-    var req = String(question || '').replace(/\s+/g, ' ').trim();
-    if (req.length > 150) req = req.slice(0, 147) + '…';
-    var lines = [first];
-    if (req) lines.push((en ? 'Request: ' : 'الطلب: ') + req);
-    var HUMAN = /(أتكلم|اتكلم|أكلم|اكلم|حد من الفريق|من الفريق|موظف|حد بشري|human|agent|someone)/i;
-    var details = clientTexts.filter(function (t) { var c = String(t || '').replace(/\s+/g, ' ').trim(); return c && c !== req && !HUMAN.test(c); }).slice(-4);
-    if (details.length) {
-      lines.push(en ? 'Details:' : 'التفاصيل:');
-      details.forEach(function (t, i) {
-        var d = String(t).replace(/\s+/g, ' ').trim();
-        if (d.length > 120) d = d.slice(0, 117) + '…';
-        var num = en ? String(i + 1) : ['١','٢','٣','٤','٥'][i] || String(i + 1);
-        lines.push(num + ') ' + d);
-      });
+    var HUMAN = /(أتكلم|اتكلم|أكلم|اكلم|حد من الفريق|من الفريق|موظف|حد بشري|حولني|حوّلني|الإدارة|الاداره|human|agent|someone|transfer)/i;
+    var QSTART = /^(ايه|إيه|مين|كام|بكام|فين|امتى|إمتى|ازاي|إزاي|ليه|هل|يعني ايه|what|who|how|when|where|why|which|is |are |do |does |can |could )/i;
+    var ACK = /^(تمام|ماشي|أوكي|اوكي|اوك|ok|okay|شكرا|شكرًا|thanks|thank you|حلو|كده تمام|معلش|طب|طيب)\b/i;
+    var isQuestion = function (t) { var c = String(t || '').trim(); return /[?؟]\s*$/.test(c) || QSTART.test(c); };
+    var isAck = function (t) { return ACK.test(String(t || '').trim()); };
+    var clean = function (t, n) { var c = String(t || '').replace(/\s+/g, ' ').trim(); if (c.length > n) c = c.slice(0, n - 3) + '…'; return c; };
+    var statements = clientTexts.map(function (t) { return String(t || '').replace(/\s+/g, ' ').trim(); })
+      .filter(function (c) { return c && !HUMAN.test(c) && !isQuestion(c) && !isAck(c); });
+    var lines = [];
+    lines.push((en ? 'Hello, ' : 'أهلاً، ') + (who || (en ? 'a client from the website' : 'عميل من الموقع')) + (phone ? ' — ' + phone : ''));
+    if (statements.length) {
+      lines.push((en ? 'Request: ' : 'الطلب: ') + clean(statements[0], 150));
+      var details = statements.slice(1, 5);
+      if (details.length) {
+        lines.push(en ? 'Details:' : 'التفاصيل:');
+        details.forEach(function (d, i) {
+          var num = en ? String(i + 1) : ['١','٢','٣','٤','٥'][i] || String(i + 1);
+          lines.push(num + ') ' + clean(d, 120));
+        });
+      }
+    } else {
+      lines.push(en ? 'The client wants to talk to the team — no other details were given in the chat.' : 'العميل عايز يكلم الفريق — مفيش تفاصيل تانية اتقالت في الشات.');
     }
     var rc = refCodeFromUrl();
     if (rc) lines.push((en ? 'Referral code: ' : 'كود الإحالة: ') + rc);
     return lines.join('\n');
   }
+
   function add(kind, text, links) {
     var d = el('div', 'hlb-m ' + kind, esc(text));
     if (links && links.length) {
