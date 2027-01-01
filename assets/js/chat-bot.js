@@ -11,6 +11,7 @@
   var LANG = (document.documentElement.lang || 'ar').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en';
   var T = LANG === 'en' ? {
     tip: 'Need help', name: 'HL Assistant', sub: 'Online — replies in seconds',
+    ok: 'Got it 👍',
     ph: 'Type your message…', greet: 'Hi, I can give you a price, send you the right page, or open a ticket for the team. What do you need?',
     chips: ['Website price', 'Logo', 'Open a ticket'],
     sys: 'Chat passed to the team', ticket: 'Open a ticket',
@@ -19,7 +20,7 @@
     badEmail: 'That email does not look right. Write it again, please.',
     badPhone: 'That phone number does not look right. Write it again, please.',
     opening: 'Opening your ticket…',
-    done: 'Ticket {code} is open, {name}. The team replies by email at {email}.',
+    done: 'Done, your ticket is open — code {code}. The team will reply to you by email at {email}.',
     fail: 'I could not open the ticket right now. Please try again, or message us on WhatsApp.',
     net: 'Connection problem. Try again.', view: 'Open the ticket',
     doneWords: /(that.?s all|that.?s it|no thanks|nothing else|i.?m done|done for now|thanks,? (that|this) is all|شكرا|شكرًا|خلاص|تمام كده|مفيش حاجة تانية|مش محتاج حاجة|كفاية كده|سلام)/i,
@@ -27,6 +28,7 @@
     ratePh: 'What did you like? (optional)', rateSend: 'Send rating', rateThanks: 'Thanks! Your rating is saved.'
   } : {
     tip: 'محتاج مساعدة', name: 'مساعد HL', sub: 'متصل — بيرد في ثواني',
+    ok: 'تمام 👍',
     ph: 'اكتب رسالتك…', greet: 'أهلًا بيك، أقدر أقولك السعر، أبعتلك الصفحة اللي محتاجها، أو أفتحلك تذكرة للفريق. محتاج إيه؟',
     chips: ['سعر موقع', 'لوجو', 'افتح تذكرة'],
     sys: 'الشات اتحوّل للإدارة', ticket: 'افتح تذكرة',
@@ -35,7 +37,7 @@
     badEmail: 'الإيميل شكله مش صح. اكتبه تاني.',
     badPhone: 'رقم التليفون شكله مش صح. اكتبه تاني.',
     opening: 'بفتحلك التذكرة…',
-    done: 'التذكرة {code} اتفتحت يا {name}. هنرد عليك على الإيميل {email}.',
+    done: 'تمام، تذكرتك اتعملت، كودها {code}، والفريق هيرد عليك على الإيميل {email}.',
     fail: 'مش قادر أفتح التذكرة دلوقتي. جرّب تاني أو كلمنا على واتساب.',
     net: 'في مشكلة في الاتصال. جرّب تاني.', view: 'افتح التذكرة',
     doneWords: /(that.?s all|that.?s it|no thanks|nothing else|i.?m done|done for now|thanks,? (that|this) is all|شكرا|شكرًا|خلاص|تمام كده|مفيش حاجة تانية|مش محتاج حاجة|كفاية كده|سلام)/i,
@@ -174,10 +176,10 @@
   }
   function handleFlow(msg) {
     msg = normDigits(msg);
-    if (flow.step === 'name') { flow.name = msg.trim().slice(0, 80); flow.step = 'email'; add('bot', T.askEmail); return true; }
+    if (flow.step === 'name') { flow.name = msg.trim().slice(0, 80); flow.step = 'email'; add('bot', T.ok); setTimeout(function(){ add('bot', T.askEmail); }, 350); return true; }
     if (flow.step === 'email') {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(msg.trim())) { add('bot', T.badEmail); return true; }
-      flow.email = msg.trim().slice(0, 120); flow.step = 'phone'; add('bot', T.askPhone); return true;
+      flow.email = msg.trim().slice(0, 120); flow.step = 'phone'; add('bot', T.ok); setTimeout(function(){ add('bot', T.askPhone); }, 350); return true;
     }
     if (flow.step === 'phone') {
       if (!/^[+0-9\s\-()]{8,}$/.test(msg.trim())) { add('bot', T.badPhone); return true; }
@@ -227,7 +229,7 @@
       .then(function (d) {
         clearTimeout(wd);
         typing(false);
-        if (d.escalate) { sys(T.sys); escWa(); }
+        if (d.escalate) { escWa(); }
         add('bot', d.text || '…', d.links);
         if (d.checkout && d.checkout.book) showOrder(d.checkout);
         setChips([T.ticket]);
