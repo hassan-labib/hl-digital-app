@@ -431,7 +431,7 @@
   function drawStats() {
     if (!stats) return;
     $('d-name').textContent = stats.name || stats.username;
-    try { window.__hlReferrer = { username: stats.username, name: stats.name || stats.username, email: stats.email || '', phone: stats.phone || '' }; } catch (e) {}
+    try { window.__hlReferrer = { username: stats.username, name: stats.name || stats.username, email: stats.email || '', phone: stats.phone || '', key: key }; } catch (e) {}
     var link = linkFor(stats.username);
     var teamLink = R.root.replace(/\/$/, '') + '/j/' + stats.username;
     $('d-link').value = link;
@@ -803,10 +803,16 @@
     $('loading').hidden = true;
     show('regCard');
   } else if (user) {
+    if (!key) {
+      if ($('l-user')) { $('l-user').value = user; }
+      show('loginCard');
+      msg($('loginMsg'), 'لازم تحط الباسورد الأول عشان تكمل — اكتبه تحت، أو استخدم الكود القديم.');
+    } else {
     loadStats().then(loadPayout).then(loadTickets).then(loadClients).catch(function () {
       R.store('hl-ref-user', null); R.store('hl-ref-key', null); user = ''; key = '';
       show('regCard');
     });
+    }
   } else {
     var q = '';
     try { q = (new URLSearchParams(location.search).get('u') || '').toLowerCase(); } catch (e) {}
@@ -830,4 +836,4 @@
 </body>
 </html>
 
-<script src="/assets/js/chat-bot-v8.js" defer></script>
+<script src="/assets/js/chat-bot-v9.js" defer></script>
