@@ -32,6 +32,9 @@ input[type=file]{padding:10px}
 .msg.err{color:#f87171}
 .note{color:var(--mut);font-size:13px;margin-top:10px}
 .amt{font-size:22px;font-weight:800;color:var(--gold)}
+ol.steps{margin:0;padding-inline-start:22px;font-size:14.5px}
+ol.steps li{margin:0 0 7px}
+.stephead{font-size:15px;color:var(--gold);margin:18px 0 8px}
 </style>
 </head>
 <body>
@@ -66,6 +69,33 @@ input[type=file]{padding:10px}
       <div class="pay" id="row-western" hidden><b>Western Union</b><span>التفاصيل على واتساب</span></div>
       <a class="btn wa" id="western-wa" href="https://wa.me/201222462332" target="_blank" rel="noopener" hidden style="margin-top:10px">كلمنا على واتساب</a>
       <p class="note">حوّل المقدم بالمبلغ الظاهر فوق، وبعدها ارفع صورة التحويل هنا.</p>
+    </div>
+
+    <div class="card" id="stepsCard">
+      <h3 style="margin:0 0 6px;font-size:17px">خطوات التحويل — خطوة خطوة</h3>
+      <p class="note" style="margin-top:0">نفس الخطوات دي على تطبيقك، وبالترتيب.</p>
+
+      <h4 class="stephead">إنستاباي (InstaPay)</h4>
+      <ol class="steps">
+        <li>افتح تطبيق البنك اللي عليه إنستاباي، واختار «إنستاباي».</li>
+        <li>اختار «تحويل» أو «دفع».</li>
+        <li>اكتب عنوان إنستاباي اللي فوق (اللي بيبدأ بحروف وأرقام) أو الصقه زي ما هو.</li>
+        <li>اكتب المبلغ بالظبط زي اللي في «المقدم المطلوب» فوق.</li>
+        <li>راجع اسم المستفيد والمبلغ، وأكّد العملية.</li>
+        <li>خد لقطة لشاشة التأكيد، وارفعها تحت في «صورة التحويل».</li>
+      </ol>
+
+      <h4 class="stephead">فودافون كاش (Vodafone Cash)</h4>
+      <ol class="steps">
+        <li>افتح تطبيق «فودافون كاش»، أو اطلب <span dir="ltr">*9#</span> من خطك.</li>
+        <li>اختار «تحويل فلوس».</li>
+        <li>اكتب الرقم اللي فوق زي ما هو.</li>
+        <li>اكتب المبلغ بالظبط زي اللي في «المقدم المطلوب» فوق.</li>
+        <li>أكّد العملية واكتب الـPIN بتاعك.</li>
+        <li>هتوصلك رسالة فيها رقم العملية — صوّرها أو صوّر شاشة التأكيد، وارفعها تحت في «صورة التحويل».</li>
+      </ol>
+
+      <p class="note">لو حوّلت من رقم غير اللي مكتوب فوق، اكتب الرقم اللي حوّلت منه في خانة «الرقم اللي حوّلت منه» تحت. ولو أي خطوة مش زي اللي عندك، كلّمنا على واتساب وإحنا نمشيها معاك.</p>
     </div>
 
     <div class="card">

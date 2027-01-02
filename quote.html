@@ -72,10 +72,10 @@ input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(-
     <h3 data-i18n="s3">٣. بياناتك</h3>
     <label for="nm" data-i18n="nm">الاسم</label>
     <input id="nm" autocomplete="name">
-    <label for="em" data-i18n="em">الإيميل</label>
-    <input id="em" type="email" dir="ltr" autocomplete="email">
-    <label for="ph" data-i18n="ph">الموبايل (اختياري)</label>
-    <input id="ph" dir="ltr" inputmode="tel" autocomplete="tel">
+    <label for="em" data-i18n="em">الإيميل *</label>
+    <input id="em" type="email" dir="ltr" autocomplete="email" required aria-required="true">
+    <label for="ph" data-i18n="ph">الموبايل *</label>
+    <input id="ph" dir="ltr" inputmode="tel" autocomplete="tel" required aria-required="true">
     <label for="dt" data-i18n="dt">تفاصيل المشروع</label>
     <textarea id="dt" rows="4"></textarea>
     <button class="btn" id="send" type="button" data-i18n="send">ابعت الطلب</button>
@@ -93,10 +93,10 @@ input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(-
     ar: {site:'الموقع', h1:'اطلب عرض سعر', sub:'اختار الخدمة والباقة، والسعر ومدة التنفيذ بيظهروا قبل ما تبعت.',
          s1:'١. اختار الخدمة', s2:'٢. تفاصيل الباقة', s3:'٣. بياناتك',
          svc:'الخدمة', price:'السعر', dur:'مدة التنفيذ', adv:'المقدم المطلوب',
-         nm:'الاسم', em:'الإيميل', ph:'الموبايل (اختياري)', dt:'تفاصيل المشروع', send:'ابعت الطلب',
+         nm:'الاسم', em:'الإيميل *', ph:'الموبايل *', dt:'تفاصيل المشروع', send:'ابعت الطلب',
          note:'بعد الإرسال هتاخد رقم طلب وتقدر تدفع المقدم من صفحة الدفع.',
          cur:'جنيه', durLbl:'مدة التنفيذ: ', pickFirst:'اختار الخدمة والباقة الأول.',
-         nameFirst:'اكتب اسمك.', emailFirst:'اكتب إيميلك.', sending:'...',
+         nameFirst:'اكتب اسمك.', emailFirst:'اكتب إيميلك.', phoneFirst:'اكتب رقم موبايلك — ٨ أرقام على الأقل.', sending:'...',
          fail:'مقدرناش نسجل الطلب، جرّب تاني أو كلّمنا على واتساب.',
          ok1:'تم. رقم طلبك ', ok2:' — بعتنالك إيميل فيه التفاصيل.',
          pay:'ادفع المقدم وارفع الإيصال', wa:'كلّمنا على واتساب', netErr:'مشكلة في الاتصال، جرّب تاني.',
@@ -104,10 +104,10 @@ input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(-
     en: {site:'Site', h1:'Get a quote', sub:'Pick a service and a package. The price and the timeline show before you send.',
          s1:'1. Choose a service', s2:'2. Package details', s3:'3. Your details',
          svc:'Service', price:'Price', dur:'Timeline', adv:'Deposit required',
-         nm:'Name', em:'Email', ph:'Mobile (optional)', dt:'Project details', send:'Send request',
+         nm:'Name', em:'Email *', ph:'Mobile *', dt:'Project details', send:'Send request',
          note:'After sending you get an order number, and you can pay the deposit from the payment page.',
          cur:'EGP', durLbl:'Timeline: ', pickFirst:'Choose a service and a package first.',
-         nameFirst:'Please write your name.', emailFirst:'Please write your email.', sending:'...',
+         nameFirst:'Please write your name.', emailFirst:'Please write your email.', phoneFirst:'Please write your mobile number (at least 8 digits).', sending:'...',
          fail:'We could not save the request. Try again or message us on WhatsApp.',
          ok1:'Done. Your order number is ', ok2:' — we emailed you the details.',
          pay:'Pay the deposit and upload the receipt', wa:'Message us on WhatsApp', netErr:'Connection problem, try again.',
@@ -202,6 +202,8 @@ input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(-
     var nm=($('nm').value||'').trim(), em=($('em').value||'').trim(), ph=($('ph').value||'').trim(), dt=($('dt').value||'').trim();
     if(!nm){ m.className='msg err'; m.textContent=t('nameFirst'); $('nm').focus(); return; }
     if(!em || em.indexOf('@')<0){ m.className='msg err'; m.textContent=t('emailFirst'); $('em').focus(); return; }
+    var phDigits=(ph||'').replace(/[^0-9]/g,'');
+    if(!ph || phDigits.length<8){ m.className='msg err'; m.textContent=t('phoneFirst'); $('ph').focus(); return; }
     var b=$('send'); b.disabled=true; m.className='msg'; m.textContent=t('sending');
     rpc('submit_order',{p_name:nm,p_email:em,p_phone:ph,p_option_id:opt.id,p_details:dt}).then(function(d){
       b.disabled=false;
