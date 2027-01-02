@@ -790,6 +790,14 @@
     $('loading').hidden = true;
     show('forgotCard');
   }
+  /* prefill from a chat link: ?rn=name&rp=phone */
+  try {
+    var _q3 = new URLSearchParams(location.search);
+    var _rn = (_q3.get('rn') || '').trim().slice(0, 60);
+    var _rp = (_q3.get('rp') || '').replace(/[^0-9]/g, '').slice(0, 20);
+    if (_rn && $('f-name') && !$('f-name').value) $('f-name').value = _rn;
+    if (_rp && $('f-phone') && !$('f-phone').value) $('f-phone').value = _rp;
+  } catch (e) {}
   var jn = '';
   try { jn = (new URLSearchParams(location.search).get('join') || '').toLowerCase(); } catch (e) {}
   if (_mode) { /* reset / forgot screen already shown */ } else if (/^[a-z0-9][a-z0-9_-]{2,19}$/.test(jn)) {
