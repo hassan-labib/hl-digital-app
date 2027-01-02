@@ -331,7 +331,7 @@
     if (clientTexts.length > 8) clientTexts = clientTexts.slice(-8);
     typing(true);
     var wd = setTimeout(function () { typing(false); add('bot', T.net); }, 30000);
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + KEY, apikey: KEY }, body: JSON.stringify({ message: msg, lang: LANG, history: history, referrer: REF ? { name: REF.name || REF.username, email: REF.email, phone: REF.phone, username: REF.username, akey: REF.akey || '' } : null }) })
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + KEY, apikey: KEY }, body: JSON.stringify({ message: msg, lang: LANG, history: history, referrer: (function () { var r = REF || {}, g = window.__hlReferrer || window.HLChatRef || {}, u = r.username || g.username; if (!u) return null; return { name: r.name || g.name || u, email: r.email || g.email || '', phone: r.phone || g.phone || '', username: u, akey: r.akey || g.key || g.akey || '' }; })() }) })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         clearTimeout(wd);
