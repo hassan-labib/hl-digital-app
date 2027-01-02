@@ -516,7 +516,7 @@
   }
 
   function loadStats() {
-    return api('referral_stats', { p_username: user }).then(function (d) {
+    return api('referral_stats_key', { p_username: user, p_key: key }).then(function (d) {
       if (!d || !d.ok) throw new Error('not_found');
       stats = d; drawStats(); show('dashCard'); return d;
     });
@@ -794,7 +794,7 @@
   try { jn = (new URLSearchParams(location.search).get('join') || '').toLowerCase(); } catch (e) {}
   if (_mode) { /* reset / forgot screen already shown */ } else if (/^[a-z0-9][a-z0-9_-]{2,19}$/.test(jn)) {
     joinUser = jn;
-    api('referral_stats', { p_username: jn }).then(function (d) {
+    api('referral_public_name', { p_username: jn }).then(function (d) {
       if (d && d.ok) {
         $('joinName').textContent = d.name || jn;
         $('joinNote').hidden = false;
