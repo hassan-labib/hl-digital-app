@@ -431,7 +431,7 @@
   function drawStats() {
     if (!stats) return;
     $('d-name').textContent = stats.name || stats.username;
-    try { window.__hlReferrer = { username: stats.username, name: stats.name || stats.username, email: stats.email || '', phone: stats.phone || '', key: key }; } catch (e) {}
+    try { window.__hlReferrer = { username: stats.username, name: stats.name || stats.username, email: stats.email || '', phone: stats.phone || '', key: key }; try { window.HLChatRef = { username: stats.username, name: stats.name || stats.username, akey: key }; } catch (e) {} } catch (e) {}
     var link = linkFor(stats.username);
     var teamLink = R.root.replace(/\/$/, '') + '/j/' + stats.username;
     $('d-link').value = link;
