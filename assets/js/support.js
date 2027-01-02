@@ -68,7 +68,12 @@
       start: 'Start the chat',
       started: 'Chat started. Your code: ',
       keepCode: 'Keep this code to come back and see the reply.',
-      admin: 'Admin', refs: 'Referrals', refFrom: 'Came from', refNone: 'No referrer on this order', refPaid: 'credited',
+      admin: 'Admin', refs: 'Referrals', refFrom: 'Came from', refNone: 'No referrer on this order',
+      invTitle: 'Your work is done — earn from people you know',
+      invBody: 'Know someone who needs work like this? Send them your link. They sign up through it and you get 10% of any work that comes from it.',
+      invBtn: 'Open my referral account',
+      invShare: 'Send the invite on WhatsApp',
+      invMsg: 'I had my work done with Hassan Labib Digital Services. If you need something similar, sign up here:', refPaid: 'credited',
       email: 'Email', pw: 'Password', signIn: 'Sign in', signOut: 'Sign out',
       newOrder: 'New order', refresh: 'Refresh', back: 'Back', close: 'Close',
       status: 'Status', price: 'Price (EGP)', adminNote: 'Note shown to the client',
@@ -103,7 +108,12 @@
       start: 'ابدأ المحادثة',
       started: 'بدأت المحادثة. كودك: ',
       keepCode: 'احتفظ بالكود ده عشان ترجع تشوف الرد.',
-      admin: 'الإدارة', refs: 'الإحالات', refFrom: 'جاي من', refNone: 'مفيش مُحيل على الطلب ده', refPaid: 'محسوب',
+      admin: 'الإدارة', refs: 'الإحالات', refFrom: 'جاي من', refNone: 'مفيش مُحيل على الطلب ده',
+      invTitle: 'شغلك خلص — تقدر تكسب من اللي تعرفهم',
+      invBody: 'لو تعرف حد محتاج شغل زي اللي عملناه، ابعتله لينكك. يسجّل من اللينك، وإنت تاخد ١٠٪ على أي شغل يجي منه.',
+      invBtn: 'افتح حساب الإحالة',
+      invShare: 'ابعت الدعوة على واتساب',
+      invMsg: 'أنا عملت شغلي مع Hassan Labib Digital Services. لو محتاج شغل زي ده، سجّل من اللينك ده:' refPaid: 'محسوب',
       email: 'الإيميل', pw: 'كلمة السر', signIn: 'دخول', signOut: 'خروج',
       newOrder: 'طلب جديد', refresh: 'تحديث', back: 'رجوع', close: 'إغلاق',
       status: 'الحالة', price: 'السعر (جنيه)', adminNote: 'ملاحظة بتظهر للعميل',
@@ -196,6 +206,30 @@
     box.scrollTop = box.scrollHeight;
   }
 
+  function refInviteHref(d) {
+    var base = 'https://hassanlabibdigital.xyz/ref/';
+    var q = [];
+    if (d && d.name) q.push('rn=' + encodeURIComponent(d.name));
+    if (d && d.phone) q.push('rp=' + encodeURIComponent(d.phone));
+    return q.length ? base + '?' + q.join('&') : base;
+  }
+
+  function fillInvite(box, d) {
+    box.innerHTML = '';
+    var href = refInviteHref(d);
+    box.appendChild(el('h3', 'hl-h3', T.invTitle));
+    box.appendChild(el('p', 'hl-p', T.invBody));
+    var go = el('a', 'btn btn--sm btn--gold', T.invBtn);
+    go.href = href;
+    go.rel = 'noopener';
+    box.appendChild(go);
+    var share = el('a', 'btn btn--sm hl-ghost', T.invShare);
+    share.href = 'https://wa.me/?text=' + encodeURIComponent(T.invMsg + ' ' + href);
+    share.rel = 'noopener';
+    share.target = '_blank';
+    box.appendChild(share);
+  }
+
   function show(d) {
     var res = document.getElementById('hl-res');
     res.hidden = false;
@@ -225,6 +259,12 @@
     var nt = document.getElementById('hl-note');
     nt.textContent = d && d.note ? d.note : '';
     nt.hidden = !(d && d.note);
+    var inv = document.getElementById('hl-invite');
+    if (inv) {
+      var isDone = !!(d && d.status === 'done');
+      inv.style.display = isDone ? 'flex' : 'none';
+      if (isDone) fillInvite(inv, d);
+    }
     ['hl-thread-wrap', 'hl-send-wrap', 'hl-name-wrap'].forEach(function (id) {
       document.getElementById(id).hidden = !d;
     });
@@ -321,6 +361,12 @@
     note.id = 'hl-note';
     note.hidden = true;
     res.appendChild(note);
+
+    var inv = el('div', 'hl-invite');
+    inv.id = 'hl-invite';
+    inv.style.cssText = 'margin:18px 0 4px;padding:14px 16px;border:1px solid rgba(255,196,0,.45);border-radius:14px;background:rgba(255,196,0,.07);flex-direction:column;gap:10px;align-items:flex-start;text-align:start';
+    inv.style.display = 'none';
+    res.appendChild(inv);
 
     var tw = el('div', 'hl-thread-wrap');
     tw.id = 'hl-thread-wrap';
