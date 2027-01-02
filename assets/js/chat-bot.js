@@ -44,6 +44,8 @@
   };
   /* referrer context: set by the referral page when a referrer is signed in */
   var REF = null;
+  /* the referral page sets window.HLChatRef once a referrer is signed in */
+  try { if (window.HLChatRef && window.HLChatRef.akey) { REF = { name: window.HLChatRef.name || window.HLChatRef.username || '', email: '', phone: '', username: window.HLChatRef.username || '', akey: window.HLChatRef.akey }; } } catch (e) {}
   (function () {
     try {
       var w = window.__hlReferrer;
@@ -55,7 +57,7 @@
       if (k) {
         fetch(SB + '/rest/v1/rpc/referral_me', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify({ p_username: u, p_key: k }) })
           .then(function (r) { return r.json(); })
-          .then(function (d) { if (d && d.ok) { REF = { name: d.name || u, email: d.email || '', phone: d.phone || d.payout_no || '', username: u }; } })
+          .then(function (d) { if (d && d.ok) { REF = { name: d.name || u, email: d.email || '', phone: d.phone || d.payout_no || '', username: u, akey: (typeof k !== 'undefined' ? k : '') }; } })
           .catch(function () {});
       }
     } catch (e) {}
@@ -268,7 +270,7 @@
     if (!question) question = msg;
     typing(true);
     var wd = setTimeout(function () { typing(false); add('bot', T.net); }, 30000);
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + KEY, apikey: KEY }, body: JSON.stringify({ message: msg, lang: LANG, history: history, referrer: REF ? { name: REF.name, email: REF.email, phone: REF.phone, username: REF.username } : null }) })
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + KEY, apikey: KEY }, body: JSON.stringify({ message: msg, lang: LANG, history: history, referrer: REF ? { name: REF.name, email: REF.email, phone: REF.phone, username: REF.username, akey: REF.akey || '' } : null }) })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         clearTimeout(wd);

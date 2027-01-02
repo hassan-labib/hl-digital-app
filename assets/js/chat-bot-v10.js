@@ -44,12 +44,14 @@
   };
   /* referrer context: set by the referral page when a referrer is signed in */
   var REF = null;
+  /* the referral page sets window.HLChatRef once a referrer is signed in */
+  try { if (window.HLChatRef && window.HLChatRef.akey) { REF = { name: window.HLChatRef.name || window.HLChatRef.username || '', email: '', phone: '', username: window.HLChatRef.username || '', akey: window.HLChatRef.akey }; } } catch (e) {}
   function refVerified(u, k, fallbackName) {
     fetch(SB + '/rest/v1/rpc/referral_me', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify({ p_username: u, p_key: k }) })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (d && d.ok) {
-          REF = { name: d.name || fallbackName || '', email: d.email || '', phone: d.phone || d.payout_no || '', username: u };
+          REF = { name: d.name || fallbackName || '', email: d.email || '', phone: d.phone || d.payout_no || '', username: u, akey: k };
           try { if (REF.name) localStorage.setItem('hl-ref-name', REF.name); } catch (e) {}
           try { if (typeof greetEl !== 'undefined' && greetEl && REF.name) greetEl.textContent = greetText(REF.name); } catch (e) {}
         }
@@ -329,7 +331,7 @@
     if (clientTexts.length > 8) clientTexts = clientTexts.slice(-8);
     typing(true);
     var wd = setTimeout(function () { typing(false); add('bot', T.net); }, 30000);
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + KEY, apikey: KEY }, body: JSON.stringify({ message: msg, lang: LANG, history: history, referrer: REF ? { name: REF.name || REF.username, email: REF.email, phone: REF.phone, username: REF.username } : null }) })
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + KEY, apikey: KEY }, body: JSON.stringify({ message: msg, lang: LANG, history: history, referrer: REF ? { name: REF.name || REF.username, email: REF.email, phone: REF.phone, username: REF.username, akey: REF.akey || '' } : null }) })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         clearTimeout(wd);
