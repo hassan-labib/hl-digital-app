@@ -636,7 +636,7 @@
     var em = ($('f-email') ? $('f-email').value.trim() : '');
     var pw = ($('f-pass') ? $('f-pass').value : '');
     if (name.length < 2) return msg($('regMsg'), 'اكتب اسمك.');
-    if (pw.length < 6) return msg($('regMsg'), 'الباسورد لازم ٦ حروف أو أرقام على الأقل.');
+    if (!(pw.length >= 12 && /[A-Z]/.test(pw) && /[a-z]/.test(pw) && /[0-9]/.test(pw) && /[^A-Za-z0-9]/.test(pw))) return msg($('regMsg'), 'الباسورد لازم ١٢ حرف على الأقل وفيه كابيتال وسمول ورقم ورمز.');
     if (pw !== ($('f-pass2') ? $('f-pass2').value : '')) return msg($('regMsg'), 'الباسوردين مش زي بعض.');
     if (!em || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return msg($('regMsg'), 'الإيميل مطلوب.');
     if (!(pw.length >= 12 && /[A-Z]/.test(pw) && /[a-z]/.test(pw) && /[0-9]/.test(pw) && /[^A-Za-z0-9]/.test(pw))) return msg($('regMsg'), 'الباسورد لازم ١٢ حرف على الأقل وفيه كابيتال وسمول ورقم ورمز.');
